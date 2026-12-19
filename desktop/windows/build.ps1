@@ -54,7 +54,7 @@ Copy-Item -LiteralPath "$ToolsDir\nsis\COPYING" -Destination "$dest\LICENSE-NSIS
 Copy-Item -LiteralPath "$web\LICENSE.txt" -Destination "$dest\LICENSE-WebView2.txt" -Force
 Copy-Item -LiteralPath "$web\NOTICE.txt" -Destination "$dest\NOTICE-WebView2.txt" -Force
 Copy-Item -LiteralPath "$ToolsDir\node-$ver-LICENSE.txt" -Destination "$dest\LICENSE-Node.txt" -Force
-foreach($name in 'src','studio','previews','skills','node_modules','bin','package.json','package-lock.json','THIRD_PARTY_NOTICES.md','desktop/windows/host.mjs','desktop/windows/launch.mjs','desktop/windows/carry-showcase.mjs','docs/learning/ppt-tutorials/reproduction/manifest.json'){
+foreach($name in 'src','studio','previews','skills','node_modules','bin','package.json','package-lock.json','LICENSE','THIRD_PARTY_NOTICES.md','desktop/windows/host.mjs','desktop/windows/launch.mjs','desktop/windows/carry-showcase.mjs','docs/learning/ppt-tutorials/reproduction/manifest.json'){
   $from=Join-Path $root $name
   if(!(Test-Path -LiteralPath $from)){throw "Missing $name"}
   $to=Join-Path $app $name

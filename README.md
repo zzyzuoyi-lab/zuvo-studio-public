@@ -1,8 +1,12 @@
 # Zuvo Studio 1.0
 
+[![观看《四时之书》配乐版。实机演示选区改稿、动画编排和交互放映。](docs/media/zuvo-preview.webp)](https://zzyzuoyi-lab.github.io/zuvo-studio-public/)
+
+**[▶ 观看完整宣传片《四时之书》](https://zzyzuoyi-lab.github.io/zuvo-studio-public/)** · 1 分 36 秒 · 1080p / 60 fps · 含配乐与操作音效　｜　[直接下载 MP4](https://raw.githubusercontent.com/zzyzuoyi-lab/zuvo-studio-public/gh-pages/Zuvo-Studio-1.0-Demo.mp4)
+
 Zuvo Studio 是一款面向 Windows 的 PPT 创作工具。你可以直接在画布上编辑文字、图表和动画，也可以框选对象，把修改交给 Agent。每一步都能在同一份文稿里预览和撤销，导出后可在 PowerPoint 中继续编辑。
 
-**1.0 公开版** · Windows x64 桌面版 / Lite 浏览器版 · zuoyi-ppt Skill 0.8.0
+**1.0 公开版** · [MIT 开源](LICENSE) · Windows x64 桌面版 / Lite 浏览器版 · zuoyi-ppt Skill 0.8.0
 
 [下载 1.0](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/tag/v1.0) · [启动和升级](#windows-客户端) · [原生图表](#charts-图表库) · [源码运行](#运行源码) · [MCP 接入](#mcp-接入) · [测试](#测试)
 
@@ -169,7 +173,7 @@ node bin/zppt.js chart-design --type bar --theme consulting
 
 ## 版本边界与已知限制
 
-本仓库提供 Zuvo Studio 1.0 的源码和应用下载。项目代码目前未指定开源许可证。字体、照片、视频及第三方组件的许可见[第三方说明](THIRD_PARTY_NOTICES.md)。
+Zuvo Studio 的原创源代码和随附软件文档采用 [MIT 许可证](LICENSE)。允许使用、修改、分发及商用，分发软件副本或其实质部分时请保留版权声明和许可文本。第三方组件、字体、照片和其他素材沿用各自的许可，详见[第三方说明](THIRD_PARTY_NOTICES.md)。宣传片、配乐和预览画面不在软件的 MIT 授权范围内。
 
 
 - 1.0 提供 Windows 客户端和浏览器入口。模板社区参考服务默认使用本机回环网络。

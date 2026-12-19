@@ -1,5 +1,7 @@
 # Third-party notices
 
+The [MIT license](LICENSE) applies to original Zuvo Studio source code and accompanying software documentation. Third-party code, fonts, photographs and other media retain their respective licenses. The promotional film, its soundtrack and preview images are excluded from the software license.
+
 Direct runtime dependencies distributed under their respective licenses
 
 | Package | Version | License |

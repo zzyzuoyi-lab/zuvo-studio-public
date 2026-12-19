@@ -43,6 +43,7 @@ test('desktop and Lite packaging preserve the service-first launcher and gallery
   for (const script of ['desktop/windows/build.ps1','desktop/windows/lite-build.mjs']){
     assert.match(read(script),/carry-showcase\.mjs/);
     assert.match(read(script),/previews/);
+    assert.match(read(script),/'LICENSE','THIRD_PARTY_NOTICES\.md'/);
   }
   assert.match(read('desktop/windows/build.ps1'),/Start Zuvo Studio\.cmd/);
   assert.match(read('desktop/windows/lite-build.mjs'),/ZCOOL XiaoWei/);

@@ -7,7 +7,7 @@ if(!process.argv[2])throw Error('Provide a new output folder.');
 const out=path.resolve(process.argv[2]);
 if (fs.existsSync(out))throw Error('Choose an unused output folder.');
 fs.mkdirSync(out,{recursive:true});
-for (const part of ['src','bin','studio','previews/showcase','skills/zuoyi-ppt','package.json','package-lock.json','THIRD_PARTY_NOTICES.md',
+for (const part of ['src','bin','studio','previews/showcase','skills/zuoyi-ppt','package.json','package-lock.json','LICENSE','THIRD_PARTY_NOTICES.md',
   'desktop/windows/portable.mjs','desktop/windows/carry-showcase.mjs','docs/learning/ppt-tutorials/reproduction/manifest.json']) {
   const src=path.join(root,part);
   fs.cpSync(src,path.join(out,part),{recursive:true,filter:f=>!['.git','.env','.zppt','projects','__pycache__','typefaces'].includes(path.basename(f))});
