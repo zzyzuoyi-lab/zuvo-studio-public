@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="从《四时之书》到可编辑的 PPTX。观看 Zuvo Studio 的画布协作、选区修改、动画编排和导出。">
+<title>Zuvo Studio · 四时之书</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;align-items:center;background:#11121a;color:#f3f3ff;font:16px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+main{margin:auto;width:min(94vw,1420px,calc((100svh - 183px)*1.778));min-width:min(94vw,700px);padding:20px 0}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header{margin:0 0 18px}footer{margin-top:18px;gap:8px}
+a{color:#c3b7ff;text-decoration:none}a:hover{text-decoration:underline}a:focus-visible,button:focus-visible{outline:3px solid #cabfff;outline-offset:5px}
+h1{font-size:clamp(18px,2.25vw,30px);letter-spacing:-.04em;line-height:1.4;margin:0}h1 span{font-size:.74em;font-weight:400;color:#c8c5d8;letter-spacing:.04em;margin-left:12px}
+video{display:block;width:100%;aspect-ratio:16/9;background:#07080e;border-radius:12px}
+nav{justify-content:start;gap:12px 22px}button{font:inherit;font-size:14px;cursor:pointer;color:#dad9eb;border:none;padding:3px 0;background:none}b{font-weight:500;font-variant-numeric:tabular-nums;margin-right:6px;color:#b9aaff}
+aside{display:flex;gap:20px;font-size:14px}footer a{font-size:14px}
+@media(max-width:650px){aside{font-size:13px}header{gap:8px}nav{gap:6px 14px}main{width:94vw}}
+</style>
+<main>
+<header><h1>Zuvo Studio<span>四时之书</span></h1><aside><a href="https://github.com/zzyzuoyi-lab/zuvo-studio-public">GitHub 仓库</a><a href="https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/tag/v1.0">下载 1.0 ↗</a></aside></header>
+<video controls playsinline preload="metadata" width="1920" style="height:auto" poster="poster.jpg" aria-label="Zuvo Studio 实机宣传片，含纯音乐和操作音效" src="Zuvo-Studio-1.0-Demo.mp4"></video>
+<footer><nav aria-label="跳到章节">
+<button data-t="0"><b>00:00</b>四时之书</button>
+<button data-t="7.37"><b>00:07</b>AI 协作</button>
+<button data-t="18.05"><b>00:18</b>选区改稿</button>
+<button data-t="37.54"><b>00:38</b>动画编排</button>
+<button data-t="73.51"><b>01:14</b>成品放映</button>
+<button data-t="88.47"><b>01:28</b>导出</button>
+</nav><a href="Zuvo-Studio-1.0-Demo.mp4" download>下载视频 · 1080p</a></footer>
+</main>
+<script>
+const film=document.querySelector('video');
+for(const button of document.querySelectorAll('button[data-t]'))button.onclick=()=>{film.currentTime=+button.dataset.t;film.play().catch(()=>film.focus())};
+</script>
+</html>
