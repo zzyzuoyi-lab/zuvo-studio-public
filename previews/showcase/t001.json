@@ -1,0 +1,261 @@
+{
+ "id": "t001",
+ "title": "乘风破浪",
+ "size": {
+  "w": 1280,
+  "h": 720
+ },
+ "theme": {
+  "fontFace": "Chocolate Classical Sans",
+  "colors": {
+   "primary": "1F4E79",
+   "accent": "E07A1F",
+   "text": "1F2328",
+   "muted": "6E7781",
+   "background": "FFFFFF"
+  }
+ },
+ "slides": [
+  {
+   "id": "s1",
+   "background": {
+    "image": "m-2c5d27d5722645.jpg"
+   },
+   "elements": [
+    {
+     "id": "p0e0",
+     "type": "image",
+     "src": "m-2c5d27d5722645.jpg",
+     "fit": "cover",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720
+    },
+    {
+     "id": "p0e1",
+     "type": "shape",
+     "shape": "rect",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "fill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "080A11",
+        "pos": 0,
+        "opacity": 0.49
+       },
+       {
+        "color": "080A11",
+        "pos": 0.52,
+        "opacity": 0.1911
+       },
+       {
+        "color": "080A11",
+        "pos": 1,
+        "opacity": 0.015
+       }
+      ],
+      "angle": 0
+     }
+    },
+    {
+     "id": "p0e2",
+     "type": "shape",
+     "shape": "custom",
+     "x": -320,
+     "y": -600,
+     "w": 1920,
+     "h": 1920,
+     "fill": "0A2230",
+     "path": "M 0 0 L 1000 0 L 1000 1000 L 0 1000 Z M 597 500 L 597 505 L 596 510 L 596 515 L 595 520 L 594 525 L 592 530 L 591 535 L 589 539 L 586 544 L 584 549 L 581 553 L 578 557 L 575 561 L 572 565 L 569 569 L 565 572 L 561 575 L 557 578 L 553 581 L 549 584 L 544 586 L 539 589 L 535 591 L 530 592 L 525 594 L 520 595 L 515 596 L 510 596 L 505 597 L 500 597 L 495 597 L 490 596 L 485 596 L 480 595 L 475 594 L 470 592 L 465 591 L 461 589 L 456 586 L 452 584 L 447 581 L 443 578 L 439 575 L 435 572 L 431 569 L 428 565 L 425 561 L 422 557 L 419 553 L 416 549 L 414 544 L 411 539 L 409 535 L 408 530 L 406 525 L 405 520 L 404 515 L 404 510 L 403 505 L 403 500 L 403 495 L 404 490 L 404 485 L 405 480 L 406 475 L 408 470 L 409 465 L 411 461 L 414 456 L 416 452 L 419 447 L 422 443 L 425 439 L 428 435 L 431 431 L 435 428 L 439 425 L 443 422 L 447 419 L 451 416 L 456 414 L 461 411 L 465 409 L 470 408 L 475 406 L 480 405 L 485 404 L 490 404 L 495 403 L 500 403 L 505 403 L 510 404 L 515 404 L 520 405 L 525 406 L 530 408 L 535 409 L 539 411 L 544 414 L 549 416 L 553 419 L 557 422 L 561 425 L 565 428 L 569 431 L 572 435 L 575 439 L 578 443 L 581 447 L 584 452 L 586 456 L 589 461 L 591 465 L 592 470 L 594 475 L 595 480 L 596 485 L 596 490 L 597 495 L 597 500  Z",
+     "opacity": 0.83,
+     "motion": [
+      {
+       "effect": "spin",
+       "trigger": "with",
+       "delay": 0,
+       "duration": 3500,
+       "fromStart": true,
+       "angle": 180
+      },
+      {
+       "effect": "scale",
+       "trigger": "with",
+       "delay": 0,
+       "duration": 3500,
+       "fromStart": true,
+       "scale": 5
+      },
+      {
+       "effect": "fade-out",
+       "trigger": "with",
+       "delay": 1250,
+       "duration": 2250,
+       "fromStart": true
+      }
+     ]
+    },
+    {
+     "id": "p0e3",
+     "type": "shape",
+     "shape": "custom",
+     "x": 430,
+     "y": 150,
+     "w": 420,
+     "h": 420,
+     "fill": "none",
+     "path": "M 18 500 C18 232 232 18 500 18 M 982 500 C982 768 768 982 500 982",
+     "lineWidth": 3,
+     "lineColor": "F6D9AB",
+     "motion": [
+      {
+       "effect": "spin",
+       "trigger": "with",
+       "delay": 0,
+       "duration": 3500,
+       "fromStart": true,
+       "angle": 200
+      },
+      {
+       "effect": "scale",
+       "trigger": "with",
+       "delay": 0,
+       "duration": 3500,
+       "fromStart": true,
+       "scale": 5
+      },
+      {
+       "effect": "fade-out",
+       "trigger": "with",
+       "delay": 1250,
+       "duration": 2150,
+       "fromStart": true
+      }
+     ]
+    },
+    {
+     "id": "p0e4",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 455,
+     "y": 175,
+     "w": 370,
+     "h": 370,
+     "fill": "none",
+     "lineColor": "FFF3D6",
+     "lineWidth": 2,
+     "motion": [
+      {
+       "effect": "scale",
+       "trigger": "with",
+       "delay": 0,
+       "duration": 3500,
+       "fromStart": true,
+       "scale": 5
+      },
+      {
+       "effect": "fade-out",
+       "trigger": "with",
+       "delay": 1300,
+       "duration": 2200,
+       "fromStart": true
+      }
+     ]
+    },
+    {
+     "id": "p0e5",
+     "type": "text",
+     "x": 55,
+     "y": 241,
+     "w": 620,
+     "h": 167,
+     "text": "乘风破浪",
+     "titleArt": "snow",
+     "textRole": "heading",
+     "fontSize": 118,
+     "fontFace": "Ma Shan Zheng",
+     "fontWeight": 400,
+     "color": "FFFFFF",
+     "textFill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "FFFFFF",
+        "pos": 0
+       },
+       {
+        "color": "FFFFFF",
+        "pos": 0.75
+       },
+       {
+        "color": "E3E6F7",
+        "pos": 1
+       }
+      ],
+      "angle": 86
+     },
+     "textOutline": {
+      "width": 2.242,
+      "color": "FFFDF3"
+     },
+     "align": "left",
+     "valign": "middle",
+     "padding": 0,
+     "lineHeight": 1.05,
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 760,
+      "duration": 1900,
+      "fromStart": true
+     }
+    },
+    {
+     "id": "p0e6",
+     "type": "text",
+     "x": 82,
+     "y": 442,
+     "w": 580,
+     "h": 26,
+     "text": "INTO THE SWELL",
+     "fontSize": 15,
+     "fontFace": "Space Mono",
+     "color": "FFF3D6",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0,
+     "letterSpacing": 1.9,
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 1740,
+      "duration": 1220,
+      "fromStart": true
+     }
+    },
+    {
+     "id": "p0e7",
+     "type": "text",
+     "x": 72,
+     "y": 64,
+     "w": 580,
+     "h": 26,
+     "text": "COAST     /     01",
+     "fontSize": 15,
+     "fontFace": "Space Mono",
+     "color": "FFF3D6",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0,
+     "letterSpacing": 1.9
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,218 @@
+{
+ "id": "t030",
+ "title": "掌中海浪",
+ "size": {
+  "w": 1280,
+  "h": 720
+ },
+ "theme": {
+  "fontFace": "Chocolate Classical Sans",
+  "colors": {
+   "primary": "1F4E79",
+   "accent": "E07A1F",
+   "text": "1F2328",
+   "muted": "6E7781",
+   "background": "FFFFFF"
+  }
+ },
+ "slides": [
+  {
+   "id": "s1",
+   "background": {
+    "image": "m-75d6600e9912d4.jpg"
+   },
+   "elements": [
+    {
+     "id": "p0e0",
+     "type": "video",
+     "src": "m-179a04f1001b62.mp4",
+     "poster": "m-75d6600e9912d4.jpg",
+     "muted": true,
+     "loop": true,
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "fit": "cover"
+    },
+    {
+     "id": "p0e1",
+     "type": "shape",
+     "shape": "rect",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "fill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "031526",
+        "pos": 0,
+        "opacity": 0.58
+       },
+       {
+        "color": "031526",
+        "pos": 0.52,
+        "opacity": 0.22619999999999998
+       },
+       {
+        "color": "031526",
+        "pos": 1,
+        "opacity": 0.015
+       }
+      ],
+      "angle": 180
+     }
+    },
+    {
+     "id": "p0e2",
+     "type": "shape",
+     "shape": "custom",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "fill": "071A25",
+     "path": "M -800 -800 L1800 -800 L1800 1800 L-800 1800 Z M383 141 Q383 90 411 90 L589 90 Q617 90 617 141 L617 859 Q617 910 589 910 L411 910 Q383 910 383 859 Z",
+     "opacity": 0.8,
+     "motion": [
+      {
+       "effect": "scale",
+       "trigger": "with",
+       "delay": 0,
+       "duration": 4000,
+       "fromStart": true,
+       "scale": 5
+      },
+      {
+       "effect": "spin",
+       "trigger": "with",
+       "delay": 0,
+       "duration": 2000,
+       "fromStart": true,
+       "angle": -90
+      },
+      {
+       "effect": "fade-out",
+       "trigger": "with",
+       "delay": 3150,
+       "duration": 700,
+       "fromStart": true
+      }
+     ]
+    },
+    {
+     "id": "p0e3",
+     "type": "shape",
+     "shape": "roundRect",
+     "x": 490,
+     "y": 65,
+     "w": 300,
+     "h": 590,
+     "fill": "none",
+     "radius": 35,
+     "lineWidth": 8,
+     "lineColor": "E4EDEF",
+     "motion": [
+      {
+       "effect": "scale",
+       "trigger": "with",
+       "delay": 0,
+       "duration": 4000,
+       "fromStart": true,
+       "scale": 5
+      },
+      {
+       "effect": "spin",
+       "trigger": "with",
+       "delay": 0,
+       "duration": 2000,
+       "fromStart": true,
+       "angle": -90
+      },
+      {
+       "effect": "fade-out",
+       "trigger": "with",
+       "delay": 3100,
+       "duration": 720,
+       "fromStart": true
+      }
+     ]
+    },
+    {
+     "id": "p0e4",
+     "type": "text",
+     "x": 326,
+     "y": 249,
+     "w": 630,
+     "h": 192,
+     "text": "掌中海浪",
+     "titleArt": "snow",
+     "textRole": "heading",
+     "fontSize": 136,
+     "fontFace": "Ma Shan Zheng",
+     "fontWeight": 400,
+     "color": "FFFFFF",
+     "textFill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "FFFFFF",
+        "pos": 0
+       },
+       {
+        "color": "FFFFFF",
+        "pos": 0.75
+       },
+       {
+        "color": "E3E6F7",
+        "pos": 1
+       }
+      ],
+      "angle": 86
+     },
+     "textOutline": {
+      "width": 2.584,
+      "color": "FFFDF3"
+     },
+     "align": "center",
+     "valign": "middle",
+     "padding": 0,
+     "lineHeight": 1.05,
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 1950,
+      "duration": 780,
+      "fromStart": true
+     }
+    },
+    {
+     "id": "p0e5",
+     "type": "text",
+     "x": 491,
+     "y": 466,
+     "w": 580,
+     "h": 26,
+     "text": "TIDE    /    WITHIN REACH",
+     "fontSize": 15,
+     "fontFace": "Space Mono",
+     "color": "FFF3D6",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0,
+     "letterSpacing": 1.9,
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 2780,
+      "duration": 620,
+      "fromStart": true
+     }
+    }
+   ]
+  }
+ ]
+}

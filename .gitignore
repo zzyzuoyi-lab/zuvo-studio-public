@@ -1,0 +1,18 @@
+node_modules/
+projects/*
+!projects/.gitkeep
+.zppt/
+*.log
+/research/
+
+# Third-party reference originals: licence forbids redistribution; keep local only
+/references/inbox/
+/references/renders/
+__pycache__/
+
+Workspace/
+.env
+.env.*
+*.pem
+*.key
+auth.json

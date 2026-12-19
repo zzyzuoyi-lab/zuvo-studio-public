@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="zppt-token" content="__ZPPT_TOKEN__">
+<meta name="color-scheme" content="dark">
+<title>组件与美术方向 · zuoyi-ppt</title>
+<link rel="stylesheet" href="/studio/slide.css">
+<style>
+:root {
+  --bg: #1a1a1c; --raise: #26262a; --line: rgba(255,255,255,.08); --text: #ececee; --dim: #a1a1a9; --faint: #74747c; --you: #3d8bff;
+  --ui: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--text); font: 14px/1.5 var(--ui); -webkit-font-smoothing: antialiased; }
+body { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 40px 32px 96px; }
+.intro { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 48px; align-items: end; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+.intro h1 { font-size: 30px; line-height: 1.2; font-weight: 600; margin: 0 0 10px; letter-spacing: -.01em; }
+.intro p { margin: 0; color: var(--dim); max-width: 62ch; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.facts b { display: block; font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.facts span { color: var(--dim); font-size: 12.5px; }
+.nav { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; padding: 12px 0; background: linear-gradient(var(--bg) 70%, transparent); }
+.nav a { text-decoration: none; padding: 6px 12px; border-radius: 7px; color: var(--dim); border: 1px solid var(--line); }
+.nav a:hover, .nav a.on { color: var(--text); background: var(--raise); }
+section.dir { padding-top: 36px; }
+.dir-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; margin-bottom: 18px; }
+.dir-head h2 { font-size: 22px; margin: 0 0 6px; font-weight: 600; }
+.dir-head p { margin: 0; color: var(--dim); max-width: 74ch; }
+.swatches { display: flex; gap: 4px; margin-top: 12px; }
+.swatches i { width: 22px; height: 22px; border-radius: 4px; border: 1px solid var(--line); }
+.faces { margin-top: 8px; color: var(--faint); font-size: 12.5px; }
+.acts { display: flex; gap: 8px; }
+.btn { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 8px; background: var(--raise); border: 1px solid var(--line); color: var(--text); text-decoration: none; cursor: pointer; font: inherit; }
+.btn:hover { background: #303036; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 22px 18px; }
+figure { margin: 0; }
+.frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; background: #000; cursor: pointer; box-shadow: 0 0 0 1px var(--line); }
+.frame .zp-stage { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
+.frame:hover { box-shadow: 0 0 0 1px rgba(255,255,255,.22); }
+.frame .replay { position: absolute; right: 8px; bottom: 8px; padding: 3px 9px; border-radius: 6px; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; opacity: 0; transition: opacity .15s; pointer-events: none; }
+.frame:hover .replay { opacity: 1; }
+figcaption { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; }
+figcaption b { font-weight: 600; }
+figcaption span { color: var(--faint); font-size: 12.5px; text-align: right; }
+.catalog { margin-top: 64px; }
+.catalog h2 { font-size: 22px; font-weight: 600; margin: 0 0 6px; }
+.catalog > p { color: var(--dim); margin: 0 0 18px; max-width: 80ch; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+th { color: var(--faint); font-weight: 500; }
+td code { font-size: 12.5px; color: #d6d6dc; }
+td.ev { color: var(--dim); }
+@media (max-width: 860px) { .intro, .dir-head { grid-template-columns: 1fr; } .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="intro">
+    <div>
+      <h1>组件库与三个美术方向</h1>
+      <p>每一页都由一个组件生成：真正的文本、形状、图片、图表和表格，带稳定 id、组和角色，可以在 Studio 里直接改，也能让 Agent 只改选中的部分。点任意一页重播它的动效。</p>
+    </div>
+    <div class="facts" id="facts"></div>
+  </header>
+  <nav class="nav" id="nav"></nav>
+  <main id="dirs"></main>
+  <section class="catalog">
+    <h2>组件目录</h2>
+    <p>“来源线索”的页码来自 ChatGPT 对四份本机参考 PPT 的第一轮研究，Claude 还没有打开原件（等 Codex 完成 T-025 后核对）。这里只借了关系和机制，版式、文字和图片都是原创。</p>
+    <table><thead><tr><th>组件</th><th>表达的关系</th><th>数据槽</th><th>不要用于</th><th>来源线索</th></tr></thead><tbody id="cat"></tbody></table>
+  </section>
+</div>
+<script type="module" src="/studio/showcase.js"></script>
+</body>
+</html>

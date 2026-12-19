@@ -1,0 +1,290 @@
+{
+ "id": "t011-ridge",
+ "title": "云海之上",
+ "size": {
+  "w": 1280,
+  "h": 720
+ },
+ "theme": {
+  "fontFace": "Chocolate Classical Sans",
+  "colors": {
+   "primary": "1F4E79",
+   "accent": "E07A1F",
+   "text": "1F2328",
+   "muted": "6E7781",
+   "background": "FFFFFF"
+  }
+ },
+ "slides": [
+  {
+   "id": "s1",
+   "background": "FFF6D9",
+   "elements": [
+    {
+     "id": "p0e0",
+     "type": "image",
+     "src": "m-e262e757a1ff49.jpg",
+     "fit": "cover",
+     "x": -360,
+     "y": -74,
+     "w": 1640,
+     "h": 920,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 4200,
+      "fromStart": true,
+      "direction": "right",
+      "distance": 352,
+      "ease": "linear"
+     }
+    },
+    {
+     "id": "p0e1",
+     "type": "shape",
+     "shape": "custom",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "fill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "FFF4CE",
+        "pos": 0
+       },
+       {
+        "color": "F7DDC8",
+        "pos": 0.58
+       },
+       {
+        "color": "A87A80",
+        "pos": 1
+       }
+      ],
+      "angle": 90
+     },
+     "path": "M 0 0 L 1000 0 L 1000 1000 L 0 1000 Z M 488.281 277.778 C 488.281 226.385 511.716 184.722 540.625 184.722 C 569.534 184.722 592.969 226.385 592.969 277.778 L 592.969 712.5 C 592.969 763.893 569.534 805.556 540.625 805.556 C 511.716 805.556 488.281 763.893 488.281 712.5 Z  M 606.25 193.056 C 606.25 141.662 629.685 100 658.594 100 C 687.502 100 710.938 141.662 710.938 193.056 L 710.938 627.778 C 710.938 679.171 687.502 720.833 658.594 720.833 C 629.685 720.833 606.25 679.171 606.25 627.778 Z  M 724.219 244.444 C 724.219 193.051 747.654 151.389 776.563 151.389 C 805.471 151.389 828.906 193.051 828.906 244.444 L 828.906 679.167 C 828.906 730.56 805.471 772.222 776.563 772.222 C 747.654 772.222 724.219 730.56 724.219 679.167 Z  M 842.188 347.222 C 842.188 295.829 865.623 254.167 894.531 254.167 C 923.44 254.167 946.875 295.829 946.875 347.222 L 946.875 781.944 C 946.875 833.338 923.44 875 894.531 875 C 865.623 875 842.188 833.338 842.188 781.944 Z"
+    },
+    {
+     "id": "p0e2",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 376,
+     "y": 94,
+     "w": 125,
+     "h": 125,
+     "fill": "F69B63"
+    },
+    {
+     "id": "p0e3",
+     "type": "shape",
+     "shape": "rect",
+     "x": 77,
+     "y": 94,
+     "w": 54,
+     "h": 2,
+     "fill": "BB5C37"
+    },
+    {
+     "id": "p0e4",
+     "type": "text",
+     "x": 149,
+     "y": 82,
+     "w": 580,
+     "h": 26,
+     "text": "KUNYANG   /   01",
+     "fontSize": 15,
+     "fontFace": "Space Mono",
+     "color": "893F33",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0,
+     "letterSpacing": 1.9
+    },
+    {
+     "id": "p0e5",
+     "type": "shape",
+     "shape": "custom",
+     "x": 414,
+     "y": 119,
+     "w": 19,
+     "h": 8,
+     "fill": "none",
+     "path": "M0 30 Q300 0 500 900 Q700 0 1000 30",
+     "lineWidth": 1.7,
+     "lineColor": "794439",
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 4200,
+      "fromStart": true,
+      "direction": "right",
+      "distance": 24,
+      "ease": "linear"
+     }
+    },
+    {
+     "id": "p0e6",
+     "type": "shape",
+     "shape": "custom",
+     "x": 462,
+     "y": 138,
+     "w": 19,
+     "h": 8,
+     "fill": "none",
+     "path": "M0 30 Q300 0 500 900 Q700 0 1000 30",
+     "lineWidth": 1.7,
+     "lineColor": "794439",
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 4200,
+      "fromStart": true,
+      "direction": "right",
+      "distance": 29,
+      "ease": "linear"
+     }
+    },
+    {
+     "id": "p0e7",
+     "type": "shape",
+     "shape": "custom",
+     "x": 402,
+     "y": 156,
+     "w": 19,
+     "h": 8,
+     "fill": "none",
+     "path": "M0 30 Q300 0 500 900 Q700 0 1000 30",
+     "lineWidth": 1.7,
+     "lineColor": "794439",
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 4200,
+      "fromStart": true,
+      "direction": "right",
+      "distance": 34,
+      "ease": "linear"
+     }
+    },
+    {
+     "id": "p0e8",
+     "type": "text",
+     "x": 70,
+     "y": 238,
+     "w": 530,
+     "h": 118,
+     "text": "云海之上",
+     "fontSize": 98,
+     "fontFace": "ZCOOL XiaoWei",
+     "color": "512C38",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0,
+     "letterSpacing": 9,
+     "motion": [
+      {
+       "effect": "fade",
+       "trigger": "with",
+       "delay": 120,
+       "duration": 500,
+       "fromStart": true
+      },
+      {
+       "effect": "move",
+       "trigger": "with",
+       "delay": 120,
+       "duration": 500,
+       "fromStart": true,
+       "direction": "up",
+       "distance": 42,
+       "ease": "linear"
+      }
+     ]
+    },
+    {
+     "id": "p0e9",
+     "type": "text",
+     "x": 83,
+     "y": 383,
+     "w": 470,
+     "h": 114,
+     "text": "夜色退到山背后，\n晨光沿着云层铺开。",
+     "fontSize": 29,
+     "fontFace": "LXGW WenKai Lite",
+     "color": "71493E",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.45,
+     "padding": 0,
+     "motion": [
+      {
+       "effect": "fade",
+       "trigger": "with",
+       "delay": 330,
+       "duration": 500,
+       "fromStart": true
+      },
+      {
+       "effect": "move",
+       "trigger": "with",
+       "delay": 330,
+       "duration": 500,
+       "fromStart": true,
+       "direction": "up",
+       "distance": 42,
+       "ease": "linear"
+      }
+     ]
+    },
+    {
+     "id": "p0e10",
+     "type": "shape",
+     "shape": "custom",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "fill": "A45644",
+     "path": "M0 908 L78 836 L171 927 L249 865 L354 969 L470 918 L585 1000 L0 1000Z",
+     "opacity": 0.17
+    },
+    {
+     "id": "p0e11",
+     "type": "text",
+     "x": 84,
+     "y": 620,
+     "w": 580,
+     "h": 26,
+     "text": "山 间 气 象 记",
+     "fontSize": 15,
+     "fontFace": "Space Mono",
+     "color": "713F32",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0,
+     "letterSpacing": 1.9
+    },
+    {
+     "id": "p0e12",
+     "type": "shape",
+     "shape": "rect",
+     "x": 269,
+     "y": 625,
+     "w": 15,
+     "h": 15,
+     "fill": "BA3824"
+    }
+   ]
+  }
+ ]
+}

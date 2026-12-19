@@ -1,0 +1,491 @@
+{
+ "id": "t027",
+ "title": "潮汐之间",
+ "size": {
+  "w": 1280,
+  "h": 720
+ },
+ "theme": {
+  "fontFace": "Chocolate Classical Sans",
+  "colors": {
+   "primary": "1F4E79",
+   "accent": "E07A1F",
+   "text": "1F2328",
+   "muted": "6E7781",
+   "background": "FFFFFF"
+  }
+ },
+ "slides": [
+  {
+   "id": "s1",
+   "background": "071725",
+   "elements": [
+    {
+     "id": "p0e0",
+     "type": "video",
+     "src": "m-404658f77e26ad.mp4",
+     "poster": "m-58e880213a81cd.jpg",
+     "muted": true,
+     "loop": true,
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "fit": "cover"
+    },
+    {
+     "id": "p0e1",
+     "type": "shape",
+     "shape": "rect",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "fill": "001935",
+     "opacity": 0.54
+    },
+    {
+     "id": "p0e2",
+     "type": "video",
+     "src": "m-404658f77e26ad.mp4",
+     "poster": "m-58e880213a81cd.jpg",
+     "muted": true,
+     "loop": true,
+     "x": 113,
+     "y": 73,
+     "w": 1054,
+     "h": 573,
+     "fit": "cover"
+    },
+    {
+     "id": "p0e3",
+     "type": "shape",
+     "shape": "rect",
+     "x": 113,
+     "y": 73,
+     "w": 1054,
+     "h": 573,
+     "fill": "none",
+     "lineColor": "C7E1E9",
+     "lineWidth": 1.2
+    },
+    {
+     "id": "p0e4",
+     "type": "shape",
+     "shape": "rect",
+     "x": 113,
+     "y": 73,
+     "w": 49,
+     "h": 3,
+     "fill": "FFF3D6"
+    },
+    {
+     "id": "p0e5",
+     "type": "shape",
+     "shape": "rect",
+     "x": 113,
+     "y": 73,
+     "w": 3,
+     "h": 37,
+     "fill": "FFF3D6"
+    },
+    {
+     "id": "p0e6",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1118,
+     "y": 73,
+     "w": 49,
+     "h": 3,
+     "fill": "FFF3D6"
+    },
+    {
+     "id": "p0e7",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1165,
+     "y": 73,
+     "w": 3,
+     "h": 37,
+     "fill": "FFF3D6"
+    },
+    {
+     "id": "p0e8",
+     "type": "shape",
+     "shape": "rect",
+     "x": 113,
+     "y": 644,
+     "w": 49,
+     "h": 3,
+     "fill": "FFF3D6"
+    },
+    {
+     "id": "p0e9",
+     "type": "shape",
+     "shape": "rect",
+     "x": 113,
+     "y": 609,
+     "w": 3,
+     "h": 37,
+     "fill": "FFF3D6"
+    },
+    {
+     "id": "p0e10",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1118,
+     "y": 644,
+     "w": 49,
+     "h": 3,
+     "fill": "FFF3D6"
+    },
+    {
+     "id": "p0e11",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1165,
+     "y": 609,
+     "w": 3,
+     "h": 37,
+     "fill": "FFF3D6"
+    },
+    {
+     "id": "p0e12",
+     "type": "text",
+     "x": 113,
+     "y": 29,
+     "w": 580,
+     "h": 26,
+     "text": "潮 汐 之 间",
+     "fontSize": 15,
+     "fontFace": "Space Mono",
+     "color": "FBFBFC",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0,
+     "letterSpacing": 1.9
+    },
+    {
+     "id": "p0e13",
+     "type": "text",
+     "x": 957,
+     "y": 29,
+     "w": 215,
+     "h": 26,
+     "text": "OCEAN    /    01",
+     "fontSize": 15,
+     "fontFace": "Space Mono",
+     "color": "FBFBFC",
+     "align": "right",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0,
+     "letterSpacing": 1.9
+    },
+    {
+     "id": "p0e14",
+     "type": "text",
+     "x": 114,
+     "y": 658,
+     "w": 680,
+     "h": 42,
+     "text": "循着白色的尾迹，驶向深蓝。",
+     "fontSize": 21,
+     "fontFace": "LXGW WenKai Lite",
+     "color": "FBFBFC",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0
+    },
+    {
+     "id": "p0e15",
+     "type": "shape",
+     "shape": "rect",
+     "x": 982,
+     "y": 677,
+     "w": 2,
+     "h": 12,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    },
+    {
+     "id": "p0e16",
+     "type": "shape",
+     "shape": "rect",
+     "x": 989,
+     "y": 677,
+     "w": 1,
+     "h": 6,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    },
+    {
+     "id": "p0e17",
+     "type": "shape",
+     "shape": "rect",
+     "x": 996,
+     "y": 677,
+     "w": 1,
+     "h": 6,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    },
+    {
+     "id": "p0e18",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1003,
+     "y": 677,
+     "w": 1,
+     "h": 6,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    },
+    {
+     "id": "p0e19",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1010,
+     "y": 677,
+     "w": 1,
+     "h": 6,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    },
+    {
+     "id": "p0e20",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1017,
+     "y": 677,
+     "w": 2,
+     "h": 12,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    },
+    {
+     "id": "p0e21",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1024,
+     "y": 677,
+     "w": 1,
+     "h": 6,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    },
+    {
+     "id": "p0e22",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1031,
+     "y": 677,
+     "w": 1,
+     "h": 6,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    },
+    {
+     "id": "p0e23",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1038,
+     "y": 677,
+     "w": 1,
+     "h": 6,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    },
+    {
+     "id": "p0e24",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1045,
+     "y": 677,
+     "w": 1,
+     "h": 6,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    },
+    {
+     "id": "p0e25",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1052,
+     "y": 677,
+     "w": 2,
+     "h": 12,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    },
+    {
+     "id": "p0e26",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1059,
+     "y": 677,
+     "w": 1,
+     "h": 6,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    },
+    {
+     "id": "p0e27",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1066,
+     "y": 677,
+     "w": 1,
+     "h": 6,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    },
+    {
+     "id": "p0e28",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1073,
+     "y": 677,
+     "w": 1,
+     "h": 6,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    },
+    {
+     "id": "p0e29",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1080,
+     "y": 677,
+     "w": 1,
+     "h": 6,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    },
+    {
+     "id": "p0e30",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1087,
+     "y": 677,
+     "w": 2,
+     "h": 12,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    },
+    {
+     "id": "p0e31",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1094,
+     "y": 677,
+     "w": 1,
+     "h": 6,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    },
+    {
+     "id": "p0e32",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1101,
+     "y": 677,
+     "w": 1,
+     "h": 6,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    },
+    {
+     "id": "p0e33",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1108,
+     "y": 677,
+     "w": 1,
+     "h": 6,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    },
+    {
+     "id": "p0e34",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1115,
+     "y": 677,
+     "w": 1,
+     "h": 6,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    },
+    {
+     "id": "p0e35",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1122,
+     "y": 677,
+     "w": 2,
+     "h": 12,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    },
+    {
+     "id": "p0e36",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1129,
+     "y": 677,
+     "w": 1,
+     "h": 6,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    },
+    {
+     "id": "p0e37",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1136,
+     "y": 677,
+     "w": 1,
+     "h": 6,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    },
+    {
+     "id": "p0e38",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1143,
+     "y": 677,
+     "w": 1,
+     "h": 6,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    },
+    {
+     "id": "p0e39",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1150,
+     "y": 677,
+     "w": 1,
+     "h": 6,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    },
+    {
+     "id": "p0e40",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1157,
+     "y": 677,
+     "w": 2,
+     "h": 12,
+     "fill": "FBFBFC",
+     "opacity": 0.8
+    }
+   ]
+  }
+ ]
+}

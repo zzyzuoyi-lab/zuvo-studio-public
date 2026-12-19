@@ -1,0 +1,124 @@
+{
+ "id": "t011",
+ "title": "森林来信",
+ "size": {
+  "w": 1280,
+  "h": 720
+ },
+ "theme": {
+  "fontFace": "Chocolate Classical Sans",
+  "colors": {
+   "primary": "1F4E79",
+   "accent": "E07A1F",
+   "text": "1F2328",
+   "muted": "6E7781",
+   "background": "FFFFFF"
+  }
+ },
+ "slides": [
+  {
+   "id": "s1",
+   "background": {
+    "image": "m-13e782f0870f25.jpg"
+   },
+   "elements": [
+    {
+     "id": "p0e0",
+     "type": "image",
+     "src": "m-13e782f0870f25.jpg",
+     "fit": "cover",
+     "x": -200,
+     "y": -80,
+     "w": 1580,
+     "h": 890,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 5000,
+      "fromStart": true,
+      "direction": "right",
+      "distance": 195,
+      "ease": "linear"
+     }
+    },
+    {
+     "id": "p0e1",
+     "type": "shape",
+     "shape": "custom",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "fill": "FBF9EF",
+     "path": "M 0 0 L 1000 0 L 1000 1000 L 0 1000 Z M 369 0 L 586 0 L 477 665 Z M 514 1000 L 673 0 L 836 1000 Z M 702 0 L 1000 0 L 1000 980 Z"
+    },
+    {
+     "id": "p0e2",
+     "type": "text",
+     "x": 70,
+     "y": 83,
+     "w": 580,
+     "h": 26,
+     "text": "FOREST   /   02",
+     "fontSize": 15,
+     "fontFace": "Space Mono",
+     "color": "335E48",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0,
+     "letterSpacing": 1.9
+    },
+    {
+     "id": "p0e3",
+     "type": "text",
+     "x": 65,
+     "y": 274,
+     "w": 438,
+     "h": 108,
+     "text": "森林来信",
+     "fontSize": 87,
+     "fontFace": "LXGW Marker Gothic",
+     "color": "2F6146",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0
+    },
+    {
+     "id": "p0e4",
+     "type": "text",
+     "x": 73,
+     "y": 393,
+     "w": 402,
+     "h": 74,
+     "text": "树影轻轻晃动，风带来一封信。",
+     "fontSize": 24,
+     "fontFace": "LXGW WenKai Lite",
+     "color": "3F5443",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0
+    },
+    {
+     "id": "p0e5",
+     "type": "text",
+     "x": 74,
+     "y": 589,
+     "w": 330,
+     "h": 52,
+     "text": "六月 · 林地观察",
+     "fontSize": 21,
+     "fontFace": "LXGW WenKai Lite",
+     "color": "66836A",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="zppt-token" content="__ZPPT_TOKEN__">
+<title>参考 PPT 评审</title>
+<style>
+:root { --bg: #14161A; --panel: #1C1F24; --line: #2C3138; --ink: #E7E9EC; --muted: #9AA2AD; --accent: #F08A24; --like: #3EC28F; --meh: #C9A227; --no: #E26D6D; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif; }
+header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 12px 20px; background: rgba(20,22,26,.96); border-bottom: 1px solid var(--line); }
+header h1 { font-size: 17px; margin: 0; }
+.muted { color: var(--muted); } .small { font-size: 12px; }
+select, button, textarea { font: inherit; color: inherit; }
+select, button { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; padding: 20px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; }
+.card:hover { border-color: #4a5058; }
+.card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #000; }
+.card .b { padding: 10px 12px; display: grid; gap: 4px; }
+.card .t { font-weight: 700; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.badge { font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.r-like { border-color: var(--like); color: var(--like); } .r-meh { border-color: var(--meh); color: var(--meh); } .r-no { border-color: var(--no); color: var(--no); }
+#detail { position: fixed; inset: 0; z-index: 10; background: rgba(10,11,13,.97); overflow-y: auto; display: none; }
+#detail.on { display: block; }
+.dh { position: sticky; top: 0; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 12px 20px; background: #101215; border-bottom: 1px solid var(--line); }
+.dh h2 { margin: 0; font-size: 17px; }
+.rate button.on { font-weight: 700; }
+.rate button[data-r="like"].on { background: var(--like); color: #062014; border-color: var(--like); }
+.rate button[data-r="meh"].on { background: var(--meh); color: #1d1600; border-color: var(--meh); }
+.rate button[data-r="no"].on { background: var(--no); color: #2a0707; border-color: var(--no); }
+.pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; padding: 16px 20px; }
+.page { position: relative; }
+.page img { width: 100%; aspect-ratio: 16/9; object-fit: contain; background: #000; border-radius: 6px; border: 2px solid transparent; display: block; }
+.page.fav img { border-color: var(--accent); }
+.page .pn { position: absolute; left: 8px; top: 6px; font: 12px ui-monospace, monospace; background: rgba(0,0,0,.6); padding: 1px 6px; border-radius: 4px; }
+.page button { position: absolute; right: 8px; top: 6px; padding: 2px 8px; font-size: 12px; background: rgba(0,0,0,.6); }
+.page.fav button { background: var(--accent); color: #1b1006; border-color: var(--accent); }
+.note { padding: 0 20px 24px; }
+.note textarea { width: 100%; min-height: 70px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+#saved { min-width: 90px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>参考 PPT 评审</h1>
+  <span id="progress" class="muted"></span>
+  <select id="fSource"><option value="">全部来源</option><option>PresentationGO</option><option>PPTTemplate.ai</option></select>
+  <select id="fRate"><option value="">全部评价</option><option value="none">未评</option><option value="like">喜欢</option><option value="meh">一般</option><option value="no">不要</option></select>
+  <span class="muted small">点开卡片逐页浏览；给整套打分，并用 ★ 标出值得学习的页。只保存在本机，不上传。</span>
+</header>
+<div class="grid" id="grid"></div>
+<div id="detail">
+  <div class="dh">
+    <button id="back">← 返回</button>
+    <h2 id="dTitle"></h2>
+    <span id="dMeta" class="muted small"></span>
+    <span class="rate" id="rate"><button data-r="like">喜欢</button> <button data-r="meh">一般</button> <button data-r="no">不要</button></span>
+    <span id="saved" class="muted small"></span>
+  </div>
+  <div class="note"><textarea id="note" placeholder="哪里好 / 哪里不好？例如：第 3 页的产品主图构图很好；整体霓虹太多。"></textarea></div>
+  <div class="pages" id="pages"></div>
+</div>
+<script type="module" src="/studio/refs.js"></script>
+</body>
+</html>

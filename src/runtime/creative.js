@@ -1,0 +1,253 @@
+// Studio first drafts: check real slide evidence, not an agent's self-rating.
+// These checks are deliberately separate from ordinary editing and PPTX import.
+import fs from 'node:fs';
+import {directionReview} from '../../studio/visual-review.js';
+import { compositionIssues, covered, designContract } from './delivery.js';
+import path from 'node:path';
+import { motionsOf, schedule } from '../../studio/motion.js';
+import { resolveType } from '../../studio/fonts.js';
+import { imageSize } from '../export/effects.js';
+
+export function briefFor(job) {
+  const user = [job.instruction, ...(job.messages || []).filter(m => m.role === 'user' && m.acknowledged).map(m => m.text)];
+  return user.join('\n');
+}
+
+export function requestsStatic(text) {
+  const request = text.replace(/(?:不想要|不要|不用|拒绝|取消|不做|别做|非)\s*静态|\b(?:not|no)\s+static\b/gi, '');
+  return /(?:静态(?:版|稿|演示|幻灯片|课件|\s*ppt|[，。\s]|$)|(?:无|不加|不需要|不要|不用|禁用|取消|去掉|移除|别加)(?:任何|所有|全部|添加|使用|加|做|的|入场|对象|页面|过渡|\s){0,4}(?:动画|动效)|\b(?:no (?:animations?|motion)|without (?:any )?animations?|static(?: slides?| deck| ppt)?\b))/i.test(request);
+}
+
+export const noPictures = text => /纯文字|纯文本|纯排版|仅文字|只用文字|纯色块|只用(?:原生)?(?:形状|图形|图表)|(?:不要|不配|不需要|不用|禁止|不加|无须)(?:任何|使用|添加|加|\s)*(?:图片|配图|插图|插画|图像)|\b(?:text[- ]only|no (?:images?|pictures?)|without (?:images?|pictures?))\b/i.test(text.replace(/(?:不要|不用|拒绝|别做|非)\s*(?:纯文字|纯文本|纯排版|纯色块|只用文字|只用图形)/g, ''));
+const oneFace = text => /只用一种字体|统一(?:用|使用).{1,16}(?:字体|体)|单一字体|只用.{0,8}体|\bone font\b/i.test(text);
+
+export function creativeBrief(job, choice) {
+  const text = briefFor(job);
+  return {
+    requirements:designContract,
+    cover:'首页 2–12 字短标题可用 title_art。gold 为鎏金榜书，snow 为白墨，ember 为赤金行草，ink 为深墨，silver 为银锋，horizon 为居中科技题名。让笔势与大幅主图共同构图，较长的解释单独放在副标题。',
+    composition:'可用 zppt_compose_visual 将本项目的主图和文案排成可编辑页面。按题材选字体，标明主体位置，用实测留白构图。数据页给出已核实数值和单位，部件说明用实图引线，连续章节联动主图和左侧导航，里程碑按路程安排入场。逐步写入、看图、复查，保留用户选定的字体与动画。',
+    visual_review:'先用 zppt_visual_review 比较候选主图的纹理与文字落点。完成构图后按页检查真实字体边界、局部对比度、景别重复及动画焦点，随后逐页看渲染。每批最多 8 项。',
+    visuals: noPictures(text) ? '尊重用户的无图要求' :
+      '数据主导的页面调用 zppt_chart_design 选图并核对单位，其余视觉页先准备真实素材。优先使用当前原生生图工具再 image-add，或用 image-pick 自动筛选授权素材，复核水印和画面后实际插入。不要把多边形、渐变、空卡片当作题材插图。缺少工具或授权就报告 needs_input。',
+    typography: oneFace(text) ? '保持用户指定字体，以字重和字号区分层级。' :
+      '主题先设 heading/body/numeral/caption。让实际文字使用 2–3 种相配字体，区分标题、正文、数字或注释。',
+    animation: requestsStatic(text) ? '用户明确要求静态。' :
+      '读取指定或自选动画 Recipe，保持原作空间位置和节奏，编排真实对象。页面级切换须改变主画面，不能缩成角标。禁止自行设 static 或只给文字套淡入浮入。CLI plan 支持 --motion-plan @file。写回 recipe-use 并检查实际播放。',
+    selected_recipe: choice || null,
+    styles: '先用 zppt_visual_styles 或 CLI visual-styles 选字体搭配、标题和材质。手写体、倾斜体、描边和鎏金只点明主标题。按读者需要选用，不要每页堆满效果。',
+    workflow: '按页分阶段提交，完成前检查 validate 中的 creation，逐项解决。检查未通过不要宣称完成。',
+  };
+}
+
+function visible(e) {
+  const w = Math.max(0, Math.min(1280, e.x + e.w) - Math.max(0, e.x));
+  const h = Math.max(0, Math.min(720, e.y + e.h) - Math.max(0, e.y));
+  return (e.opacity ?? 1) > 0 ? w * h : 0;
+}
+
+export function mediaEvidence(project) {
+  const log = path.join(project.assetsDir, 'provenance.jsonl');
+  const provenance = new Map();
+  if (fs.existsSync(log)) {
+    for (const line of fs.readFileSync(log, 'utf8').split('\n')) {
+      if (!line) continue;
+      try {
+        const p = JSON.parse(line);
+        provenance.set(p.asset, p);
+      } catch { /* Truncated provenance is not evidence. */ }
+    }
+  }
+  const checked = new Map();
+  return (src,type='image',el) => {
+    if (!src) return false;
+    const file = project.resolveAsset(src);
+    if (type==='video') return !!file && fs.existsSync(file) && fs.statSync(file).size>32;
+    if (checked.has(src)) return checked.get(src);
+    const p = provenance.get(src);
+    let ok = false;
+    if (file && p && ((p.kind === 'generated' && p.tool && p.prompt) ||
+        (p.kind === 'photo' && (p.url || p.source)) || p.kind === 'user')) {
+      try {
+        const size = imageSize(fs.readFileSync(file));
+        ok = !!size && Math.max(size.w,size.h)>=960 && Math.min(size.w,size.h)>=480 && {aspect:size.w/size.h,width:size.w,height:size.h};
+      } catch { /* A missing or malformed file cannot count as a visual. */ }
+    }
+    checked.set(src, ok);
+    return ok;
+  };
+}
+
+// Validate motion and spatial roles separately so a corner decoration cannot impersonate a page change.
+export function demonstrates(recipe, selected, all) {
+  const pages = all.filter(s => selected.has(s.id));
+  const objects = pages.flatMap(s => s.elements.filter(visible));
+  const effects = objects.flatMap(el => motionsOf(el).map(m => ({ el, m })));
+  const has = effect => effects.some(x => x.m.effect === effect);
+  const together = (a,b) => pages.some(s => schedule(s).some(group =>
+    group.items.some(left => left.effect === a && group.items.some(right =>
+      right.effect === b && left.start === right.start && right.duration === left.duration))));
+  const changes = [];
+  for (let i = 1; i < all.length; i++) {
+    const cur = all[i], prev = all[i - 1];
+    if (cur.transition?.kind !== 'morph' || (!selected.has(cur.id) && !selected.has(prev.id))) continue;
+    const from = new Map(prev.elements.filter(e => e.morph).map(e => [e.morph, e]));
+    for (const e of cur.elements) {
+      const a = from.get(e.morph);
+      if (!a || !(visible(a) || visible(e))) continue;
+      const turn = (e.rot || 0) - (a.rot || 0);
+      const resize = e.w !== a.w || e.h !== a.h;
+      const shift = a.x !== e.x || a.y !== e.y;
+      const tilt = JSON.stringify(a.rot3d) !== JSON.stringify(e.rot3d);
+      if (turn || resize || shift || tilt) changes.push({ turn, resize, shift, tilt, a, e, cur, prev });
+    }
+  }
+  if(recipe==='transition.pill-strips-photo-nav') {
+    const pane=e=>e.h>=140 && e.w<170 && e.x>=500;
+    return pages.length>=2 && pages.every(s=>s.elements.filter(pane).length>=3) &&
+      changes.some(({a,e,resize,shift})=>pane(a) && pane(e) && (resize||shift)) &&
+      changes.some(({a,e,resize,shift})=>a.type==='image' && e.x<540 && (resize||shift));
+  }
+  if (['transition.tab-list-expand-morph','transition.pull-tab-nav'].includes(recipe)) {
+    const pagesToCheck=all.slice(1).filter((s,i)=>selected.has(s.id)&&selected.has(all[i].id));
+    if(!pagesToCheck.length)return false;
+    return pagesToCheck.every(cur=>{
+      const pair=changes.filter(c=>c.cur===cur);
+      if (!pair.length) return false;
+      const prev=pair[0].prev;
+      const left=e=>visible(e)>800 && e.x+e.w/2<560 && e.h>18 && e.h<225;
+      const column=s=> {
+        const ys=s.elements.filter(left).map(e=>e.y+e.h/2).sort((a,b)=>a-b);
+        const rows=[];
+        for(const y of ys)if(!rows.length || y-rows.at(-1)>45)rows.push(y);
+        return rows.length>=3 && rows.at(-1)-rows[0]>=155;
+      };
+      const changed=pair.some(({a,e})=>left(a) && left(e) &&
+        (Math.abs(a.w-e.w)>=28 || Math.abs(a.x-e.x)>=28 || Math.abs(a.h-e.h)>=28));
+      // Ignore a label changing in a corner, a new fill, and sub-pixel jiggles.
+      const main=s=>JSON.stringify([s.background?.image,s.elements.filter(e=>visible(e)>=36000 &&
+        e.x+e.w/2>=560 && (e.src || e.text?.trim() || e.runs?.length))
+        .map(e=>[e.src,e.text,e.runs?.map(r=>r.text).join('')])]);
+      return column(prev)&&column(cur)&&changed&&main(prev)!==main(cur);
+    });
+  }
+  switch (recipe) {
+    case 'motion.ocean-video-finale':
+      // The footage carries the motion. A still poster with fades cannot stand in for it.
+      return pages.length > 0 && pages.every(page => {
+        const movie = page.elements.findIndex((e,i) => e.type==='video' && !!e.src &&
+          visible(e)>=1280*720*.85 && (e.opacity ?? 1)>=.5 && !covered(page,i));
+        if (movie<0) return false;
+        const text = new Set(page.elements.slice(movie+1).filter(e =>
+          e.type==='text' && (e.text?.trim() || e.runs?.some(r=>r.text?.trim())) && visible(e)).map(e=>e.id));
+        const group=schedule(page)[0];
+        if (!group || group.click) return false;
+        const fades = group.items.filter(it=>it.effect==='fade' && text.has(it.id));
+        return fades.some(a=>fades.some(b=>a.id!==b.id && b.start>=a.start+600 && b.start>=1000));
+      });
+    case 'motion.progress-bar-open':
+      return ['left','right','up','down'].some(d => together('move','wipe-'+d));
+    case 'motion.mask-hole-zoom-reveal':
+    case 'motion.phone-frame-zoom-through':
+    case 'motion.rotating-mask-window':
+      return has('scale') && has('spin');
+    case 'motion.scroll-unroll-video': return has('split-out') && has('move');
+    case 'motion.text-stencil-cinema-open': return has('fade-out') && has('move');
+    case 'motion.dot-trail-path-timeline': return effects.some(x => x.m.effect === 'move' && x.m.path);
+    case 'motion.parallax-glass-split':
+    case 'motion.poem-wall-parallax':
+      return new Set(effects.filter(x => x.m.effect === 'move').map(x => x.el.id)).size >= 2;
+    case 'motion.cutout-window-pan': return effects.some(x => x.el.type === 'image' && x.m.effect === 'move');
+    case 'transition.dial-pointer-nav':
+      // A dial needs a real rotation, with an independent fixed reference.
+      return (changes.some(x => x.turn) || has('spin')) && pages.some(s => s.elements.some(e =>
+        e.type !== 'text' && visible(e) && !motionsOf(e).some(m => m.effect === 'spin')));
+    case 'transition.gear-window-morph':
+    case 'transition.timeline-ring-rotate':
+    case 'transition.ring-window-morph':
+    case 'transition.diamond-glass-morph':
+    case 'transition.diamond-stack-counter-rotate':
+    case 'transition.quarter-ring-blur-morph':
+      return changes.some(x => x.turn) || has('spin');
+    case 'transition.stand-up-stage': return changes.some(x => x.tilt && x.resize &&
+      ['image','video'].includes(x.e.type) && Math.max(visible(x.a),visible(x.e))>90000);
+    case 'transition.prism-carousel-3d': return changes.some(x => x.tilt && (x.resize||x.shift) &&
+      x.e.type==='image' && Math.max(visible(x.a),visible(x.e))>80000);
+    default:
+      if (recipe.startsWith('transition.')) return changes.length > 0;
+      if (recipe.startsWith('interaction.')) return objects.some(e => e.link?.slide && all.some(s => s.id === e.link.slide));
+      if (recipe === 'effect.spotlight-soft-edge') return changes.some(x => x.shift) && objects.some(e => e.softEdge);
+      return effects.some(x => !['rise','fade','fade-out'].includes(x.m.effect)) || changes.length > 0;
+  }
+}
+
+export function firstDraftIssues(project, job, plan) {
+  const { deck } = project;
+  const issues = [];
+  const issue = (code, message, slide_id = null) => issues.push({ code, message, slide_id, element_id:null, level:'quality' });
+  const text = briefFor(job);
+  const statik = requestsStatic(text);
+  if (!deck.slides.length) {
+    issue('EMPTY_DRAFT', '尚未创建可见页面。');
+    return issues;
+  }
+  const hasMedia = mediaEvidence(project);
+  let textCount = 0;
+  const faces = new Set();
+  for (const slide of deck.slides) {
+    const elements = slide.elements.filter(visible);
+    const graphic = elements.some(e => ['chart','table'].includes(e.type) && visible(e) >= 1280*720*.1 && !covered(slide,slide.elements.indexOf(e)));
+    // Count an actual subject occupying at least 5% of the stage, not icons,
+    // hidden assets, remote URL strings or files merely present on disk.
+    const picture = (slide.background?.image && hasMedia(slide.background.image) && !covered(slide,-1)) || elements.some(e =>
+      ['image','video'].includes(e.type) && visible(e) >= 1280*720*.05 && (e.opacity ?? 1) >= .15 && !covered(slide,slide.elements.indexOf(e)) &&
+      ((e.type === 'image' && hasMedia(e.src)) || (e.type === 'video' && project.resolveAsset(e.src))));
+    if (!picture && !graphic && !noPictures(text)) issue('SUBJECT_IMAGE_MISSING',
+      '请用原生工具生图后 image-add，或从网上搜索合适且可使用的图片并 image-fetch。将素材放到本页主视觉或背景。只有色块、图形或搜索记录不算完成。', slide.id);
+    for (const e of elements) {
+      if (!e.text?.trim() && !e.runs?.length) continue;
+      textCount++;
+      const face = resolveType(e, deck.theme).fontFace || deck.theme.fontFace;
+      const runs = e.runs?.length ? e.runs : [{text:e.text}];
+      for (const r of runs) if (r.text?.trim()) faces.add((r.fontFace || face).toLowerCase());
+    }
+  }
+  if (!noPictures(text)) issues.push(...compositionIssues(deck,hasMedia));
+  if (textCount >= 2 && faces.size < 2 && !oneFace(text)) issue('TYPE_VARIETY',
+    '当前可见文字只用了一个字体家族。按主题分配标题、正文、数字或注释，实际使用 2–3 种相配字体。');
+  for(const page of directionReview(deck)){
+    for(const item of page.issues){
+      if(['DISPLAY_BODY','CJK_FALLBACK'].includes(item.code) ||
+        (!statik && ['PAN_EDGE','EMPTY_MORPH','CORNER_MOTION'].includes(item.code)))issues.push({...item,level:'quality'});
+    }
+  }
+  if (statik) return issues;
+  if (plan?.static) issue('STATIC_NOT_REQUESTED', '用户没有要求静态。重新提交含动画配方和逐页 motion_plan 的设计计划。');
+  if (plan?.motion_plan) {
+    const timeline = plan.motion_plan.slides;
+    deck.slides.forEach((s,i) => {
+      if (!timeline.some(p => (p.slide_id ? p.slide_id === s.id : p.page === i+1) && p.beat.trim() && p.layers.length))
+        issue('MOTION_PLAN_PAGE', '动画计划缺少本页的动作目的或对象层次。',s.id);
+    });
+  }
+  if (deck.slides.length <= 2 && deck.slides.every(s => !s.transition || ['fade','none'].includes(s.transition.kind))) {
+    const moves = deck.slides.flatMap(s => s.elements.filter(visible).flatMap(motionsOf));
+    if (moves.length && moves.every(m => ['rise','fade','fade-out','appear'].includes(m.effect))) {
+      issue('BASIC_ENTRANCES_ONLY','整稿只有常规浮入或淡入。请选择一个与叙事相关的主动作，按所选配方或变体重构。');
+    }
+  }
+  const chosen = job.animation_brief?.recipe_id || deck.theme.motion_recipe;
+  const mapped = (plan?.applications || []).filter(a => chosen ? a.recipe_id === chosen :
+    /^(motion|transition|interaction|effect)\./.test(a.recipe_id));
+  if (!mapped.length) issue('MOTION_RECIPE_UNUSED', chosen ?
+    '当前指定动画为 '+chosen+'。请读取并应用该配方，记录作用页面或对象；不要只修改主题字段。' :
+    '请应用并记录一项具体的动画配方或基于它的变体。两条基础排版配方不能代替动画。');
+  else if (!mapped.some(a => {
+    const ids = new Set(a.slide_ids);
+    for (const s of deck.slides) if (s.elements.some(e => a.element_ids.includes(e.id))) ids.add(s.id);
+    return demonstrates(a.recipe_id, ids, deck.slides);
+  })) issue('MOTION_MECHANISM_MISSING', '所记录的动画与实际对象不符。请按配方原理建立真实位移、遮罩或跨页对象变化，不能只加浮入和淡入。');
+  if (mapped.length && !mapped.some(a => a.verified)) issue('MOTION_RECIPE_UNVERIFIED',
+    '动画配方还未核验，请先执行 recipe-verify 并解决对象或版式问题。');
+  return issues;
+}

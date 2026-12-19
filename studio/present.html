@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="zppt-token" content="__ZPPT_TOKEN__">
+<title>Zuvo Studio · 演示</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/studio/slide.css">
+<style>
+html, body { height: 100%; margin: 0; background: #000; overflow: hidden; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center; }
+#stage .zp-stage { position: absolute; inset: 0; }
+/* Only the painted crop receives clicks. Overlapping wedges share a rectangular outer box. */
+#stage .zp-clipped { pointer-events: none; }
+#stage .zp-clipped > * { pointer-events: auto; }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 14px; align-items: center; padding: 8px 14px; font: 13px/1.4 system-ui, sans-serif; color: #9AA3AF; background: linear-gradient(transparent, rgba(0,0,0,.65)); opacity: 0; transition: opacity .2s; }
+body:hover #bar { opacity: 1; }
+/* motion keyframes live in slide.css (shared with the showcase) */
+.preview #bar { display: none; }
+.preview body { cursor: default; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="bar"><span id="pos"></span><span>← → 或点击翻页 · F 全屏 · Esc 退出</span></div>
+<script type="module" src="/studio/present.js"></script>
+</body>
+</html>

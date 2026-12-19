@@ -1,0 +1,832 @@
+{
+ "id": "t034",
+ "title": "浮世绘小展",
+ "size": {
+  "w": 1280,
+  "h": 720
+ },
+ "theme": {
+  "fontFace": "Chocolate Classical Sans",
+  "colors": {
+   "primary": "1F4E79",
+   "accent": "E07A1F",
+   "text": "1F2328",
+   "muted": "6E7781",
+   "background": "FFFFFF"
+  }
+ },
+ "slides": [
+  {
+   "id": "s1",
+   "background": "F5E8CF",
+   "elements": [
+    {
+     "id": "p0e0",
+     "type": "image",
+     "src": "m-9a734493ef9f05.jpg",
+     "fit": "cover",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "opacity": 0.12
+    },
+    {
+     "id": "p0e1",
+     "type": "image",
+     "src": "m-1d1262ac666270.jpg",
+     "fit": "cover",
+     "x": 67,
+     "y": 229,
+     "w": 350,
+     "h": 246,
+     "shadow": {
+      "color": "3B210D",
+      "opacity": 0.5,
+      "blur": 24,
+      "distance": 11,
+      "angle": 90,
+      "size": 1
+     }
+    },
+    {
+     "id": "p0e2",
+     "type": "image",
+     "src": "m-89c6b8564e1bec.jpg",
+     "fit": "cover",
+     "x": 462,
+     "y": 229,
+     "w": 350,
+     "h": 246,
+     "shadow": {
+      "color": "3B210D",
+      "opacity": 0.5,
+      "blur": 24,
+      "distance": 11,
+      "angle": 90,
+      "size": 1
+     }
+    },
+    {
+     "id": "p0e3",
+     "type": "image",
+     "src": "m-5fbc68983beb2a.jpg",
+     "fit": "cover",
+     "x": 857,
+     "y": 229,
+     "w": 350,
+     "h": 246,
+     "shadow": {
+      "color": "3B210D",
+      "opacity": 0.5,
+      "blur": 24,
+      "distance": 11,
+      "angle": 90,
+      "size": 1
+     }
+    },
+    {
+     "id": "p0e4",
+     "type": "text",
+     "x": 67,
+     "y": 497,
+     "w": 350,
+     "h": 53,
+     "text": "神奈川冲浪里",
+     "fontSize": 29,
+     "fontFace": "LXGW WenKai Lite",
+     "color": "251C15",
+     "align": "center",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0
+    },
+    {
+     "id": "p0e5",
+     "type": "text",
+     "x": 462,
+     "y": 497,
+     "w": 350,
+     "h": 53,
+     "text": "骏州江尻",
+     "fontSize": 29,
+     "fontFace": "LXGW WenKai Lite",
+     "color": "251C15",
+     "align": "center",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0
+    },
+    {
+     "id": "p0e6",
+     "type": "text",
+     "x": 857,
+     "y": 497,
+     "w": 350,
+     "h": 53,
+     "text": "沼津暮色",
+     "fontSize": 29,
+     "fontFace": "LXGW WenKai Lite",
+     "color": "251C15",
+     "align": "center",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0
+    },
+    {
+     "id": "p0e7",
+     "type": "shape",
+     "shape": "custom",
+     "x": -1330,
+     "y": -545,
+     "w": 3140,
+     "h": 1800,
+     "fill": "171214",
+     "path": "M 0 0 L 1000 0 L 1000 1000 L 0 1000 Z M 420 500 C420 275 580 275 580 500 C580 725 420 725 420 500Z",
+     "morph": "spot",
+     "softEdge": 28,
+     "opacity": 0.74
+    },
+    {
+     "id": "p0e8",
+     "type": "shape",
+     "shape": "roundRect",
+     "x": 171,
+     "y": 48,
+     "w": 136,
+     "h": 50,
+     "fill": "DD7C35",
+     "radius": 22,
+     "morph": "shade"
+    },
+    {
+     "id": "p0e9",
+     "type": "shape",
+     "shape": "rect",
+     "x": 236,
+     "y": 0,
+     "w": 5,
+     "h": 53,
+     "fill": "342320",
+     "morph": "cord"
+    },
+    {
+     "id": "p0e10",
+     "type": "shape",
+     "shape": "custom",
+     "x": 9,
+     "y": 84,
+     "w": 462,
+     "h": 469,
+     "fill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "FFEFB3",
+        "pos": 0,
+        "opacity": 0.28
+       },
+       {
+        "color": "FFF6CC",
+        "pos": 1,
+        "opacity": 0
+       }
+      ],
+      "angle": 90
+     },
+     "path": "M 394 0 L606 0 L1000 1000 L0 1000Z",
+     "morph": "light"
+    },
+    {
+     "id": "p0e11",
+     "type": "text",
+     "x": 418,
+     "y": 60,
+     "w": 480,
+     "h": 83,
+     "text": "浮世绘小展",
+     "fontSize": 49,
+     "fontFace": "ZCOOL XiaoWei",
+     "color": "FFF3D6",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0
+    },
+    {
+     "id": "p0e12",
+     "type": "text",
+     "x": 943,
+     "y": 76,
+     "w": 274,
+     "h": 26,
+     "text": "PRINTS    /    01",
+     "fontSize": 15,
+     "fontFace": "Space Mono",
+     "color": "FFF3D6",
+     "align": "right",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0,
+     "letterSpacing": 1.9
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "background": "F5E8CF",
+   "transition": {
+    "kind": "morph",
+    "duration": 800
+   },
+   "elements": [
+    {
+     "id": "p1e0",
+     "type": "image",
+     "src": "m-9a734493ef9f05.jpg",
+     "fit": "cover",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "opacity": 0.12
+    },
+    {
+     "id": "p1e1",
+     "type": "image",
+     "src": "m-1d1262ac666270.jpg",
+     "fit": "cover",
+     "x": 67,
+     "y": 229,
+     "w": 350,
+     "h": 246,
+     "shadow": {
+      "color": "3B210D",
+      "opacity": 0.5,
+      "blur": 24,
+      "distance": 11,
+      "angle": 90,
+      "size": 1
+     }
+    },
+    {
+     "id": "p1e2",
+     "type": "image",
+     "src": "m-89c6b8564e1bec.jpg",
+     "fit": "cover",
+     "x": 462,
+     "y": 229,
+     "w": 350,
+     "h": 246,
+     "shadow": {
+      "color": "3B210D",
+      "opacity": 0.5,
+      "blur": 24,
+      "distance": 11,
+      "angle": 90,
+      "size": 1
+     }
+    },
+    {
+     "id": "p1e3",
+     "type": "image",
+     "src": "m-5fbc68983beb2a.jpg",
+     "fit": "cover",
+     "x": 857,
+     "y": 229,
+     "w": 350,
+     "h": 246,
+     "shadow": {
+      "color": "3B210D",
+      "opacity": 0.5,
+      "blur": 24,
+      "distance": 11,
+      "angle": 90,
+      "size": 1
+     }
+    },
+    {
+     "id": "p1e4",
+     "type": "text",
+     "x": 67,
+     "y": 497,
+     "w": 350,
+     "h": 53,
+     "text": "神奈川冲浪里",
+     "fontSize": 29,
+     "fontFace": "LXGW WenKai Lite",
+     "color": "251C15",
+     "align": "center",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0
+    },
+    {
+     "id": "p1e5",
+     "type": "text",
+     "x": 462,
+     "y": 497,
+     "w": 350,
+     "h": 53,
+     "text": "骏州江尻",
+     "fontSize": 29,
+     "fontFace": "LXGW WenKai Lite",
+     "color": "251C15",
+     "align": "center",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0
+    },
+    {
+     "id": "p1e6",
+     "type": "text",
+     "x": 857,
+     "y": 497,
+     "w": 350,
+     "h": 53,
+     "text": "沼津暮色",
+     "fontSize": 29,
+     "fontFace": "LXGW WenKai Lite",
+     "color": "251C15",
+     "align": "center",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0
+    },
+    {
+     "id": "p1e7",
+     "type": "shape",
+     "shape": "custom",
+     "x": -935,
+     "y": -545,
+     "w": 3140,
+     "h": 1800,
+     "fill": "171214",
+     "path": "M 0 0 L 1000 0 L 1000 1000 L 0 1000 Z M 420 500 C420 275 580 275 580 500 C580 725 420 725 420 500Z",
+     "morph": "spot",
+     "softEdge": 28,
+     "opacity": 0.74
+    },
+    {
+     "id": "p1e8",
+     "type": "shape",
+     "shape": "roundRect",
+     "x": 566,
+     "y": 48,
+     "w": 136,
+     "h": 50,
+     "fill": "DD7C35",
+     "radius": 22,
+     "morph": "shade"
+    },
+    {
+     "id": "p1e9",
+     "type": "shape",
+     "shape": "rect",
+     "x": 631,
+     "y": 0,
+     "w": 5,
+     "h": 53,
+     "fill": "342320",
+     "morph": "cord"
+    },
+    {
+     "id": "p1e10",
+     "type": "shape",
+     "shape": "custom",
+     "x": 404,
+     "y": 84,
+     "w": 462,
+     "h": 469,
+     "fill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "FFEFB3",
+        "pos": 0,
+        "opacity": 0.28
+       },
+       {
+        "color": "FFF6CC",
+        "pos": 1,
+        "opacity": 0
+       }
+      ],
+      "angle": 90
+     },
+     "path": "M 394 0 L606 0 L1000 1000 L0 1000Z",
+     "morph": "light"
+    },
+    {
+     "id": "p1e11",
+     "type": "text",
+     "x": 68,
+     "y": 60,
+     "w": 480,
+     "h": 83,
+     "text": "浮世绘小展",
+     "fontSize": 49,
+     "fontFace": "ZCOOL XiaoWei",
+     "color": "FFF3D6",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0
+    },
+    {
+     "id": "p1e12",
+     "type": "text",
+     "x": 943,
+     "y": 76,
+     "w": 274,
+     "h": 26,
+     "text": "PRINTS    /    02",
+     "fontSize": 15,
+     "fontFace": "Space Mono",
+     "color": "FFF3D6",
+     "align": "right",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0,
+     "letterSpacing": 1.9
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "background": "F5E8CF",
+   "transition": {
+    "kind": "morph",
+    "duration": 800
+   },
+   "elements": [
+    {
+     "id": "p2e0",
+     "type": "image",
+     "src": "m-9a734493ef9f05.jpg",
+     "fit": "cover",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "opacity": 0.12
+    },
+    {
+     "id": "p2e1",
+     "type": "image",
+     "src": "m-1d1262ac666270.jpg",
+     "fit": "cover",
+     "x": 67,
+     "y": 229,
+     "w": 350,
+     "h": 246,
+     "shadow": {
+      "color": "3B210D",
+      "opacity": 0.5,
+      "blur": 24,
+      "distance": 11,
+      "angle": 90,
+      "size": 1
+     }
+    },
+    {
+     "id": "p2e2",
+     "type": "image",
+     "src": "m-89c6b8564e1bec.jpg",
+     "fit": "cover",
+     "x": 462,
+     "y": 229,
+     "w": 350,
+     "h": 246,
+     "shadow": {
+      "color": "3B210D",
+      "opacity": 0.5,
+      "blur": 24,
+      "distance": 11,
+      "angle": 90,
+      "size": 1
+     }
+    },
+    {
+     "id": "p2e3",
+     "type": "image",
+     "src": "m-5fbc68983beb2a.jpg",
+     "fit": "cover",
+     "x": 857,
+     "y": 229,
+     "w": 350,
+     "h": 246,
+     "shadow": {
+      "color": "3B210D",
+      "opacity": 0.5,
+      "blur": 24,
+      "distance": 11,
+      "angle": 90,
+      "size": 1
+     }
+    },
+    {
+     "id": "p2e4",
+     "type": "text",
+     "x": 67,
+     "y": 497,
+     "w": 350,
+     "h": 53,
+     "text": "神奈川冲浪里",
+     "fontSize": 29,
+     "fontFace": "LXGW WenKai Lite",
+     "color": "251C15",
+     "align": "center",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0
+    },
+    {
+     "id": "p2e5",
+     "type": "text",
+     "x": 462,
+     "y": 497,
+     "w": 350,
+     "h": 53,
+     "text": "骏州江尻",
+     "fontSize": 29,
+     "fontFace": "LXGW WenKai Lite",
+     "color": "251C15",
+     "align": "center",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0
+    },
+    {
+     "id": "p2e6",
+     "type": "text",
+     "x": 857,
+     "y": 497,
+     "w": 350,
+     "h": 53,
+     "text": "沼津暮色",
+     "fontSize": 29,
+     "fontFace": "LXGW WenKai Lite",
+     "color": "251C15",
+     "align": "center",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0
+    },
+    {
+     "id": "p2e7",
+     "type": "shape",
+     "shape": "custom",
+     "x": -540,
+     "y": -545,
+     "w": 3140,
+     "h": 1800,
+     "fill": "171214",
+     "path": "M 0 0 L 1000 0 L 1000 1000 L 0 1000 Z M 420 500 C420 275 580 275 580 500 C580 725 420 725 420 500Z",
+     "morph": "spot",
+     "softEdge": 28,
+     "opacity": 0.74
+    },
+    {
+     "id": "p2e8",
+     "type": "shape",
+     "shape": "roundRect",
+     "x": 961,
+     "y": 48,
+     "w": 136,
+     "h": 50,
+     "fill": "DD7C35",
+     "radius": 22,
+     "morph": "shade"
+    },
+    {
+     "id": "p2e9",
+     "type": "shape",
+     "shape": "rect",
+     "x": 1026,
+     "y": 0,
+     "w": 5,
+     "h": 53,
+     "fill": "342320",
+     "morph": "cord"
+    },
+    {
+     "id": "p2e10",
+     "type": "shape",
+     "shape": "custom",
+     "x": 799,
+     "y": 84,
+     "w": 462,
+     "h": 469,
+     "fill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "FFEFB3",
+        "pos": 0,
+        "opacity": 0.28
+       },
+       {
+        "color": "FFF6CC",
+        "pos": 1,
+        "opacity": 0
+       }
+      ],
+      "angle": 90
+     },
+     "path": "M 394 0 L606 0 L1000 1000 L0 1000Z",
+     "morph": "light"
+    },
+    {
+     "id": "p2e11",
+     "type": "text",
+     "x": 68,
+     "y": 60,
+     "w": 480,
+     "h": 83,
+     "text": "浮世绘小展",
+     "fontSize": 49,
+     "fontFace": "ZCOOL XiaoWei",
+     "color": "FFF3D6",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0
+    },
+    {
+     "id": "p2e12",
+     "type": "text",
+     "x": 943,
+     "y": 76,
+     "w": 274,
+     "h": 26,
+     "text": "PRINTS    /    03",
+     "fontSize": 15,
+     "fontFace": "Space Mono",
+     "color": "FFF3D6",
+     "align": "right",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0,
+     "letterSpacing": 1.9
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "background": "F5E8CF",
+   "transition": {
+    "kind": "fade",
+    "duration": 400
+   },
+   "elements": [
+    {
+     "id": "p3e0",
+     "type": "image",
+     "src": "m-9a734493ef9f05.jpg",
+     "fit": "cover",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "opacity": 0.12
+    },
+    {
+     "id": "p3e1",
+     "type": "image",
+     "src": "m-1d1262ac666270.jpg",
+     "fit": "cover",
+     "x": 67,
+     "y": 229,
+     "w": 350,
+     "h": 246,
+     "shadow": {
+      "color": "3B210D",
+      "opacity": 0.5,
+      "blur": 24,
+      "distance": 11,
+      "angle": 90,
+      "size": 1
+     }
+    },
+    {
+     "id": "p3e2",
+     "type": "image",
+     "src": "m-89c6b8564e1bec.jpg",
+     "fit": "cover",
+     "x": 462,
+     "y": 229,
+     "w": 350,
+     "h": 246,
+     "shadow": {
+      "color": "3B210D",
+      "opacity": 0.5,
+      "blur": 24,
+      "distance": 11,
+      "angle": 90,
+      "size": 1
+     }
+    },
+    {
+     "id": "p3e3",
+     "type": "image",
+     "src": "m-5fbc68983beb2a.jpg",
+     "fit": "cover",
+     "x": 857,
+     "y": 229,
+     "w": 350,
+     "h": 246,
+     "shadow": {
+      "color": "3B210D",
+      "opacity": 0.5,
+      "blur": 24,
+      "distance": 11,
+      "angle": 90,
+      "size": 1
+     }
+    },
+    {
+     "id": "p3e4",
+     "type": "text",
+     "x": 67,
+     "y": 497,
+     "w": 350,
+     "h": 53,
+     "text": "神奈川冲浪里",
+     "fontSize": 29,
+     "fontFace": "LXGW WenKai Lite",
+     "color": "251C15",
+     "align": "center",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0
+    },
+    {
+     "id": "p3e5",
+     "type": "text",
+     "x": 462,
+     "y": 497,
+     "w": 350,
+     "h": 53,
+     "text": "骏州江尻",
+     "fontSize": 29,
+     "fontFace": "LXGW WenKai Lite",
+     "color": "251C15",
+     "align": "center",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0
+    },
+    {
+     "id": "p3e6",
+     "type": "text",
+     "x": 857,
+     "y": 497,
+     "w": 350,
+     "h": 53,
+     "text": "沼津暮色",
+     "fontSize": 29,
+     "fontFace": "LXGW WenKai Lite",
+     "color": "251C15",
+     "align": "center",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0
+    },
+    {
+     "id": "p3e7",
+     "type": "text",
+     "x": 68,
+     "y": 60,
+     "w": 480,
+     "h": 83,
+     "text": "浮世绘小展",
+     "fontSize": 49,
+     "fontFace": "ZCOOL XiaoWei",
+     "color": "2D2013",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0
+    },
+    {
+     "id": "p3e8",
+     "type": "text",
+     "x": 943,
+     "y": 76,
+     "w": 274,
+     "h": 26,
+     "text": "PRINTS    /    04",
+     "fontSize": 15,
+     "fontFace": "Space Mono",
+     "color": "35281C",
+     "align": "right",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0,
+     "letterSpacing": 1.9
+    }
+   ]
+  }
+ ]
+}

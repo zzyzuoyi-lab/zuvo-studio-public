@@ -1,0 +1,47 @@
+/* Slide renderer styles, shared by the Studio, presenter and headless renders. */
+.zp-stage { position: absolute; inset: 0; width: 1280px; height: 720px; overflow: hidden; background: #fff; }
+.zp-el { position: absolute; transform-origin: center center; }
+.zp-text-body { display: flex; flex-direction: column; overflow: hidden; word-break: break-word; white-space: pre-wrap; }
+.zp-text-inner ul { margin: 0; padding-left: 1.1em; }
+.zp-text-inner li { margin: 0 0 .25em; }
+.zp-shape-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.zp-shape-text { position: absolute; inset: 0; }
+.zp-image img { width: 100%; height: 100%; display: block; }
+.zp-table { width: 100%; height: 100%; border-collapse: collapse; table-layout: fixed; }
+.zp-table th, .zp-table td { border: 1px solid; padding: 4px 8px; text-align: left; overflow: hidden; }
+.zp-chart-svg { width: 100%; height: 100%; display: block; font-family: "Microsoft YaHei", sans-serif; }
+.zp-el.zp-new { animation: zp-appear .42s cubic-bezier(.2,.8,.2,1); }
+@keyframes zp-appear { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; } }
+
+/* Element motion (presenter, showcase). Same effect names as deck motion.effect. */
+/* individual transform properties (translate / scale) compose with an element's own rotate() */
+@keyframes zm-fade { from { opacity: 0 } to { opacity: 1 } }
+/* rise / drift / settle / zoom carry no opacity: they run with zm-fade (motion.js animationStyle) */
+@keyframes zm-rise { from { translate: 0 24px } to { translate: none } }
+@keyframes zm-drift { from { translate: var(--zm-dx, 0px) var(--zm-dy, 24px) } to { translate: none } }
+/* 飞入 (Fly In from bottom): from below the slide, no fade (motion.js sets --zm-fy = 720 - top) */
+@keyframes zm-fly-up { from { translate: 0 var(--zm-fy, 720px) } to { translate: none } }
+@keyframes zm-fly-left { from { translate: var(--zm-fx) 0 } to { translate: none } }
+@keyframes zm-fly-right { from { translate: var(--zm-fx) 0 } to { translate: none } }
+@keyframes zm-fly-down { from { translate: 0 var(--zm-fy) } to { translate: none } }
+@keyframes zm-blink { 0% { visibility: hidden } 50%, 100% { visibility: visible } }
+@keyframes zm-drift-out { from { translate: none } to { translate: var(--zm-out-x) var(--zm-out-y) } }
+@keyframes zm-wipe-right-out { from { clip-path: inset(0) } to { clip-path: inset(0 0 0 100%) } }
+@keyframes zm-wipe-left-out { from { clip-path: inset(0) } to { clip-path: inset(0 100% 0 0) } }
+@keyframes zm-wipe-up-out { from { clip-path: inset(0) } to { clip-path: inset(0 0 100% 0) } }
+@keyframes zm-wipe-down-out { from { clip-path: inset(0) } to { clip-path: inset(100% 0 0 0) } }
+@keyframes zm-settle { from { scale: 1.08 } to { scale: none } }
+@keyframes zm-wipe-right { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0 0 0 0) } }
+@keyframes zm-wipe-left { from { clip-path: inset(0 0 0 100%) } to { clip-path: inset(0 0 0 0) } }
+@keyframes zm-wipe-up { from { clip-path: inset(100% 0 0 0) } to { clip-path: inset(0 0 0 0) } }
+@keyframes zm-wipe-down { from { clip-path: inset(0 0 100% 0) } to { clip-path: inset(0 0 0 0) } }
+/* 缩放 (Zoom, object centre): grows from nothing, like the exporter's ppt_w / ppt_h from 0 */
+@keyframes zm-zoom { from { scale: 0 } to { scale: none } }
+@keyframes zm-scale { from { scale: 1 } to { scale: var(--zm-scale, 1.5) } }
+@keyframes zm-spin { from { rotate: 0deg } to { rotate: var(--zm-angle, 360deg) } }
+@keyframes zm-fade-out { from { opacity: 1 } to { opacity: 0; visibility: hidden } }
+@keyframes zm-split-out { from { clip-path: polygon(0 0, 50% 0, 50% 100%, 50% 100%, 50% 0, 100% 0, 100% 100%, 0 100%) } to { clip-path: polygon(0 0, 0 0, 0 100%, 100% 100%, 100% 0, 100% 0, 100% 100%, 0 100%); visibility: hidden } }
+@keyframes zm-move { from { translate: none } to { translate: var(--zm-mx, 0px) var(--zm-my, 0px) } }
+.zm-wait { visibility: hidden; }
+.zm-run { animation-fill-mode: both; animation-timing-function: cubic-bezier(.2,.7,.2,1); }
+@media (prefers-reduced-motion: reduce) { .zm-run { animation: none !important; } }

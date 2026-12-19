@@ -1,0 +1,267 @@
+{
+ "id": "t003",
+ "title": "沙粒的记忆",
+ "size": {
+  "w": 1280,
+  "h": 720
+ },
+ "theme": {
+  "fontFace": "Chocolate Classical Sans",
+  "colors": {
+   "primary": "1F4E79",
+   "accent": "E07A1F",
+   "text": "1F2328",
+   "muted": "6E7781",
+   "background": "FFFFFF"
+  }
+ },
+ "slides": [
+  {
+   "id": "s1",
+   "background": {
+    "image": "m-ac609dca9e297e.jpg"
+   },
+   "elements": [
+    {
+     "id": "p0e0",
+     "type": "image",
+     "src": "m-ac609dca9e297e.jpg",
+     "fit": "cover",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720
+    },
+    {
+     "id": "p0e1",
+     "type": "shape",
+     "shape": "rect",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "fill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "190E11",
+        "pos": 0,
+        "opacity": 0.82
+       },
+       {
+        "color": "190E11",
+        "pos": 0.52,
+        "opacity": 0.3198
+       },
+       {
+        "color": "190E11",
+        "pos": 1,
+        "opacity": 0.015
+       }
+      ],
+      "angle": 180
+     }
+    },
+    {
+     "id": "p0e2",
+     "type": "image",
+     "src": "m-ac609dca9e297e.jpg",
+     "fit": "cover",
+     "x": 72,
+     "y": 125,
+     "w": 93,
+     "h": 390,
+     "clip": "roundRect",
+     "radius": 46,
+     "brightness": 0.18,
+     "crop": {
+      "l": 0.11,
+      "t": 0.11,
+      "r": 0.81,
+      "b": 0.12
+     },
+     "motion": {
+      "effect": "drift",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1050,
+      "fromStart": true,
+      "direction": "up",
+      "distance": 68
+     }
+    },
+    {
+     "id": "p0e3",
+     "type": "image",
+     "src": "m-ac609dca9e297e.jpg",
+     "fit": "cover",
+     "x": 179,
+     "y": 179,
+     "w": 93,
+     "h": 390,
+     "clip": "roundRect",
+     "radius": 46,
+     "brightness": 0.18,
+     "crop": {
+      "l": 0.238,
+      "t": 0.11,
+      "r": 0.682,
+      "b": 0.12
+     },
+     "motion": {
+      "effect": "drift",
+      "trigger": "with",
+      "delay": 145,
+      "duration": 1050,
+      "fromStart": true,
+      "direction": "down",
+      "distance": 68
+     }
+    },
+    {
+     "id": "p0e4",
+     "type": "image",
+     "src": "m-ac609dca9e297e.jpg",
+     "fit": "cover",
+     "x": 286,
+     "y": 125,
+     "w": 93,
+     "h": 390,
+     "clip": "roundRect",
+     "radius": 46,
+     "brightness": 0.18,
+     "crop": {
+      "l": 0.366,
+      "t": 0.11,
+      "r": 0.554,
+      "b": 0.12
+     },
+     "motion": {
+      "effect": "drift",
+      "trigger": "with",
+      "delay": 290,
+      "duration": 1050,
+      "fromStart": true,
+      "direction": "up",
+      "distance": 68
+     }
+    },
+    {
+     "id": "p0e5",
+     "type": "image",
+     "src": "m-ac609dca9e297e.jpg",
+     "fit": "cover",
+     "x": 393,
+     "y": 179,
+     "w": 93,
+     "h": 390,
+     "clip": "roundRect",
+     "radius": 46,
+     "brightness": 0.18,
+     "crop": {
+      "l": 0.494,
+      "t": 0.11,
+      "r": 0.426,
+      "b": 0.12
+     },
+     "motion": {
+      "effect": "drift",
+      "trigger": "with",
+      "delay": 435,
+      "duration": 1050,
+      "fromStart": true,
+      "direction": "down",
+      "distance": 68
+     }
+    },
+    {
+     "id": "p0e6",
+     "type": "image",
+     "src": "m-ac609dca9e297e.jpg",
+     "fit": "cover",
+     "x": 500,
+     "y": 125,
+     "w": 93,
+     "h": 390,
+     "clip": "roundRect",
+     "radius": 46,
+     "brightness": 0.18,
+     "crop": {
+      "l": 0.622,
+      "t": 0.11,
+      "r": 0.298,
+      "b": 0.12
+     },
+     "motion": {
+      "effect": "drift",
+      "trigger": "with",
+      "delay": 580,
+      "duration": 1050,
+      "fromStart": true,
+      "direction": "up",
+      "distance": 68
+     }
+    },
+    {
+     "id": "p0e7",
+     "type": "text",
+     "x": 713,
+     "y": 154,
+     "w": 580,
+     "h": 26,
+     "text": "37°   /   DESERT",
+     "fontSize": 15,
+     "fontFace": "Space Mono",
+     "color": "EDB682",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0,
+     "letterSpacing": 1.9
+    },
+    {
+     "id": "p0e8",
+     "type": "text",
+     "x": 705,
+     "y": 229,
+     "w": 550,
+     "h": 125,
+     "text": "沙粒的记忆",
+     "fontSize": 85,
+     "fontFace": "LXGW WenKai Lite",
+     "color": "FFF3D6",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0
+    },
+    {
+     "id": "p0e9",
+     "type": "shape",
+     "shape": "rect",
+     "x": 717,
+     "y": 390,
+     "w": 68,
+     "h": 2,
+     "fill": "F1BA66"
+    },
+    {
+     "id": "p0e10",
+     "type": "text",
+     "x": 718,
+     "y": 414,
+     "w": 504,
+     "h": 72,
+     "text": "风把山的形状，写进一粒沙。",
+     "fontSize": 26,
+     "fontFace": "LXGW WenKai Lite",
+     "color": "FFF3D6",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0
+    }
+   ]
+  }
+ ]
+}

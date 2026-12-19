@@ -1,0 +1,54 @@
+{
+ "version": "03d971c93b81",
+ "projects": [
+  {
+   "id": "tut-b1",
+   "title": "教程复现 · 第一批",
+   "slides": 12,
+   "assets": 3,
+   "videos_as_posters": 0
+  },
+  {
+   "id": "tut-b2",
+   "title": "长河计划 · 教程复现第二批",
+   "slides": 13,
+   "assets": 16,
+   "videos_as_posters": 0
+  },
+  {
+   "id": "tut-b3",
+   "title": "tut-b3",
+   "slides": 20,
+   "assets": 16,
+   "videos_as_posters": 0
+  },
+  {
+   "id": "tut-b4",
+   "title": "批次 4 复现：海边一年",
+   "slides": 20,
+   "assets": 13,
+   "videos_as_posters": 4
+  },
+  {
+   "id": "tut-b5",
+   "title": "山水之间 · 中华文化小展（第五批复现）",
+   "slides": 16,
+   "assets": 29,
+   "videos_as_posters": 1
+  },
+  {
+   "id": "tut-b6",
+   "title": "字形、排版与透视舞台",
+   "slides": 7,
+   "assets": 2,
+   "videos_as_posters": 0
+  },
+  {
+   "id": "tut-b7",
+   "title": "全幅视频与延迟题字 · 动态示例",
+   "slides": 4,
+   "assets": 2,
+   "videos_as_posters": 0
+  }
+ ]
+}

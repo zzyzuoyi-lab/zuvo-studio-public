@@ -1,0 +1,2584 @@
+{
+ "schema": "zuoyi-ppt.deck/1",
+ "id": "tut-b7",
+ "title": "全幅视频与延迟题字 · 动态示例",
+ "size": {
+  "w": 1280,
+  "h": 720
+ },
+ "theme": {
+  "fontFace": "DengXian",
+  "colors": {
+   "primary": "092C52",
+   "accent": "C3DCE9",
+   "text": "FFFFFF",
+   "muted": "90B6CC",
+   "background": "042645",
+   "onAccent": "123B5D"
+  },
+  "type": {
+   "heading": {
+    "face": "STZhongsong",
+    "weight": 400
+   },
+   "body": {
+    "face": "DengXian",
+    "weight": 400
+   },
+   "caption": {
+    "face": "Segoe UI",
+    "weight": 400
+   },
+   "numeral": {
+    "face": "Segoe UI",
+    "weight": 400
+   }
+  },
+  "motion_recipe": "motion.ocean-video-finale"
+ },
+ "revision": 20,
+ "seq": 109,
+ "slides": [
+  {
+   "id": "s01",
+   "rev": 2,
+   "background": "042645",
+   "notes": "本预览使用自制的动态波纹，演示每组标题的入场节奏。",
+   "title": "致远",
+   "elements": [
+    {
+     "id": "sea1_movie",
+     "type": "video",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "src": "assets/tide.mp4",
+     "poster": "assets/tide.jpg",
+     "fit": "cover",
+     "layer": "background",
+     "muted": true,
+     "loop": true,
+     "alt": "动态水纹",
+     "provenance": {
+      "kind": "procedural",
+      "tool": "FFmpeg geq",
+      "note": "自制动态水纹"
+     },
+     "rev": 2
+    },
+    {
+     "id": "sea1_shade",
+     "type": "shape",
+     "x": 0,
+     "y": 0,
+     "w": 880,
+     "h": 720,
+     "shape": "rect",
+     "fill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "001E3F",
+        "pos": 0,
+        "opacity": 0.18
+       },
+       {
+        "color": "001E3F",
+        "pos": 0.55,
+        "opacity": 0.06
+       },
+       {
+        "color": "001E3F",
+        "pos": 1,
+        "opacity": 0
+       }
+      ],
+      "angle": 0
+     },
+     "lineColor": "none",
+     "layer": "background",
+     "rev": 2
+    },
+    {
+     "id": "sea1_vignette",
+     "type": "shape",
+     "x": 720,
+     "y": 0,
+     "w": 560,
+     "h": 720,
+     "shape": "rect",
+     "fill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "001E3F",
+        "pos": 0,
+        "opacity": 0
+       },
+       {
+        "color": "001E3F",
+        "pos": 0.67,
+        "opacity": 0.03
+       },
+       {
+        "color": "001E3F",
+        "pos": 1,
+        "opacity": 0.12
+       }
+      ],
+      "angle": 0
+     },
+     "lineColor": "none",
+     "layer": "background",
+     "rev": 2
+    },
+    {
+     "id": "sea1_imprint",
+     "type": "text",
+     "x": 54,
+     "y": 26.5,
+     "w": 320,
+     "h": 31,
+     "text": "Chase 3 passions.",
+     "fontSize": 15,
+     "textRole": "caption",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 700,
+      "duration": 1000,
+      "order": 0
+     },
+     "morph": "imprint",
+     "rev": 3
+    },
+    {
+     "id": "sea1_beyond",
+     "type": "text",
+     "x": 912,
+     "y": 132.5,
+     "w": 266,
+     "h": 21,
+     "text": "BEYOND",
+     "fontSize": 17,
+     "textRole": "caption",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 1
+     },
+     "rev": 3
+    },
+    {
+     "id": "sea1_horizons",
+     "type": "text",
+     "x": 912,
+     "y": 153.5,
+     "w": 266,
+     "h": 21,
+     "text": "HORIZONS",
+     "fontSize": 17,
+     "textRole": "caption",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 2
+     },
+     "rev": 3
+    },
+    {
+     "id": "sea1_journey",
+     "type": "text",
+     "x": 912,
+     "y": 189,
+     "w": 266,
+     "h": 16,
+     "text": "EMBRACE THE JOURNEY",
+     "fontSize": 12,
+     "textRole": "caption",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 3
+     },
+     "rev": 3
+    },
+    {
+     "id": "sea1_explore",
+     "type": "text",
+     "x": 912,
+     "y": 204.5,
+     "w": 266,
+     "h": 15,
+     "text": "EXPLORE THE UNKNOWN",
+     "fontSize": 12,
+     "textRole": "caption",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 4
+     },
+     "rev": 3
+    },
+    {
+     "id": "sea1_number",
+     "type": "text",
+     "x": 1197,
+     "y": 158.5,
+     "w": 39,
+     "h": 29,
+     "text": "17",
+     "fontSize": 17,
+     "textRole": "numeral",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "center",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 5
+     },
+     "rev": 3
+    },
+    {
+     "id": "sea1_year",
+     "type": "text",
+     "x": 53,
+     "y": 507,
+     "w": 63,
+     "h": 26,
+     "text": "2026",
+     "fontSize": 23,
+     "textRole": "numeral",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 6
+     },
+     "rev": 4
+    },
+    {
+     "id": "sea1_sailing",
+     "type": "text",
+     "x": 117,
+     "y": 513,
+     "w": 150,
+     "h": 18,
+     "text": "扬帆起航",
+     "fontSize": 14,
+     "textRole": "body",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 7
+     },
+     "rev": 4
+    },
+    {
+     "id": "sea1_motto",
+     "type": "text",
+     "x": 54,
+     "y": 536.5,
+     "w": 260,
+     "h": 19,
+     "text": "Chase 3 passions.",
+     "fontSize": 15,
+     "textRole": "caption",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 8
+     },
+     "rev": 4
+    },
+    {
+     "id": "sea1_goals",
+     "type": "text",
+     "x": 54,
+     "y": 600.5,
+     "w": 260,
+     "h": 17,
+     "text": "SET FIVE SMALL",
+     "fontSize": 13,
+     "textRole": "caption",
+     "color": "90B6CC",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 9
+     },
+     "rev": 4
+    },
+    {
+     "id": "sea1_count",
+     "type": "text",
+     "x": 54,
+     "y": 617.5,
+     "w": 260,
+     "h": 17,
+     "text": "GOALS",
+     "fontSize": 13,
+     "textRole": "caption",
+     "color": "90B6CC",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 10
+     },
+     "rev": 4
+    },
+    {
+     "id": "sea1_page",
+     "type": "text",
+     "x": 53,
+     "y": 638.5,
+     "w": 170,
+     "h": 25,
+     "text": "01 / 05",
+     "fontSize": 17,
+     "textRole": "numeral",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 11
+     },
+     "rev": 4
+    },
+    {
+     "id": "sea1_reply",
+     "type": "text",
+     "x": 891,
+     "y": 591.5,
+     "w": 286,
+     "h": 23,
+     "text": "岁月自有答案",
+     "fontSize": 17,
+     "textRole": "body",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 40,
+      "duration": 1000,
+      "order": 12
+     },
+     "rev": 5
+    },
+    {
+     "id": "sea1_line1",
+     "type": "text",
+     "x": 796,
+     "y": 617,
+     "w": 381,
+     "h": 16,
+     "text": "海面留下一道白线，船已经驶向下一片海。",
+     "fontSize": 12,
+     "textRole": "body",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 13
+     },
+     "rev": 5
+    },
+    {
+     "id": "sea1_line2",
+     "type": "text",
+     "x": 796,
+     "y": 634,
+     "w": 381,
+     "h": 16,
+     "text": "风从远方来，帆在这一刻张满。",
+     "fontSize": 12,
+     "textRole": "body",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 14
+     },
+     "rev": 5
+    },
+    {
+     "id": "sea1_dot0",
+     "type": "shape",
+     "x": 1215,
+     "y": 131,
+     "w": 3.1,
+     "h": 3.1,
+     "shape": "ellipse",
+     "fill": "FFFFFF",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 20,
+      "duration": 930,
+      "order": 15
+     },
+     "rev": 5
+    },
+    {
+     "id": "sea1_dot1",
+     "type": "shape",
+     "x": 1215,
+     "y": 145,
+     "w": 3.1,
+     "h": 3.1,
+     "shape": "ellipse",
+     "fill": "FFFFFF",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 930,
+      "order": 16
+     },
+     "rev": 5
+    },
+    {
+     "id": "sea1_dot2",
+     "type": "shape",
+     "x": 1215,
+     "y": 205,
+     "w": 3.1,
+     "h": 3.1,
+     "shape": "ellipse",
+     "fill": "FFFFFF",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 930,
+      "order": 17
+     },
+     "rev": 5
+    },
+    {
+     "id": "sea1_dot3",
+     "type": "shape",
+     "x": 1215,
+     "y": 219,
+     "w": 3.1,
+     "h": 3.1,
+     "shape": "ellipse",
+     "fill": "FFFFFF",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 930,
+      "order": 18
+     },
+     "rev": 5
+    },
+    {
+     "id": "sea1_index0",
+     "type": "shape",
+     "x": 1205,
+     "y": 39,
+     "w": 19,
+     "h": 1.3,
+     "shape": "rect",
+     "fill": "C3DCE9",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "wipe-right",
+      "trigger": "with",
+      "delay": 15,
+      "duration": 900,
+      "order": 19
+     },
+     "rev": 5
+    },
+    {
+     "id": "sea1_index1",
+     "type": "shape",
+     "x": 1205,
+     "y": 44.6,
+     "w": 19,
+     "h": 1.3,
+     "shape": "rect",
+     "fill": "C3DCE9",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "wipe-right",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 900,
+      "order": 20
+     },
+     "rev": 5
+    },
+    {
+     "id": "sea1_index2",
+     "type": "shape",
+     "x": 1205,
+     "y": 50.2,
+     "w": 19,
+     "h": 1.3,
+     "shape": "rect",
+     "fill": "C3DCE9",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "wipe-right",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 900,
+      "order": 21
+     },
+     "rev": 5
+    },
+    {
+     "id": "sea1_title",
+     "type": "text",
+     "x": 51,
+     "y": 241,
+     "w": 535,
+     "h": 72,
+     "text": "致远",
+     "fontSize": 58,
+     "textRole": "heading",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "subject",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 1725,
+      "duration": 1580,
+      "order": 22
+     },
+     "rev": 6
+    },
+    {
+     "id": "sea1_subtitle",
+     "type": "text",
+     "x": 54,
+     "y": 323,
+     "w": 625,
+     "h": 36,
+     "text": "巨轮驶过长蓝海  巨鲸静守深海陪我奔赴远方",
+     "fontSize": 23,
+     "textRole": "body",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 100,
+      "duration": 1550,
+      "order": 23
+     },
+     "rev": 6
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "rev": 7,
+   "background": "042645",
+   "transition": {
+    "kind": "fade",
+    "duration": 100
+   },
+   "notes": "本预览使用自制的动态波纹，演示每组标题的入场节奏。",
+   "title": "同舟共济",
+   "elements": [
+    {
+     "id": "sea2_movie",
+     "type": "video",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "src": "assets/tide.mp4",
+     "poster": "assets/tide.jpg",
+     "fit": "cover",
+     "layer": "background",
+     "muted": true,
+     "loop": true,
+     "alt": "动态水纹",
+     "provenance": {
+      "kind": "procedural",
+      "tool": "FFmpeg geq",
+      "note": "自制动态水纹"
+     },
+     "rev": 7
+    },
+    {
+     "id": "sea2_shade",
+     "type": "shape",
+     "x": 0,
+     "y": 0,
+     "w": 880,
+     "h": 720,
+     "shape": "rect",
+     "fill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "001E3F",
+        "pos": 0,
+        "opacity": 0.18
+       },
+       {
+        "color": "001E3F",
+        "pos": 0.55,
+        "opacity": 0.06
+       },
+       {
+        "color": "001E3F",
+        "pos": 1,
+        "opacity": 0
+       }
+      ],
+      "angle": 0
+     },
+     "lineColor": "none",
+     "layer": "background",
+     "rev": 7
+    },
+    {
+     "id": "sea2_vignette",
+     "type": "shape",
+     "x": 720,
+     "y": 0,
+     "w": 560,
+     "h": 720,
+     "shape": "rect",
+     "fill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "001E3F",
+        "pos": 0,
+        "opacity": 0
+       },
+       {
+        "color": "001E3F",
+        "pos": 0.67,
+        "opacity": 0.03
+       },
+       {
+        "color": "001E3F",
+        "pos": 1,
+        "opacity": 0.12
+       }
+      ],
+      "angle": 0
+     },
+     "lineColor": "none",
+     "layer": "background",
+     "rev": 7
+    },
+    {
+     "id": "sea2_imprint",
+     "type": "text",
+     "x": 54,
+     "y": 26.5,
+     "w": 320,
+     "h": 31,
+     "text": "Chase 3 passions.",
+     "fontSize": 19,
+     "textRole": "caption",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 700,
+      "duration": 1000,
+      "order": 0
+     },
+     "morph": "imprint",
+     "rev": 8
+    },
+    {
+     "id": "sea2_beyond",
+     "type": "text",
+     "x": 912,
+     "y": 132.5,
+     "w": 266,
+     "h": 21,
+     "text": "BEYOND",
+     "fontSize": 17,
+     "textRole": "caption",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 1
+     },
+     "rev": 8
+    },
+    {
+     "id": "sea2_horizons",
+     "type": "text",
+     "x": 912,
+     "y": 153.5,
+     "w": 266,
+     "h": 21,
+     "text": "HORIZONS",
+     "fontSize": 17,
+     "textRole": "caption",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 2
+     },
+     "rev": 8
+    },
+    {
+     "id": "sea2_journey",
+     "type": "text",
+     "x": 912,
+     "y": 189,
+     "w": 266,
+     "h": 16,
+     "text": "EMBRACE THE JOURNEY",
+     "fontSize": 12,
+     "textRole": "caption",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 3
+     },
+     "rev": 8
+    },
+    {
+     "id": "sea2_explore",
+     "type": "text",
+     "x": 912,
+     "y": 204.5,
+     "w": 266,
+     "h": 15,
+     "text": "EXPLORE THE UNKNOWN",
+     "fontSize": 12,
+     "textRole": "caption",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 4
+     },
+     "rev": 8
+    },
+    {
+     "id": "sea2_number",
+     "type": "text",
+     "x": 1197,
+     "y": 158.5,
+     "w": 39,
+     "h": 29,
+     "text": "17",
+     "fontSize": 17,
+     "textRole": "numeral",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "center",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 5
+     },
+     "rev": 8
+    },
+    {
+     "id": "sea2_year",
+     "type": "text",
+     "x": 53,
+     "y": 507,
+     "w": 63,
+     "h": 26,
+     "text": "2026",
+     "fontSize": 23,
+     "textRole": "numeral",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 6
+     },
+     "rev": 9
+    },
+    {
+     "id": "sea2_sailing",
+     "type": "text",
+     "x": 117,
+     "y": 513,
+     "w": 150,
+     "h": 18,
+     "text": "扬帆起航",
+     "fontSize": 14,
+     "textRole": "body",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 7
+     },
+     "rev": 9
+    },
+    {
+     "id": "sea2_motto",
+     "type": "text",
+     "x": 54,
+     "y": 536.5,
+     "w": 260,
+     "h": 19,
+     "text": "Chase 3 passions.",
+     "fontSize": 15,
+     "textRole": "caption",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 8
+     },
+     "rev": 9
+    },
+    {
+     "id": "sea2_goals",
+     "type": "text",
+     "x": 54,
+     "y": 600.5,
+     "w": 260,
+     "h": 17,
+     "text": "SET FIVE SMALL",
+     "fontSize": 13,
+     "textRole": "caption",
+     "color": "90B6CC",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 9
+     },
+     "rev": 9
+    },
+    {
+     "id": "sea2_count",
+     "type": "text",
+     "x": 54,
+     "y": 617.5,
+     "w": 260,
+     "h": 17,
+     "text": "GOALS",
+     "fontSize": 13,
+     "textRole": "caption",
+     "color": "90B6CC",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 10
+     },
+     "rev": 9
+    },
+    {
+     "id": "sea2_page",
+     "type": "text",
+     "x": 53,
+     "y": 638.5,
+     "w": 170,
+     "h": 25,
+     "text": "01 / 05",
+     "fontSize": 17,
+     "textRole": "numeral",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 11
+     },
+     "rev": 9
+    },
+    {
+     "id": "sea2_reply",
+     "type": "text",
+     "x": 891,
+     "y": 591.5,
+     "w": 286,
+     "h": 23,
+     "text": "岁月自有答案",
+     "fontSize": 17,
+     "textRole": "body",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 40,
+      "duration": 1000,
+      "order": 12
+     },
+     "rev": 10
+    },
+    {
+     "id": "sea2_line1",
+     "type": "text",
+     "x": 796,
+     "y": 617,
+     "w": 381,
+     "h": 16,
+     "text": "海面留下一道白线，船已经驶向下一片海。",
+     "fontSize": 12,
+     "textRole": "body",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 13
+     },
+     "rev": 10
+    },
+    {
+     "id": "sea2_line2",
+     "type": "text",
+     "x": 796,
+     "y": 634,
+     "w": 381,
+     "h": 16,
+     "text": "风从远方来，帆在这一刻张满。",
+     "fontSize": 12,
+     "textRole": "body",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 14
+     },
+     "rev": 10
+    },
+    {
+     "id": "sea2_dot0",
+     "type": "shape",
+     "x": 1215,
+     "y": 131,
+     "w": 3.1,
+     "h": 3.1,
+     "shape": "ellipse",
+     "fill": "FFFFFF",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 20,
+      "duration": 930,
+      "order": 15
+     },
+     "rev": 10
+    },
+    {
+     "id": "sea2_dot1",
+     "type": "shape",
+     "x": 1215,
+     "y": 145,
+     "w": 3.1,
+     "h": 3.1,
+     "shape": "ellipse",
+     "fill": "FFFFFF",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 930,
+      "order": 16
+     },
+     "rev": 10
+    },
+    {
+     "id": "sea2_dot2",
+     "type": "shape",
+     "x": 1215,
+     "y": 205,
+     "w": 3.1,
+     "h": 3.1,
+     "shape": "ellipse",
+     "fill": "FFFFFF",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 930,
+      "order": 17
+     },
+     "rev": 10
+    },
+    {
+     "id": "sea2_dot3",
+     "type": "shape",
+     "x": 1215,
+     "y": 219,
+     "w": 3.1,
+     "h": 3.1,
+     "shape": "ellipse",
+     "fill": "FFFFFF",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 930,
+      "order": 18
+     },
+     "rev": 10
+    },
+    {
+     "id": "sea2_index0",
+     "type": "shape",
+     "x": 1205,
+     "y": 39,
+     "w": 19,
+     "h": 1.3,
+     "shape": "rect",
+     "fill": "C3DCE9",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "wipe-right",
+      "trigger": "with",
+      "delay": 15,
+      "duration": 900,
+      "order": 19
+     },
+     "rev": 10
+    },
+    {
+     "id": "sea2_index1",
+     "type": "shape",
+     "x": 1205,
+     "y": 44.6,
+     "w": 19,
+     "h": 1.3,
+     "shape": "rect",
+     "fill": "C3DCE9",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "wipe-right",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 900,
+      "order": 20
+     },
+     "rev": 10
+    },
+    {
+     "id": "sea2_index2",
+     "type": "shape",
+     "x": 1205,
+     "y": 50.2,
+     "w": 19,
+     "h": 1.3,
+     "shape": "rect",
+     "fill": "C3DCE9",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "wipe-right",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 900,
+      "order": 21
+     },
+     "rev": 10
+    },
+    {
+     "id": "sea2_title",
+     "type": "text",
+     "x": 51,
+     "y": 224,
+     "w": 535,
+     "h": 72,
+     "text": "同舟共济",
+     "fontSize": 48,
+     "textRole": "heading",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "subject",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 1705,
+      "duration": 1540,
+      "order": 22
+     },
+     "rev": 11
+    },
+    {
+     "id": "sea2_subtitle",
+     "type": "text",
+     "x": 54,
+     "y": 303,
+     "w": 625,
+     "h": 36,
+     "text": "以龙舟为帆以臂膀为力，奔赴深海里藏着的远方",
+     "fontSize": 20,
+     "textRole": "body",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 110,
+      "duration": 1550,
+      "order": 23
+     },
+     "rev": 11
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "rev": 12,
+   "background": "042645",
+   "transition": {
+    "kind": "fade",
+    "duration": 100
+   },
+   "notes": "本预览使用自制的动态波纹，演示每组标题的入场节奏。",
+   "title": "乘风起 踏惊澜",
+   "elements": [
+    {
+     "id": "sea3_movie",
+     "type": "video",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "src": "assets/tide.mp4",
+     "poster": "assets/tide.jpg",
+     "fit": "cover",
+     "layer": "background",
+     "muted": true,
+     "loop": true,
+     "alt": "动态水纹",
+     "provenance": {
+      "kind": "procedural",
+      "tool": "FFmpeg geq",
+      "note": "自制动态水纹"
+     },
+     "rev": 12
+    },
+    {
+     "id": "sea3_shade",
+     "type": "shape",
+     "x": 0,
+     "y": 0,
+     "w": 880,
+     "h": 720,
+     "shape": "rect",
+     "fill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "001E3F",
+        "pos": 0,
+        "opacity": 0.28
+       },
+       {
+        "color": "001E3F",
+        "pos": 0.55,
+        "opacity": 0.06
+       },
+       {
+        "color": "001E3F",
+        "pos": 1,
+        "opacity": 0
+       }
+      ],
+      "angle": 0
+     },
+     "lineColor": "none",
+     "layer": "background",
+     "rev": 12
+    },
+    {
+     "id": "sea3_surfShade",
+     "type": "shape",
+     "x": 0,
+     "y": 280,
+     "w": 1280,
+     "h": 440,
+     "shape": "rect",
+     "fill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "001E3F",
+        "pos": 0,
+        "opacity": 0
+       },
+       {
+        "color": "001E3F",
+        "pos": 0.65,
+        "opacity": 0.13
+       },
+       {
+        "color": "001E3F",
+        "pos": 1,
+        "opacity": 0.25
+       }
+      ],
+      "angle": 90
+     },
+     "lineColor": "none",
+     "layer": "background",
+     "rev": 12
+    },
+    {
+     "id": "sea3_topshade",
+     "type": "shape",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 145,
+     "shape": "rect",
+     "fill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "001E3F",
+        "pos": 0,
+        "opacity": 0.59
+       },
+       {
+        "color": "001E3F",
+        "pos": 1,
+        "opacity": 0
+       }
+      ],
+      "angle": 90
+     },
+     "lineColor": "none",
+     "layer": "background",
+     "rev": 12
+    },
+    {
+     "id": "sea3_vignette",
+     "type": "shape",
+     "x": 720,
+     "y": 0,
+     "w": 560,
+     "h": 720,
+     "shape": "rect",
+     "fill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "001E3F",
+        "pos": 0,
+        "opacity": 0
+       },
+       {
+        "color": "001E3F",
+        "pos": 0.67,
+        "opacity": 0.03
+       },
+       {
+        "color": "001E3F",
+        "pos": 1,
+        "opacity": 0.12
+       }
+      ],
+      "angle": 0
+     },
+     "lineColor": "none",
+     "layer": "background",
+     "rev": 12
+    },
+    {
+     "id": "sea3_imprint",
+     "type": "text",
+     "x": 54,
+     "y": 26.5,
+     "w": 320,
+     "h": 31,
+     "text": "Chase 3 passions.",
+     "fontSize": 15,
+     "textRole": "caption",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 430,
+      "duration": 1000,
+      "order": 0
+     },
+     "morph": "imprint",
+     "rev": 13
+    },
+    {
+     "id": "sea3_beyond",
+     "type": "text",
+     "x": 912,
+     "y": 132.5,
+     "w": 266,
+     "h": 21,
+     "text": "BEYOND",
+     "fontSize": 17,
+     "textRole": "caption",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 1
+     },
+     "rev": 13
+    },
+    {
+     "id": "sea3_horizons",
+     "type": "text",
+     "x": 912,
+     "y": 153.5,
+     "w": 266,
+     "h": 21,
+     "text": "HORIZONS",
+     "fontSize": 17,
+     "textRole": "caption",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 2
+     },
+     "rev": 13
+    },
+    {
+     "id": "sea3_journey",
+     "type": "text",
+     "x": 912,
+     "y": 189,
+     "w": 266,
+     "h": 16,
+     "text": "EMBRACE THE JOURNEY",
+     "fontSize": 12,
+     "textRole": "caption",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 3
+     },
+     "rev": 13
+    },
+    {
+     "id": "sea3_explore",
+     "type": "text",
+     "x": 912,
+     "y": 204.5,
+     "w": 266,
+     "h": 15,
+     "text": "EXPLORE THE UNKNOWN",
+     "fontSize": 12,
+     "textRole": "caption",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 4
+     },
+     "rev": 13
+    },
+    {
+     "id": "sea3_number",
+     "type": "text",
+     "x": 1197,
+     "y": 158.5,
+     "w": 39,
+     "h": 29,
+     "text": "25",
+     "fontSize": 17,
+     "textRole": "numeral",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "center",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 5
+     },
+     "rev": 13
+    },
+    {
+     "id": "sea3_reply",
+     "type": "text",
+     "x": 891,
+     "y": 591.5,
+     "w": 286,
+     "h": 23,
+     "text": "岁月自有答案",
+     "fontSize": 17,
+     "textRole": "body",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 40,
+      "duration": 1000,
+      "order": 6
+     },
+     "rev": 14
+    },
+    {
+     "id": "sea3_line1",
+     "type": "text",
+     "x": 796,
+     "y": 617,
+     "w": 381,
+     "h": 16,
+     "text": "海面留下一道白线，船已经驶向下一片海。",
+     "fontSize": 12,
+     "textRole": "body",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 7
+     },
+     "rev": 14
+    },
+    {
+     "id": "sea3_line2",
+     "type": "text",
+     "x": 796,
+     "y": 634,
+     "w": 381,
+     "h": 16,
+     "text": "风从远方来，帆在这一刻张满。",
+     "fontSize": 12,
+     "textRole": "body",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 8
+     },
+     "rev": 14
+    },
+    {
+     "id": "sea3_dot0",
+     "type": "shape",
+     "x": 1215,
+     "y": 131,
+     "w": 3.1,
+     "h": 3.1,
+     "shape": "ellipse",
+     "fill": "FFFFFF",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 20,
+      "duration": 930,
+      "order": 9
+     },
+     "rev": 14
+    },
+    {
+     "id": "sea3_dot1",
+     "type": "shape",
+     "x": 1215,
+     "y": 145,
+     "w": 3.1,
+     "h": 3.1,
+     "shape": "ellipse",
+     "fill": "FFFFFF",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 930,
+      "order": 10
+     },
+     "rev": 14
+    },
+    {
+     "id": "sea3_dot2",
+     "type": "shape",
+     "x": 1215,
+     "y": 205,
+     "w": 3.1,
+     "h": 3.1,
+     "shape": "ellipse",
+     "fill": "FFFFFF",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 930,
+      "order": 11
+     },
+     "rev": 14
+    },
+    {
+     "id": "sea3_dot3",
+     "type": "shape",
+     "x": 1215,
+     "y": 219,
+     "w": 3.1,
+     "h": 3.1,
+     "shape": "ellipse",
+     "fill": "FFFFFF",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 930,
+      "order": 12
+     },
+     "rev": 14
+    },
+    {
+     "id": "sea3_index0",
+     "type": "shape",
+     "x": 1205,
+     "y": 39,
+     "w": 19,
+     "h": 1.3,
+     "shape": "rect",
+     "fill": "C3DCE9",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "wipe-right",
+      "trigger": "with",
+      "delay": 15,
+      "duration": 900,
+      "order": 13
+     },
+     "rev": 14
+    },
+    {
+     "id": "sea3_index1",
+     "type": "shape",
+     "x": 1205,
+     "y": 44.6,
+     "w": 19,
+     "h": 1.3,
+     "shape": "rect",
+     "fill": "C3DCE9",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "wipe-right",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 900,
+      "order": 14
+     },
+     "rev": 14
+    },
+    {
+     "id": "sea3_index2",
+     "type": "shape",
+     "x": 1205,
+     "y": 50.2,
+     "w": 19,
+     "h": 1.3,
+     "shape": "rect",
+     "fill": "C3DCE9",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "wipe-right",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 900,
+      "order": 15
+     },
+     "rev": 14
+    },
+    {
+     "id": "sea3_title",
+     "type": "text",
+     "x": 51,
+     "y": 483,
+     "w": 535,
+     "h": 72,
+     "text": "乘风起 踏惊澜",
+     "fontSize": 53,
+     "textRole": "heading",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "subject",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 1935,
+      "duration": 1580,
+      "order": 16
+     },
+     "rev": 15
+    },
+    {
+     "id": "sea3_subtitle",
+     "type": "text",
+     "x": 54,
+     "y": 560,
+     "w": 625,
+     "h": 36,
+     "text": "任凭海浪翻涌  脚下冲浪板稳住前行方向",
+     "fontSize": 23,
+     "textRole": "body",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 100,
+      "duration": 1550,
+      "order": 17
+     },
+     "rev": 15
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "rev": 16,
+   "background": "042645",
+   "transition": {
+    "kind": "fade",
+    "duration": 100
+   },
+   "notes": "本预览使用自制的动态波纹，演示每组标题的入场节奏。",
+   "title": "乘风筑梦 破浪前行",
+   "elements": [
+    {
+     "id": "sea4_movie",
+     "type": "video",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "src": "assets/tide.mp4",
+     "poster": "assets/tide.jpg",
+     "fit": "cover",
+     "layer": "background",
+     "muted": true,
+     "loop": true,
+     "alt": "动态水纹",
+     "provenance": {
+      "kind": "procedural",
+      "tool": "FFmpeg geq",
+      "note": "自制动态水纹"
+     },
+     "rev": 16
+    },
+    {
+     "id": "sea4_shade",
+     "type": "shape",
+     "x": 0,
+     "y": 0,
+     "w": 880,
+     "h": 720,
+     "shape": "rect",
+     "fill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "001E3F",
+        "pos": 0,
+        "opacity": 0.18
+       },
+       {
+        "color": "001E3F",
+        "pos": 0.55,
+        "opacity": 0.06
+       },
+       {
+        "color": "001E3F",
+        "pos": 1,
+        "opacity": 0
+       }
+      ],
+      "angle": 0
+     },
+     "lineColor": "none",
+     "layer": "background",
+     "rev": 16
+    },
+    {
+     "id": "sea4_vignette",
+     "type": "shape",
+     "x": 720,
+     "y": 0,
+     "w": 560,
+     "h": 720,
+     "shape": "rect",
+     "fill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "001E3F",
+        "pos": 0,
+        "opacity": 0
+       },
+       {
+        "color": "001E3F",
+        "pos": 0.67,
+        "opacity": 0.15
+       },
+       {
+        "color": "001E3F",
+        "pos": 1,
+        "opacity": 0.28
+       }
+      ],
+      "angle": 0
+     },
+     "lineColor": "none",
+     "layer": "background",
+     "rev": 16
+    },
+    {
+     "id": "sea4_imprint",
+     "type": "text",
+     "x": 54,
+     "y": 26.5,
+     "w": 320,
+     "h": 31,
+     "text": "Chase 3 passions.",
+     "fontSize": 15,
+     "textRole": "caption",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 430,
+      "duration": 1000,
+      "order": 0
+     },
+     "morph": "imprint",
+     "rev": 17
+    },
+    {
+     "id": "sea4_beyond",
+     "type": "text",
+     "x": 912,
+     "y": 132.5,
+     "w": 266,
+     "h": 21,
+     "text": "BEYOND",
+     "fontSize": 17,
+     "textRole": "caption",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 1
+     },
+     "rev": 17
+    },
+    {
+     "id": "sea4_horizons",
+     "type": "text",
+     "x": 912,
+     "y": 153.5,
+     "w": 266,
+     "h": 21,
+     "text": "HORIZONS",
+     "fontSize": 17,
+     "textRole": "caption",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 2
+     },
+     "rev": 17
+    },
+    {
+     "id": "sea4_journey",
+     "type": "text",
+     "x": 912,
+     "y": 189,
+     "w": 266,
+     "h": 16,
+     "text": "EMBRACE THE JOURNEY",
+     "fontSize": 12,
+     "textRole": "caption",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 3
+     },
+     "rev": 17
+    },
+    {
+     "id": "sea4_explore",
+     "type": "text",
+     "x": 912,
+     "y": 204.5,
+     "w": 266,
+     "h": 15,
+     "text": "EXPLORE THE UNKNOWN",
+     "fontSize": 12,
+     "textRole": "caption",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 4
+     },
+     "rev": 17
+    },
+    {
+     "id": "sea4_number",
+     "type": "text",
+     "x": 1197,
+     "y": 158.5,
+     "w": 39,
+     "h": 29,
+     "text": "17",
+     "fontSize": 17,
+     "textRole": "numeral",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "center",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 5
+     },
+     "rev": 17
+    },
+    {
+     "id": "sea4_year",
+     "type": "text",
+     "x": 53,
+     "y": 507,
+     "w": 63,
+     "h": 26,
+     "text": "2026",
+     "fontSize": 23,
+     "textRole": "numeral",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 6
+     },
+     "rev": 18
+    },
+    {
+     "id": "sea4_sailing",
+     "type": "text",
+     "x": 117,
+     "y": 513,
+     "w": 150,
+     "h": 18,
+     "text": "扬帆起航",
+     "fontSize": 14,
+     "textRole": "body",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 7
+     },
+     "rev": 18
+    },
+    {
+     "id": "sea4_motto",
+     "type": "text",
+     "x": 54,
+     "y": 536.5,
+     "w": 260,
+     "h": 19,
+     "text": "Chase 3 passions.",
+     "fontSize": 15,
+     "textRole": "caption",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 8
+     },
+     "rev": 18
+    },
+    {
+     "id": "sea4_goals",
+     "type": "text",
+     "x": 54,
+     "y": 600.5,
+     "w": 260,
+     "h": 17,
+     "text": "SET FIVE SMALL",
+     "fontSize": 13,
+     "textRole": "caption",
+     "color": "90B6CC",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 9
+     },
+     "rev": 18
+    },
+    {
+     "id": "sea4_count",
+     "type": "text",
+     "x": 54,
+     "y": 617.5,
+     "w": 260,
+     "h": 17,
+     "text": "GOALS",
+     "fontSize": 13,
+     "textRole": "caption",
+     "color": "90B6CC",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 10
+     },
+     "rev": 18
+    },
+    {
+     "id": "sea4_page",
+     "type": "text",
+     "x": 53,
+     "y": 638.5,
+     "w": 170,
+     "h": 25,
+     "text": "01 / 05",
+     "fontSize": 17,
+     "textRole": "numeral",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 11
+     },
+     "rev": 18
+    },
+    {
+     "id": "sea4_reply",
+     "type": "text",
+     "x": 891,
+     "y": 591.5,
+     "w": 286,
+     "h": 23,
+     "text": "岁月自有答案",
+     "fontSize": 17,
+     "textRole": "body",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 40,
+      "duration": 1000,
+      "order": 12
+     },
+     "rev": 19
+    },
+    {
+     "id": "sea4_line1",
+     "type": "text",
+     "x": 796,
+     "y": 617,
+     "w": 381,
+     "h": 16,
+     "text": "海面留下一道白线，船已经驶向下一片海。",
+     "fontSize": 12,
+     "textRole": "body",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 13
+     },
+     "rev": 19
+    },
+    {
+     "id": "sea4_line2",
+     "type": "text",
+     "x": 796,
+     "y": 634,
+     "w": 381,
+     "h": 16,
+     "text": "风从远方来，帆在这一刻张满。",
+     "fontSize": 12,
+     "textRole": "body",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "align": "right",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1000,
+      "order": 14
+     },
+     "rev": 19
+    },
+    {
+     "id": "sea4_dot0",
+     "type": "shape",
+     "x": 1215,
+     "y": 131,
+     "w": 3.1,
+     "h": 3.1,
+     "shape": "ellipse",
+     "fill": "FFFFFF",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 20,
+      "duration": 930,
+      "order": 15
+     },
+     "rev": 19
+    },
+    {
+     "id": "sea4_dot1",
+     "type": "shape",
+     "x": 1215,
+     "y": 145,
+     "w": 3.1,
+     "h": 3.1,
+     "shape": "ellipse",
+     "fill": "FFFFFF",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 930,
+      "order": 16
+     },
+     "rev": 19
+    },
+    {
+     "id": "sea4_dot2",
+     "type": "shape",
+     "x": 1215,
+     "y": 205,
+     "w": 3.1,
+     "h": 3.1,
+     "shape": "ellipse",
+     "fill": "FFFFFF",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 930,
+      "order": 17
+     },
+     "rev": 19
+    },
+    {
+     "id": "sea4_dot3",
+     "type": "shape",
+     "x": 1215,
+     "y": 219,
+     "w": 3.1,
+     "h": 3.1,
+     "shape": "ellipse",
+     "fill": "FFFFFF",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 930,
+      "order": 18
+     },
+     "rev": 19
+    },
+    {
+     "id": "sea4_index0",
+     "type": "shape",
+     "x": 1205,
+     "y": 39,
+     "w": 19,
+     "h": 1.3,
+     "shape": "rect",
+     "fill": "C3DCE9",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "wipe-right",
+      "trigger": "with",
+      "delay": 15,
+      "duration": 900,
+      "order": 19
+     },
+     "rev": 19
+    },
+    {
+     "id": "sea4_index1",
+     "type": "shape",
+     "x": 1205,
+     "y": 44.6,
+     "w": 19,
+     "h": 1.3,
+     "shape": "rect",
+     "fill": "C3DCE9",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "wipe-right",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 900,
+      "order": 20
+     },
+     "rev": 19
+    },
+    {
+     "id": "sea4_index2",
+     "type": "shape",
+     "x": 1205,
+     "y": 50.2,
+     "w": 19,
+     "h": 1.3,
+     "shape": "rect",
+     "fill": "C3DCE9",
+     "lineColor": "none",
+     "layer": "structure",
+     "motion": {
+      "effect": "wipe-right",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 900,
+      "order": 21
+     },
+     "rev": 19
+    },
+    {
+     "id": "sea4_title",
+     "type": "text",
+     "x": 51,
+     "y": 216,
+     "w": 570,
+     "h": 72,
+     "text": "乘风筑梦 破浪前行",
+     "fontSize": 46,
+     "textRole": "heading",
+     "color": "FFFFFF",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "subject",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 1915,
+      "duration": 1580,
+      "order": 22
+     },
+     "rev": 20
+    },
+    {
+     "id": "sea4_subtitle",
+     "type": "text",
+     "x": 54,
+     "y": 293,
+     "w": 625,
+     "h": 36,
+     "text": "乘风筑梦  破浪前行",
+     "fontSize": 20,
+     "textRole": "body",
+     "color": "C3DCE9",
+     "lineHeight": 1.05,
+     "padding": 0,
+     "valign": "middle",
+     "layer": "foreground",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 100,
+      "duration": 1550,
+      "order": 23
+     },
+     "rev": 20
+    }
+   ]
+  }
+ ]
+}

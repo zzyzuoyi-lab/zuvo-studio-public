@@ -1,0 +1,151 @@
+{
+ "id": "t033",
+ "title": "江户风物",
+ "size": {
+  "w": 1280,
+  "h": 720
+ },
+ "theme": {
+  "fontFace": "Chocolate Classical Sans",
+  "colors": {
+   "primary": "1F4E79",
+   "accent": "E07A1F",
+   "text": "1F2328",
+   "muted": "6E7781",
+   "background": "FFFFFF"
+  }
+ },
+ "slides": [
+  {
+   "id": "s1",
+   "background": "AA513D",
+   "elements": [
+    {
+     "id": "p0e0",
+     "type": "image",
+     "src": "m-9a734493ef9f05.jpg",
+     "fit": "cover",
+     "x": -67,
+     "y": -38,
+     "w": 1414,
+     "h": 796,
+     "motion": {
+      "effect": "scale",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 9800,
+      "fromStart": true,
+      "scale": 1.05,
+      "autoReverse": true
+     }
+    },
+    {
+     "id": "p0e1",
+     "type": "shape",
+     "shape": "rect",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "fill": "591E0D",
+     "opacity": 0.18
+    },
+    {
+     "id": "p0e2",
+     "type": "shape",
+     "shape": "custom",
+     "x": 64,
+     "y": 151,
+     "w": 640,
+     "h": 418,
+     "fill": "B5583D",
+     "path": "M -3000 -3000 L 4000 -3000 L 4000 4000 L -3000 4000 Z M0 192 Q0 0 125 0 L875 0 Q1000 0 1000 192 L1000 808 Q1000 1000 875 1000 L125 1000 Q0 1000 0 808 Z",
+     "motion": {
+      "effect": "spin",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 20000,
+      "fromStart": true,
+      "angle": 360
+     }
+    },
+    {
+     "id": "p0e3",
+     "type": "shape",
+     "shape": "rect",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "fill": "783826",
+     "opacity": 0.16
+    },
+    {
+     "id": "p0e4",
+     "type": "text",
+     "x": 814,
+     "y": 196,
+     "w": 404,
+     "h": 105,
+     "text": "江户风物",
+     "fontSize": 82,
+     "fontFace": "ZCOOL XiaoWei",
+     "color": "FFF3D6",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0
+    },
+    {
+     "id": "p0e5",
+     "type": "text",
+     "x": 819,
+     "y": 325,
+     "w": 420,
+     "h": 57,
+     "text": "晴 日 · 远 山 · 桥 上 人",
+     "fontSize": 25,
+     "fontFace": "LXGW WenKai Lite",
+     "color": "FFE3BB",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0
+    },
+    {
+     "id": "p0e6",
+     "type": "text",
+     "x": 820,
+     "y": 410,
+     "w": 360,
+     "h": 115,
+     "text": "从一座桥出发，走进江户的四季。",
+     "fontSize": 25,
+     "fontFace": "LXGW WenKai Lite",
+     "color": "FFF3D6",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.4,
+     "padding": 0
+    },
+    {
+     "id": "p0e7",
+     "type": "text",
+     "x": 820,
+     "y": 566,
+     "w": 580,
+     "h": 26,
+     "text": "EDO  /  01",
+     "fontSize": 15,
+     "fontFace": "Space Mono",
+     "color": "F9DA9C",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0,
+     "letterSpacing": 1.9
+    }
+   ]
+  }
+ ]
+}

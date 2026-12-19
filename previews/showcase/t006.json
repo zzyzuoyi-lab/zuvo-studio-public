@@ -1,0 +1,314 @@
+{
+ "id": "t006",
+ "title": "江山如画",
+ "size": {
+  "w": 1280,
+  "h": 720
+ },
+ "theme": {
+  "fontFace": "Chocolate Classical Sans",
+  "colors": {
+   "primary": "1F4E79",
+   "accent": "E07A1F",
+   "text": "1F2328",
+   "muted": "6E7781",
+   "background": "FFFFFF"
+  }
+ },
+ "slides": [
+  {
+   "id": "s1",
+   "background": {
+    "image": "m-e262e757a1ff49.jpg"
+   },
+   "elements": [
+    {
+     "id": "p0e0",
+     "type": "image",
+     "src": "m-e262e757a1ff49.jpg",
+     "fit": "cover",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720
+    },
+    {
+     "id": "p0e1",
+     "type": "shape",
+     "shape": "rect",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "fill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "080A11",
+        "pos": 0,
+        "opacity": 0.45
+       },
+       {
+        "color": "080A11",
+        "pos": 0.52,
+        "opacity": 0.17550000000000002
+       },
+       {
+        "color": "080A11",
+        "pos": 1,
+        "opacity": 0.015
+       }
+      ],
+      "angle": 270
+     }
+    },
+    {
+     "id": "p0e2",
+     "type": "shape",
+     "shape": "rect",
+     "x": 430,
+     "y": -170,
+     "w": 222,
+     "h": 1060,
+     "fill": "slide-bg",
+     "rot": 22,
+     "shadow": {
+      "color": "201323",
+      "opacity": 0.58,
+      "blur": 18,
+      "distance": 8,
+      "angle": 8,
+      "size": 1
+     },
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1800,
+      "fromStart": true,
+      "direction": "left",
+      "distance": 309,
+      "ease": "linear"
+     }
+    },
+    {
+     "id": "p0e3",
+     "type": "shape",
+     "shape": "rect",
+     "x": 630,
+     "y": -170,
+     "w": 222,
+     "h": 1060,
+     "fill": "slide-bg",
+     "rot": 22,
+     "shadow": {
+      "color": "201323",
+      "opacity": 0.58,
+      "blur": 18,
+      "distance": 8,
+      "angle": 8,
+      "size": 1
+     },
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 1800,
+      "fromStart": true,
+      "direction": "right",
+      "distance": 309,
+      "ease": "linear"
+     }
+    },
+    {
+     "id": "p0e4",
+     "type": "shape",
+     "shape": "rect",
+     "x": 313,
+     "y": -170,
+     "w": 222,
+     "h": 1060,
+     "fill": "slide-bg",
+     "rot": 22,
+     "shadow": {
+      "color": "201323",
+      "opacity": 0.58,
+      "blur": 18,
+      "distance": 8,
+      "angle": 8,
+      "size": 1
+     },
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 160,
+      "duration": 1800,
+      "fromStart": true,
+      "direction": "left",
+      "distance": 267,
+      "ease": "linear"
+     }
+    },
+    {
+     "id": "p0e5",
+     "type": "shape",
+     "shape": "rect",
+     "x": 747,
+     "y": -170,
+     "w": 222,
+     "h": 1060,
+     "fill": "slide-bg",
+     "rot": 22,
+     "shadow": {
+      "color": "201323",
+      "opacity": 0.58,
+      "blur": 18,
+      "distance": 8,
+      "angle": 8,
+      "size": 1
+     },
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 160,
+      "duration": 1800,
+      "fromStart": true,
+      "direction": "right",
+      "distance": 267,
+      "ease": "linear"
+     }
+    },
+    {
+     "id": "p0e6",
+     "type": "shape",
+     "shape": "rect",
+     "x": 196,
+     "y": -170,
+     "w": 222,
+     "h": 1060,
+     "fill": "slide-bg",
+     "rot": 22,
+     "shadow": {
+      "color": "201323",
+      "opacity": 0.58,
+      "blur": 18,
+      "distance": 8,
+      "angle": 8,
+      "size": 1
+     },
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 320,
+      "duration": 1800,
+      "fromStart": true,
+      "direction": "left",
+      "distance": 225,
+      "ease": "linear"
+     }
+    },
+    {
+     "id": "p0e7",
+     "type": "shape",
+     "shape": "rect",
+     "x": 864,
+     "y": -170,
+     "w": 222,
+     "h": 1060,
+     "fill": "slide-bg",
+     "rot": 22,
+     "shadow": {
+      "color": "201323",
+      "opacity": 0.58,
+      "blur": 18,
+      "distance": 8,
+      "angle": 8,
+      "size": 1
+     },
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 320,
+      "duration": 1800,
+      "fromStart": true,
+      "direction": "right",
+      "distance": 225,
+      "ease": "linear"
+     }
+    },
+    {
+     "id": "p0e8",
+     "type": "text",
+     "x": 290,
+     "y": 219,
+     "w": 700,
+     "h": 222,
+     "text": "江山如画",
+     "titleArt": "snow",
+     "textRole": "heading",
+     "fontSize": 157,
+     "fontFace": "Ma Shan Zheng",
+     "fontWeight": 400,
+     "color": "FFFFFF",
+     "textFill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "FFFFFF",
+        "pos": 0
+       },
+       {
+        "color": "FFFFFF",
+        "pos": 0.75
+       },
+       {
+        "color": "E3E6F7",
+        "pos": 1
+       }
+      ],
+      "angle": 86
+     },
+     "textOutline": {
+      "width": 2.983,
+      "color": "FFFDF3"
+     },
+     "align": "center",
+     "valign": "middle",
+     "padding": 0,
+     "lineHeight": 1.05,
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 440,
+      "duration": 780,
+      "fromStart": true
+     }
+    },
+    {
+     "id": "p0e9",
+     "type": "text",
+     "x": 520,
+     "y": 492,
+     "w": 580,
+     "h": 26,
+     "text": "山 川 纪 行     /     06",
+     "fontSize": 15,
+     "fontFace": "Space Mono",
+     "color": "FFF3D6",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0,
+     "letterSpacing": 1.9,
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 1170,
+      "duration": 620,
+      "fromStart": true
+     }
+    }
+   ]
+  }
+ ]
+}

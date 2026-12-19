@@ -1,0 +1,174 @@
+{
+ "id": "t036",
+ "title": "展开山海",
+ "size": {
+  "w": 1280,
+  "h": 720
+ },
+ "theme": {
+  "fontFace": "Chocolate Classical Sans",
+  "colors": {
+   "primary": "1F4E79",
+   "accent": "E07A1F",
+   "text": "1F2328",
+   "muted": "6E7781",
+   "background": "FFFFFF"
+  }
+ },
+ "slides": [
+  {
+   "id": "s1",
+   "background": "F2E7CD",
+   "elements": [
+    {
+     "id": "p0e0",
+     "type": "video",
+     "src": "m-8cdb80ec50f1c8.mp4",
+     "poster": "m-2c62c3f121edad.jpg",
+     "muted": true,
+     "loop": true,
+     "x": 92,
+     "y": 90,
+     "w": 1096,
+     "h": 540,
+     "fit": "cover"
+    },
+    {
+     "id": "p0e1",
+     "type": "shape",
+     "shape": "rect",
+     "x": 92,
+     "y": 90,
+     "w": 1096,
+     "h": 540,
+     "fill": "F0E5CA",
+     "motion": {
+      "effect": "split-out",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 3300,
+      "fromStart": true
+     }
+    },
+    {
+     "id": "p0e2",
+     "type": "shape",
+     "shape": "roundRect",
+     "x": 623,
+     "y": 68,
+     "w": 34,
+     "h": 584,
+     "fill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "AE773D",
+        "pos": 0
+       },
+       {
+        "color": "FFECA5",
+        "pos": 0.32
+       },
+       {
+        "color": "F6CE79",
+        "pos": 0.65
+       },
+       {
+        "color": "75451E",
+        "pos": 1
+       }
+      ],
+      "angle": 0
+     },
+     "radius": 6,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 2900,
+      "fromStart": true,
+      "direction": "left",
+      "distance": 548,
+      "ease": "linear"
+     }
+    },
+    {
+     "id": "p0e3",
+     "type": "shape",
+     "shape": "roundRect",
+     "x": 623,
+     "y": 68,
+     "w": 34,
+     "h": 584,
+     "fill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "AE773D",
+        "pos": 0
+       },
+       {
+        "color": "FFECA5",
+        "pos": 0.32
+       },
+       {
+        "color": "F6CE79",
+        "pos": 0.65
+       },
+       {
+        "color": "75451E",
+        "pos": 1
+       }
+      ],
+      "angle": 0
+     },
+     "radius": 6,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 2900,
+      "fromStart": true,
+      "direction": "right",
+      "distance": 548,
+      "ease": "linear"
+     }
+    },
+    {
+     "id": "p0e4",
+     "type": "text",
+     "x": 447,
+     "y": 14,
+     "w": 390,
+     "h": 61,
+     "text": "展 开 山 海",
+     "fontSize": 34,
+     "fontFace": "ZCOOL XiaoWei",
+     "color": "6F412C",
+     "align": "center",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0,
+     "letterSpacing": 8
+    },
+    {
+     "id": "p0e5",
+     "type": "text",
+     "x": 509,
+     "y": 659,
+     "w": 580,
+     "h": 26,
+     "text": "MOUNTAIN   /   LAKE",
+     "fontSize": 15,
+     "fontFace": "Space Mono",
+     "color": "826443",
+     "align": "left",
+     "valign": "middle",
+     "lineHeight": 1.12,
+     "padding": 0,
+     "letterSpacing": 1.9
+    }
+   ]
+  }
+ ]
+}

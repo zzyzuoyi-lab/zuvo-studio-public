@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "zuoyi-ppt": {
+      "command": "node",
+      "args": ["src/mcp.js"],
+      "env": { "ZPPT_AGENT_ID": "claude-code", "ZPPT_AGENT_NAME": "Claude Code" }
+    }
+  }
+}

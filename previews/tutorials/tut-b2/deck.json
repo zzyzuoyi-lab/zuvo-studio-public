@@ -1,0 +1,4622 @@
+{
+ "schema": "zuoyi-ppt.deck/1",
+ "id": "tut-b2",
+ "title": "长河计划 · 教程复现第二批",
+ "size": {
+  "w": 1280,
+  "h": 720
+ },
+ "theme": {
+  "fontFace": "Microsoft YaHei",
+  "colors": {
+   "primary": "1F4E79",
+   "accent": "E07A1F",
+   "text": "1F2328",
+   "muted": "6E7781",
+   "background": "FFFFFF"
+  }
+ },
+ "revision": 19,
+ "seq": 419,
+ "slides": [
+  {
+   "id": "b2s01",
+   "rev": 1,
+   "background": "FFF4E6",
+   "notes": "",
+   "title": "",
+   "elements": [
+    {
+     "id": "p1_wave",
+     "type": "shape",
+     "shape": "custom",
+     "path": "M 0 300 C 150 150 300 150 450 300 C 600 450 750 450 900 300 C 950 250 980 230 1000 230 L 1000 1000 L 0 1000 Z",
+     "x": -40,
+     "y": 500,
+     "w": 1360,
+     "h": 260,
+     "fill": "F2A0B4",
+     "morph": "wave",
+     "rev": 1
+    },
+    {
+     "id": "p1_title",
+     "type": "text",
+     "x": 240,
+     "y": 160,
+     "w": 800,
+     "h": 100,
+     "text": "长河计划",
+     "fontSize": 76,
+     "color": "B0476A",
+     "bold": true,
+     "align": "center",
+     "morph": "title",
+     "rev": 1
+    },
+    {
+     "id": "p1_kick",
+     "type": "text",
+     "x": 240,
+     "y": 262,
+     "w": 800,
+     "h": 36,
+     "text": "2026 团队年度回顾",
+     "fontSize": 22,
+     "color": "9E4A66",
+     "align": "center",
+     "rev": 14
+    },
+    {
+     "id": "p1_track",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 32,
+     "x": 300,
+     "y": 340,
+     "w": 680,
+     "h": 64,
+     "fill": "F2A0B4",
+     "opacity": 0.35,
+     "morph": "track",
+     "rev": 1
+    },
+    {
+     "id": "p1_sub",
+     "type": "text",
+     "x": 356,
+     "y": 340,
+     "w": 616,
+     "h": 64,
+     "text": "正在载入这一年的 12 个月……",
+     "fontSize": 22,
+     "color": "8E2F52",
+     "align": "center",
+     "valign": "middle",
+     "motion": {
+      "effect": "wipe-right",
+      "trigger": "after",
+      "delay": 0,
+      "duration": 3000
+     },
+     "rev": 14
+    },
+    {
+     "id": "p1_dot",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 308,
+     "y": 348,
+     "w": 48,
+     "h": 48,
+     "fill": "E2557A",
+     "morph": "hero",
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 3000,
+      "direction": "right",
+      "distance": 616,
+      "ease": "linear"
+     },
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "id": "b2s02",
+   "rev": 2,
+   "background": "FFF4E6",
+   "transition": {
+    "kind": "morph",
+    "duration": 1200
+   },
+   "notes": "",
+   "title": "",
+   "elements": [
+    {
+     "id": "p2_wave",
+     "type": "shape",
+     "shape": "custom",
+     "path": "M 0 300 C 150 150 300 150 450 300 C 600 450 750 450 900 300 C 950 250 980 230 1000 230 L 1000 1000 L 0 1000 Z",
+     "x": -590,
+     "y": 230,
+     "w": 1360,
+     "h": 260,
+     "rot": 90,
+     "fill": "F2A0B4",
+     "morph": "wave",
+     "rev": 2
+    },
+    {
+     "id": "p2_title",
+     "type": "text",
+     "x": 300,
+     "y": 150,
+     "w": 460,
+     "h": 70,
+     "text": "这一年，我们做了三件事",
+     "fontSize": 36,
+     "color": "B0476A",
+     "bold": true,
+     "morph": "title",
+     "rev": 2
+    },
+    {
+     "id": "p2_track",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 6,
+     "x": 300,
+     "y": 232,
+     "w": 360,
+     "h": 12,
+     "fill": "F2A0B4",
+     "opacity": 0.35,
+     "morph": "track",
+     "rev": 2
+    },
+    {
+     "id": "p2_body",
+     "type": "text",
+     "x": 300,
+     "y": 276,
+     "w": 440,
+     "h": 200,
+     "text": "把交付周期从 6 周缩短到 3 周\n把客户满意度提到 92 %\n把团队从 8 人带到 15 人",
+     "fontSize": 22,
+     "color": "5A2E3D",
+     "lineHeight": 1.9,
+     "rev": 14
+    },
+    {
+     "id": "p2_hero",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 780,
+     "y": 150,
+     "w": 400,
+     "h": 400,
+     "fill": "E2557A",
+     "morph": "hero",
+     "rev": 2
+    },
+    {
+     "id": "p2_hero_t",
+     "type": "text",
+     "x": 780,
+     "y": 290,
+     "w": 400,
+     "h": 120,
+     "text": "3 件事",
+     "fontSize": 72,
+     "color": "FFFFFF",
+     "bold": true,
+     "align": "center",
+     "valign": "middle",
+     "rev": 2
+    }
+   ]
+  },
+  {
+   "id": "b2s03",
+   "rev": 3,
+   "background": "5B4A9E",
+   "notes": "",
+   "title": "",
+   "elements": [
+    {
+     "id": "p3_latin",
+     "type": "text",
+     "x": 430,
+     "y": 520,
+     "w": 850,
+     "h": 200,
+     "text": "LIN QIAO",
+     "fontSize": 150,
+     "color": "7465AD",
+     "bold": true,
+     "fontFace": "Segoe UI",
+     "morph": "dial_latin",
+     "rev": 14
+    },
+    {
+     "id": "p3_outer",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": -430,
+     "y": -70,
+     "w": 860,
+     "h": 860,
+     "fill": "FFFFFF",
+     "opacity": 0.5,
+     "morph": "dial_outer",
+     "rev": 3
+    },
+    {
+     "id": "p3_inner",
+     "type": "shape",
+     "shape": "custom",
+     "path": "M 555.7 103.9 C 763.7 133.1 913.7 318.3 899 527.9 C 884.4 737.5 710.1 900 500 900 C 289.9 900 115.6 737.5 101 527.9 C 86.3 318.3 236.3 133.1 444.3 103.9 L 500 58 Z",
+     "x": -430,
+     "y": -70,
+     "w": 860,
+     "h": 860,
+     "rot": 45,
+     "fill": "FFFFFF",
+     "opacity": 0.75,
+     "morph": "dial_inner",
+     "rev": 3
+    },
+    {
+     "id": "p3_disc",
+     "type": "image",
+     "src": "assets/forest5-b6aff505.jpg",
+     "fit": "cover",
+     "clip": "ellipse",
+     "x": -310,
+     "y": 50,
+     "w": 620,
+     "h": 620,
+     "rot": 45,
+     "shadow": {
+      "color": "000000",
+      "opacity": 0.2,
+      "blur": 7,
+      "distance": 0,
+      "angle": 0,
+      "size": 1.02
+     },
+     "morph": "dial_disc",
+     "rev": 3
+    },
+    {
+     "id": "p3_avb0",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 262.1,
+     "y": 13.9,
+     "w": 84,
+     "h": 84,
+     "fill": "FFFFFF",
+     "morph": "dial_avb0",
+     "rev": 3
+    },
+    {
+     "id": "p3_av0",
+     "type": "image",
+     "src": "assets/tile00-0008e7f7.jpg",
+     "fit": "cover",
+     "clip": "ellipse",
+     "x": 268.1,
+     "y": 19.9,
+     "w": 72,
+     "h": 72,
+     "morph": "dial_av0",
+     "rev": 3
+    },
+    {
+     "id": "p3_avb1",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 373.3,
+     "y": 206.7,
+     "w": 84,
+     "h": 84,
+     "fill": "FFFFFF",
+     "morph": "dial_avb1",
+     "rev": 3
+    },
+    {
+     "id": "p3_av1",
+     "type": "image",
+     "src": "assets/tile01-820f26a1.jpg",
+     "fit": "cover",
+     "clip": "ellipse",
+     "x": 379.3,
+     "y": 212.7,
+     "w": 72,
+     "h": 72,
+     "morph": "dial_av1",
+     "rev": 3
+    },
+    {
+     "id": "p3_avb2",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 373.3,
+     "y": 429.3,
+     "w": 84,
+     "h": 84,
+     "fill": "FFFFFF",
+     "morph": "dial_avb2",
+     "rev": 3
+    },
+    {
+     "id": "p3_av2",
+     "type": "image",
+     "src": "assets/tile02-38ed4291.jpg",
+     "fit": "cover",
+     "clip": "ellipse",
+     "x": 379.3,
+     "y": 435.3,
+     "w": 72,
+     "h": 72,
+     "morph": "dial_av2",
+     "rev": 3
+    },
+    {
+     "id": "p3_avb3",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 262.1,
+     "y": 622.1,
+     "w": 84,
+     "h": 84,
+     "fill": "FFFFFF",
+     "morph": "dial_avb3",
+     "rev": 3
+    },
+    {
+     "id": "p3_av3",
+     "type": "image",
+     "src": "assets/tile03-da152073.jpg",
+     "fit": "cover",
+     "clip": "ellipse",
+     "x": 268.1,
+     "y": 628.1,
+     "w": 72,
+     "h": 72,
+     "morph": "dial_av3",
+     "rev": 3
+    },
+    {
+     "id": "p3_name",
+     "type": "text",
+     "x": 600,
+     "y": 150,
+     "w": 600,
+     "h": 64,
+     "text": "林乔",
+     "fontSize": 48,
+     "color": "FFFFFF",
+     "bold": true,
+     "rev": 3
+    },
+    {
+     "id": "p3_role",
+     "type": "text",
+     "x": 600,
+     "y": 218,
+     "w": 600,
+     "h": 34,
+     "text": "产品负责人",
+     "fontSize": 20,
+     "color": "F7F6FA",
+     "rev": 16
+    },
+    {
+     "id": "p3_facts",
+     "type": "text",
+     "x": 600,
+     "y": 276,
+     "w": 620,
+     "h": 200,
+     "text": "加入：2021 年\n负责：长河 2.0 全部需求\n今年：上线 14 个版本\n口头禅：先画个流程图",
+     "fontSize": 19,
+     "color": "FFFFFF",
+     "lineHeight": 1.8,
+     "rev": 3
+    }
+   ]
+  },
+  {
+   "id": "b2s04",
+   "rev": 4,
+   "background": "B5462F",
+   "transition": {
+    "kind": "morph",
+    "duration": 1200
+   },
+   "notes": "",
+   "title": "",
+   "elements": [
+    {
+     "id": "p4_latin",
+     "type": "text",
+     "x": 430,
+     "y": 520,
+     "w": 850,
+     "h": 200,
+     "text": "ZHOU YU",
+     "fontSize": 150,
+     "color": "C0624E",
+     "bold": true,
+     "fontFace": "Segoe UI",
+     "morph": "dial_latin",
+     "rev": 14
+    },
+    {
+     "id": "p4_outer",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": -430,
+     "y": -70,
+     "w": 860,
+     "h": 860,
+     "fill": "FFFFFF",
+     "opacity": 0.5,
+     "morph": "dial_outer",
+     "rev": 4
+    },
+    {
+     "id": "p4_inner",
+     "type": "shape",
+     "shape": "custom",
+     "path": "M 555.7 103.9 C 763.7 133.1 913.7 318.3 899 527.9 C 884.4 737.5 710.1 900 500 900 C 289.9 900 115.6 737.5 101 527.9 C 86.3 318.3 236.3 133.1 444.3 103.9 L 500 58 Z",
+     "x": -430,
+     "y": -70,
+     "w": 860,
+     "h": 860,
+     "rot": 75,
+     "fill": "FFFFFF",
+     "opacity": 0.75,
+     "morph": "dial_inner",
+     "rev": 4
+    },
+    {
+     "id": "p4_disc",
+     "type": "image",
+     "src": "assets/forest5-b6aff505.jpg",
+     "fit": "cover",
+     "clip": "ellipse",
+     "x": -310,
+     "y": 50,
+     "w": 620,
+     "h": 620,
+     "rot": 75,
+     "shadow": {
+      "color": "000000",
+      "opacity": 0.2,
+      "blur": 7,
+      "distance": 0,
+      "angle": 0,
+      "size": 1.02
+     },
+     "morph": "dial_disc",
+     "rev": 4
+    },
+    {
+     "id": "p4_avb0",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 262.1,
+     "y": 13.9,
+     "w": 84,
+     "h": 84,
+     "fill": "FFFFFF",
+     "morph": "dial_avb0",
+     "rev": 4
+    },
+    {
+     "id": "p4_av0",
+     "type": "image",
+     "src": "assets/tile00-0008e7f7.jpg",
+     "fit": "cover",
+     "clip": "ellipse",
+     "x": 268.1,
+     "y": 19.9,
+     "w": 72,
+     "h": 72,
+     "morph": "dial_av0",
+     "rev": 4
+    },
+    {
+     "id": "p4_avb1",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 373.3,
+     "y": 206.7,
+     "w": 84,
+     "h": 84,
+     "fill": "FFFFFF",
+     "morph": "dial_avb1",
+     "rev": 4
+    },
+    {
+     "id": "p4_av1",
+     "type": "image",
+     "src": "assets/tile01-820f26a1.jpg",
+     "fit": "cover",
+     "clip": "ellipse",
+     "x": 379.3,
+     "y": 212.7,
+     "w": 72,
+     "h": 72,
+     "morph": "dial_av1",
+     "rev": 4
+    },
+    {
+     "id": "p4_avb2",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 373.3,
+     "y": 429.3,
+     "w": 84,
+     "h": 84,
+     "fill": "FFFFFF",
+     "morph": "dial_avb2",
+     "rev": 4
+    },
+    {
+     "id": "p4_av2",
+     "type": "image",
+     "src": "assets/tile02-38ed4291.jpg",
+     "fit": "cover",
+     "clip": "ellipse",
+     "x": 379.3,
+     "y": 435.3,
+     "w": 72,
+     "h": 72,
+     "morph": "dial_av2",
+     "rev": 4
+    },
+    {
+     "id": "p4_avb3",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 262.1,
+     "y": 622.1,
+     "w": 84,
+     "h": 84,
+     "fill": "FFFFFF",
+     "morph": "dial_avb3",
+     "rev": 4
+    },
+    {
+     "id": "p4_av3",
+     "type": "image",
+     "src": "assets/tile03-da152073.jpg",
+     "fit": "cover",
+     "clip": "ellipse",
+     "x": 268.1,
+     "y": 628.1,
+     "w": 72,
+     "h": 72,
+     "morph": "dial_av3",
+     "rev": 4
+    },
+    {
+     "id": "p4_name",
+     "type": "text",
+     "x": 600,
+     "y": 150,
+     "w": 600,
+     "h": 64,
+     "text": "周屿",
+     "fontSize": 48,
+     "color": "FFFFFF",
+     "bold": true,
+     "rev": 4
+    },
+    {
+     "id": "p4_role",
+     "type": "text",
+     "x": 600,
+     "y": 218,
+     "w": 600,
+     "h": 34,
+     "text": "研发负责人",
+     "fontSize": 20,
+     "color": "FBF5F3",
+     "rev": 16
+    },
+    {
+     "id": "p4_facts",
+     "type": "text",
+     "x": 600,
+     "y": 276,
+     "w": 620,
+     "h": 200,
+     "text": "加入：2019 年\n负责：架构与发布流水线\n今年：构建时间从 18 分钟降到 4 分钟\n口头禅：先跑个测试",
+     "fontSize": 19,
+     "color": "FFFFFF",
+     "lineHeight": 1.8,
+     "rev": 4
+    }
+   ]
+  },
+  {
+   "id": "b2s05",
+   "rev": 17,
+   "background": "8A5A2E",
+   "transition": {
+    "kind": "morph",
+    "duration": 1200
+   },
+   "notes": "",
+   "title": "",
+   "elements": [
+    {
+     "id": "p5_latin",
+     "type": "text",
+     "x": 430,
+     "y": 520,
+     "w": 850,
+     "h": 200,
+     "text": "SHEN MIAN",
+     "fontSize": 150,
+     "color": "9C734D",
+     "bold": true,
+     "fontFace": "Segoe UI",
+     "morph": "dial_latin",
+     "rev": 17
+    },
+    {
+     "id": "p5_outer",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": -430,
+     "y": -70,
+     "w": 860,
+     "h": 860,
+     "fill": "FFFFFF",
+     "opacity": 0.5,
+     "morph": "dial_outer",
+     "rev": 5
+    },
+    {
+     "id": "p5_inner",
+     "type": "shape",
+     "shape": "custom",
+     "path": "M 555.7 103.9 C 763.7 133.1 913.7 318.3 899 527.9 C 884.4 737.5 710.1 900 500 900 C 289.9 900 115.6 737.5 101 527.9 C 86.3 318.3 236.3 133.1 444.3 103.9 L 500 58 Z",
+     "x": -430,
+     "y": -70,
+     "w": 860,
+     "h": 860,
+     "rot": 105,
+     "fill": "FFFFFF",
+     "opacity": 0.75,
+     "morph": "dial_inner",
+     "rev": 5
+    },
+    {
+     "id": "p5_disc",
+     "type": "image",
+     "src": "assets/forest5-b6aff505.jpg",
+     "fit": "cover",
+     "clip": "ellipse",
+     "x": -310,
+     "y": 50,
+     "w": 620,
+     "h": 620,
+     "rot": 105,
+     "shadow": {
+      "color": "000000",
+      "opacity": 0.2,
+      "blur": 7,
+      "distance": 0,
+      "angle": 0,
+      "size": 1.02
+     },
+     "morph": "dial_disc",
+     "rev": 5
+    },
+    {
+     "id": "p5_avb0",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 262.1,
+     "y": 13.9,
+     "w": 84,
+     "h": 84,
+     "fill": "FFFFFF",
+     "morph": "dial_avb0",
+     "rev": 5
+    },
+    {
+     "id": "p5_av0",
+     "type": "image",
+     "src": "assets/tile00-0008e7f7.jpg",
+     "fit": "cover",
+     "clip": "ellipse",
+     "x": 268.1,
+     "y": 19.9,
+     "w": 72,
+     "h": 72,
+     "morph": "dial_av0",
+     "rev": 5
+    },
+    {
+     "id": "p5_avb1",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 373.3,
+     "y": 206.7,
+     "w": 84,
+     "h": 84,
+     "fill": "FFFFFF",
+     "morph": "dial_avb1",
+     "rev": 5
+    },
+    {
+     "id": "p5_av1",
+     "type": "image",
+     "src": "assets/tile01-820f26a1.jpg",
+     "fit": "cover",
+     "clip": "ellipse",
+     "x": 379.3,
+     "y": 212.7,
+     "w": 72,
+     "h": 72,
+     "morph": "dial_av1",
+     "rev": 5
+    },
+    {
+     "id": "p5_avb2",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 373.3,
+     "y": 429.3,
+     "w": 84,
+     "h": 84,
+     "fill": "FFFFFF",
+     "morph": "dial_avb2",
+     "rev": 5
+    },
+    {
+     "id": "p5_av2",
+     "type": "image",
+     "src": "assets/tile02-38ed4291.jpg",
+     "fit": "cover",
+     "clip": "ellipse",
+     "x": 379.3,
+     "y": 435.3,
+     "w": 72,
+     "h": 72,
+     "morph": "dial_av2",
+     "rev": 5
+    },
+    {
+     "id": "p5_avb3",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 262.1,
+     "y": 622.1,
+     "w": 84,
+     "h": 84,
+     "fill": "FFFFFF",
+     "morph": "dial_avb3",
+     "rev": 5
+    },
+    {
+     "id": "p5_av3",
+     "type": "image",
+     "src": "assets/tile03-da152073.jpg",
+     "fit": "cover",
+     "clip": "ellipse",
+     "x": 268.1,
+     "y": 628.1,
+     "w": 72,
+     "h": 72,
+     "morph": "dial_av3",
+     "rev": 5
+    },
+    {
+     "id": "p5_name",
+     "type": "text",
+     "x": 600,
+     "y": 150,
+     "w": 600,
+     "h": 64,
+     "text": "沈眠",
+     "fontSize": 48,
+     "color": "FFFFFF",
+     "bold": true,
+     "rev": 5
+    },
+    {
+     "id": "p5_role",
+     "type": "text",
+     "x": 600,
+     "y": 218,
+     "w": 600,
+     "h": 34,
+     "text": "设计负责人",
+     "fontSize": 20,
+     "color": "F9F7F5",
+     "rev": 17
+    },
+    {
+     "id": "p5_facts",
+     "type": "text",
+     "x": 600,
+     "y": 276,
+     "w": 620,
+     "h": 200,
+     "text": "加入：2022 年\n负责：设计系统与品牌\n今年：组件库扩到 120 个\n口头禅：再对齐一下",
+     "fontSize": 19,
+     "color": "FFFFFF",
+     "lineHeight": 1.8,
+     "rev": 5
+    }
+   ]
+  },
+  {
+   "id": "b2s06",
+   "rev": 6,
+   "background": "FFFFFF",
+   "notes": "",
+   "title": "",
+   "elements": [
+    {
+     "id": "p6_img",
+     "type": "image",
+     "src": "assets/forest9-a5445ce7.jpg",
+     "fit": "cover",
+     "x": -20,
+     "y": -60,
+     "w": 1640,
+     "h": 922,
+     "motion": {
+      "effect": "move",
+      "trigger": "after",
+      "delay": 0,
+      "duration": 5000,
+      "direction": "left",
+      "distance": 340,
+      "ease": "smooth"
+     },
+     "rev": 6
+    },
+    {
+     "id": "p6_mask",
+     "type": "shape",
+     "shape": "custom",
+     "path": "M 0 0 L 1000 0 L 1000 1000 L 0 1000 Z M 410 0 L 808.6 0 L 601.6 1000 Z M 820.3 55.6 L 625 1000 L 1000 1000 L 1000 925 Z M 832 0 L 1000 0 L 1000 812.5 Z",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "fill": "FFFFFF",
+     "rev": 6
+    },
+    {
+     "id": "p6_kick",
+     "type": "text",
+     "x": 80,
+     "y": 150,
+     "w": 440,
+     "h": 30,
+     "text": "2026 · 外出采风",
+     "fontSize": 18,
+     "color": "3F7A5A",
+     "rev": 14
+    },
+    {
+     "id": "p6_big",
+     "type": "text",
+     "x": 76,
+     "y": 180,
+     "w": 460,
+     "h": 128,
+     "text": "窗外",
+     "fontSize": 96,
+     "color": "B9DEC8",
+     "bold": true,
+     "rev": 16
+    },
+    {
+     "id": "p6_title",
+     "type": "text",
+     "x": 80,
+     "y": 312,
+     "w": 460,
+     "h": 60,
+     "text": "把风景装进窗口",
+     "fontSize": 42,
+     "color": "3C7A57",
+     "bold": true,
+     "rev": 16
+    },
+    {
+     "id": "p6_body",
+     "type": "text",
+     "x": 80,
+     "y": 392,
+     "w": 420,
+     "h": 130,
+     "text": "三次外出采风，走了 1 400 公里。\n我们把路上的光线、颜色和声音带回来，\n做成了长河 2.0 的启动页。",
+     "fontSize": 16,
+     "color": "666666",
+     "lineHeight": 1.7,
+     "rev": 16
+    }
+   ]
+  },
+  {
+   "id": "b2s07",
+   "rev": 7,
+   "background": "2B2B2B",
+   "notes": "",
+   "title": "",
+   "elements": [
+    {
+     "id": "p7_title",
+     "type": "text",
+     "x": 60,
+     "y": -160,
+     "w": 400,
+     "h": 60,
+     "text": "目录要点",
+     "fontSize": 38,
+     "color": "FFFFFF",
+     "bold": true,
+     "morph": "toc_title",
+     "rev": 7
+    },
+    {
+     "id": "p7_no0",
+     "type": "text",
+     "x": -700,
+     "y": 190,
+     "w": 90,
+     "h": 80,
+     "text": "01",
+     "fontSize": 60,
+     "color": "8FDB72",
+     "bold": true,
+     "fontFace": "Segoe UI",
+     "morph": "toc_no0",
+     "rev": 7
+    },
+    {
+     "id": "p7_t0",
+     "type": "text",
+     "x": -604,
+     "y": 198,
+     "w": 200,
+     "h": 34,
+     "text": "回顾",
+     "fontSize": 22,
+     "color": "8FDB72",
+     "bold": true,
+     "morph": "toc_t0",
+     "rev": 7
+    },
+    {
+     "id": "p7_d0",
+     "type": "text",
+     "x": -604,
+     "y": 234,
+     "w": 220,
+     "h": 28,
+     "text": "这一年做成了什么",
+     "fontSize": 14,
+     "color": "C8C8C8",
+     "morph": "toc_d0",
+     "rev": 7
+    },
+    {
+     "id": "p7_no1",
+     "type": "text",
+     "x": -700,
+     "y": 340,
+     "w": 90,
+     "h": 80,
+     "text": "02",
+     "fontSize": 60,
+     "color": "3BB39A",
+     "bold": true,
+     "fontFace": "Segoe UI",
+     "morph": "toc_no1",
+     "rev": 7
+    },
+    {
+     "id": "p7_t1",
+     "type": "text",
+     "x": -604,
+     "y": 348,
+     "w": 200,
+     "h": 34,
+     "text": "团队",
+     "fontSize": 22,
+     "color": "3BB39A",
+     "bold": true,
+     "morph": "toc_t1",
+     "rev": 7
+    },
+    {
+     "id": "p7_d1",
+     "type": "text",
+     "x": -604,
+     "y": 384,
+     "w": 220,
+     "h": 28,
+     "text": "新来的七位同伴",
+     "fontSize": 14,
+     "color": "C8C8C8",
+     "morph": "toc_d1",
+     "rev": 7
+    },
+    {
+     "id": "p7_no2",
+     "type": "text",
+     "x": -700,
+     "y": 490,
+     "w": 90,
+     "h": 80,
+     "text": "03",
+     "fontSize": 60,
+     "color": "2A7FA8",
+     "bold": true,
+     "fontFace": "Segoe UI",
+     "morph": "toc_no2",
+     "rev": 7
+    },
+    {
+     "id": "p7_t2",
+     "type": "text",
+     "x": -604,
+     "y": 498,
+     "w": 200,
+     "h": 34,
+     "text": "产品",
+     "fontSize": 22,
+     "color": "2A7FA8",
+     "bold": true,
+     "morph": "toc_t2",
+     "rev": 7
+    },
+    {
+     "id": "p7_d2",
+     "type": "text",
+     "x": -604,
+     "y": 534,
+     "w": 220,
+     "h": 28,
+     "text": "长河 2.0 的十四个版本",
+     "fontSize": 14,
+     "color": "C8C8C8",
+     "morph": "toc_d2",
+     "rev": 7
+    },
+    {
+     "id": "p7_no3",
+     "type": "text",
+     "x": 1690,
+     "y": 190,
+     "w": 90,
+     "h": 80,
+     "text": "04",
+     "fontSize": 60,
+     "color": "C6F06B",
+     "bold": true,
+     "fontFace": "Segoe UI",
+     "morph": "toc_no3",
+     "rev": 14
+    },
+    {
+     "id": "p7_t3",
+     "type": "text",
+     "x": 1786,
+     "y": 198,
+     "w": 200,
+     "h": 34,
+     "text": "客户",
+     "fontSize": 22,
+     "color": "C6F06B",
+     "bold": true,
+     "morph": "toc_t3",
+     "rev": 14
+    },
+    {
+     "id": "p7_d3",
+     "type": "text",
+     "x": 1786,
+     "y": 234,
+     "w": 220,
+     "h": 28,
+     "text": "满意度 92 % 的来路",
+     "fontSize": 14,
+     "color": "C8C8C8",
+     "morph": "toc_d3",
+     "rev": 7
+    },
+    {
+     "id": "p7_no4",
+     "type": "text",
+     "x": 1690,
+     "y": 340,
+     "w": 90,
+     "h": 80,
+     "text": "05",
+     "fontSize": 60,
+     "color": "5CC98A",
+     "bold": true,
+     "fontFace": "Segoe UI",
+     "morph": "toc_no4",
+     "rev": 14
+    },
+    {
+     "id": "p7_t4",
+     "type": "text",
+     "x": 1786,
+     "y": 348,
+     "w": 200,
+     "h": 34,
+     "text": "路上",
+     "fontSize": 22,
+     "color": "5CC98A",
+     "bold": true,
+     "morph": "toc_t4",
+     "rev": 14
+    },
+    {
+     "id": "p7_d4",
+     "type": "text",
+     "x": 1786,
+     "y": 384,
+     "w": 220,
+     "h": 28,
+     "text": "三次外出采风",
+     "fontSize": 14,
+     "color": "C8C8C8",
+     "morph": "toc_d4",
+     "rev": 7
+    },
+    {
+     "id": "p7_no5",
+     "type": "text",
+     "x": 1690,
+     "y": 490,
+     "w": 90,
+     "h": 80,
+     "text": "06",
+     "fontSize": 60,
+     "color": "2D9AA5",
+     "bold": true,
+     "fontFace": "Segoe UI",
+     "morph": "toc_no5",
+     "rev": 14
+    },
+    {
+     "id": "p7_t5",
+     "type": "text",
+     "x": 1786,
+     "y": 498,
+     "w": 200,
+     "h": 34,
+     "text": "明年",
+     "fontSize": 22,
+     "color": "2D9AA5",
+     "bold": true,
+     "morph": "toc_t5",
+     "rev": 14
+    },
+    {
+     "id": "p7_d5",
+     "type": "text",
+     "x": 1786,
+     "y": 534,
+     "w": 220,
+     "h": 28,
+     "text": "下一段河道",
+     "fontSize": 14,
+     "color": "C8C8C8",
+     "morph": "toc_d5",
+     "rev": 7
+    },
+    {
+     "id": "p7_pw7",
+     "type": "shape",
+     "shape": "custom",
+     "path": "M 160 0 L 1000 0 L 0 1000 L 0 160 Q 0 0 160 0 Z",
+     "x": -31.6,
+     "y": -513.5,
+     "w": 210,
+     "h": 210,
+     "rot": -315,
+     "fill": "1F4A85",
+     "shadow": {
+      "color": "000000",
+      "opacity": 0.5,
+      "blur": 40,
+      "distance": 40,
+      "angle": 45,
+      "size": 1
+     },
+     "morph": "pw7",
+     "rev": 15
+    },
+    {
+     "id": "p7_pw6",
+     "type": "shape",
+     "shape": "custom",
+     "path": "M 160 0 L 1000 0 L 0 1000 L 0 160 Q 0 0 160 0 Z",
+     "x": 691.9,
+     "y": -683.2,
+     "w": 210,
+     "h": 210,
+     "rot": -270,
+     "fill": "26629A",
+     "shadow": {
+      "color": "000000",
+      "opacity": 0.5,
+      "blur": 40,
+      "distance": 40,
+      "angle": 45,
+      "size": 1
+     },
+     "morph": "pw6",
+     "rev": 15
+    },
+    {
+     "id": "p7_pw5",
+     "type": "shape",
+     "shape": "custom",
+     "path": "M 160 0 L 1000 0 L 0 1000 L 0 160 Q 0 0 160 0 Z",
+     "x": 1323.5,
+     "y": -291.6,
+     "w": 210,
+     "h": 210,
+     "rot": -225,
+     "fill": "2A7FA8",
+     "shadow": {
+      "color": "000000",
+      "opacity": 0.5,
+      "blur": 40,
+      "distance": 40,
+      "angle": 45,
+      "size": 1
+     },
+     "morph": "pw5",
+     "rev": 15
+    },
+    {
+     "id": "p7_pw4",
+     "type": "shape",
+     "shape": "custom",
+     "path": "M 160 0 L 1000 0 L 0 1000 L 0 160 Q 0 0 160 0 Z",
+     "x": 1493.2,
+     "y": 431.9,
+     "w": 210,
+     "h": 210,
+     "rot": -180,
+     "fill": "2D9AA5",
+     "shadow": {
+      "color": "000000",
+      "opacity": 0.5,
+      "blur": 40,
+      "distance": 40,
+      "angle": 45,
+      "size": 1
+     },
+     "morph": "pw4",
+     "rev": 15
+    },
+    {
+     "id": "p7_pw3",
+     "type": "shape",
+     "shape": "custom",
+     "path": "M 160 0 L 1000 0 L 0 1000 L 0 160 Q 0 0 160 0 Z",
+     "x": 1101.6,
+     "y": 1063.5,
+     "w": 210,
+     "h": 210,
+     "rot": -135,
+     "fill": "3BB39A",
+     "shadow": {
+      "color": "000000",
+      "opacity": 0.5,
+      "blur": 40,
+      "distance": 40,
+      "angle": 45,
+      "size": 1
+     },
+     "morph": "pw3",
+     "rev": 15
+    },
+    {
+     "id": "p7_pw2",
+     "type": "shape",
+     "shape": "custom",
+     "path": "M 160 0 L 1000 0 L 0 1000 L 0 160 Q 0 0 160 0 Z",
+     "x": 378.1,
+     "y": 1233.2,
+     "w": 210,
+     "h": 210,
+     "rot": -90,
+     "fill": "5CC98A",
+     "shadow": {
+      "color": "000000",
+      "opacity": 0.5,
+      "blur": 40,
+      "distance": 40,
+      "angle": 45,
+      "size": 1
+     },
+     "morph": "pw2",
+     "rev": 15
+    },
+    {
+     "id": "p7_pw1",
+     "type": "shape",
+     "shape": "custom",
+     "path": "M 160 0 L 1000 0 L 0 1000 L 0 160 Q 0 0 160 0 Z",
+     "x": -253.5,
+     "y": 841.6,
+     "w": 210,
+     "h": 210,
+     "rot": -45,
+     "fill": "8FDB72",
+     "shadow": {
+      "color": "000000",
+      "opacity": 0.5,
+      "blur": 40,
+      "distance": 40,
+      "angle": 45,
+      "size": 1
+     },
+     "morph": "pw1",
+     "rev": 15
+    },
+    {
+     "id": "p7_pw0",
+     "type": "shape",
+     "shape": "custom",
+     "path": "M 160 0 L 1000 0 L 0 1000 L 0 160 Q 0 0 160 0 Z",
+     "x": -423.2,
+     "y": 118.1,
+     "w": 210,
+     "h": 210,
+     "rot": 0,
+     "fill": "C6F06B",
+     "shadow": {
+      "color": "000000",
+      "opacity": 0.5,
+      "blur": 40,
+      "distance": 40,
+      "angle": 45,
+      "size": 1
+     },
+     "morph": "pw0",
+     "rev": 15
+    }
+   ]
+  },
+  {
+   "id": "b2s08",
+   "rev": 8,
+   "background": "2B2B2B",
+   "transition": {
+    "kind": "morph",
+    "duration": 1600
+   },
+   "notes": "",
+   "title": "",
+   "elements": [
+    {
+     "id": "p8_title",
+     "type": "text",
+     "x": 60,
+     "y": 60,
+     "w": 400,
+     "h": 60,
+     "text": "目录要点",
+     "fontSize": 38,
+     "color": "FFFFFF",
+     "bold": true,
+     "morph": "toc_title",
+     "rev": 8
+    },
+    {
+     "id": "p8_no0",
+     "type": "text",
+     "x": 60,
+     "y": 190,
+     "w": 90,
+     "h": 80,
+     "text": "01",
+     "fontSize": 60,
+     "color": "8FDB72",
+     "bold": true,
+     "fontFace": "Segoe UI",
+     "morph": "toc_no0",
+     "rev": 8
+    },
+    {
+     "id": "p8_t0",
+     "type": "text",
+     "x": 156,
+     "y": 198,
+     "w": 200,
+     "h": 34,
+     "text": "回顾",
+     "fontSize": 22,
+     "color": "8FDB72",
+     "bold": true,
+     "morph": "toc_t0",
+     "rev": 8
+    },
+    {
+     "id": "p8_d0",
+     "type": "text",
+     "x": 156,
+     "y": 234,
+     "w": 220,
+     "h": 28,
+     "text": "这一年做成了什么",
+     "fontSize": 14,
+     "color": "C8C8C8",
+     "morph": "toc_d0",
+     "rev": 8
+    },
+    {
+     "id": "p8_no1",
+     "type": "text",
+     "x": 60,
+     "y": 340,
+     "w": 90,
+     "h": 80,
+     "text": "02",
+     "fontSize": 60,
+     "color": "3BB39A",
+     "bold": true,
+     "fontFace": "Segoe UI",
+     "morph": "toc_no1",
+     "rev": 8
+    },
+    {
+     "id": "p8_t1",
+     "type": "text",
+     "x": 156,
+     "y": 348,
+     "w": 200,
+     "h": 34,
+     "text": "团队",
+     "fontSize": 22,
+     "color": "3BB39A",
+     "bold": true,
+     "morph": "toc_t1",
+     "rev": 8
+    },
+    {
+     "id": "p8_d1",
+     "type": "text",
+     "x": 156,
+     "y": 384,
+     "w": 220,
+     "h": 28,
+     "text": "新来的七位同伴",
+     "fontSize": 14,
+     "color": "C8C8C8",
+     "morph": "toc_d1",
+     "rev": 8
+    },
+    {
+     "id": "p8_no2",
+     "type": "text",
+     "x": 60,
+     "y": 490,
+     "w": 90,
+     "h": 80,
+     "text": "03",
+     "fontSize": 60,
+     "color": "2A7FA8",
+     "bold": true,
+     "fontFace": "Segoe UI",
+     "morph": "toc_no2",
+     "rev": 8
+    },
+    {
+     "id": "p8_t2",
+     "type": "text",
+     "x": 156,
+     "y": 498,
+     "w": 200,
+     "h": 34,
+     "text": "产品",
+     "fontSize": 22,
+     "color": "2A7FA8",
+     "bold": true,
+     "morph": "toc_t2",
+     "rev": 8
+    },
+    {
+     "id": "p8_d2",
+     "type": "text",
+     "x": 156,
+     "y": 534,
+     "w": 220,
+     "h": 28,
+     "text": "长河 2.0 的十四个版本",
+     "fontSize": 14,
+     "color": "C8C8C8",
+     "morph": "toc_d2",
+     "rev": 8
+    },
+    {
+     "id": "p8_no3",
+     "type": "text",
+     "x": 930,
+     "y": 190,
+     "w": 90,
+     "h": 80,
+     "text": "04",
+     "fontSize": 60,
+     "color": "C6F06B",
+     "bold": true,
+     "fontFace": "Segoe UI",
+     "morph": "toc_no3",
+     "rev": 14
+    },
+    {
+     "id": "p8_t3",
+     "type": "text",
+     "x": 1026,
+     "y": 198,
+     "w": 200,
+     "h": 34,
+     "text": "客户",
+     "fontSize": 22,
+     "color": "C6F06B",
+     "bold": true,
+     "morph": "toc_t3",
+     "rev": 14
+    },
+    {
+     "id": "p8_d3",
+     "type": "text",
+     "x": 1026,
+     "y": 234,
+     "w": 220,
+     "h": 28,
+     "text": "满意度 92 % 的来路",
+     "fontSize": 14,
+     "color": "C8C8C8",
+     "morph": "toc_d3",
+     "rev": 8
+    },
+    {
+     "id": "p8_no4",
+     "type": "text",
+     "x": 930,
+     "y": 340,
+     "w": 90,
+     "h": 80,
+     "text": "05",
+     "fontSize": 60,
+     "color": "5CC98A",
+     "bold": true,
+     "fontFace": "Segoe UI",
+     "morph": "toc_no4",
+     "rev": 14
+    },
+    {
+     "id": "p8_t4",
+     "type": "text",
+     "x": 1026,
+     "y": 348,
+     "w": 200,
+     "h": 34,
+     "text": "路上",
+     "fontSize": 22,
+     "color": "5CC98A",
+     "bold": true,
+     "morph": "toc_t4",
+     "rev": 14
+    },
+    {
+     "id": "p8_d4",
+     "type": "text",
+     "x": 1026,
+     "y": 384,
+     "w": 220,
+     "h": 28,
+     "text": "三次外出采风",
+     "fontSize": 14,
+     "color": "C8C8C8",
+     "morph": "toc_d4",
+     "rev": 8
+    },
+    {
+     "id": "p8_no5",
+     "type": "text",
+     "x": 930,
+     "y": 490,
+     "w": 90,
+     "h": 80,
+     "text": "06",
+     "fontSize": 60,
+     "color": "2D9AA5",
+     "bold": true,
+     "fontFace": "Segoe UI",
+     "morph": "toc_no5",
+     "rev": 14
+    },
+    {
+     "id": "p8_t5",
+     "type": "text",
+     "x": 1026,
+     "y": 498,
+     "w": 200,
+     "h": 34,
+     "text": "明年",
+     "fontSize": 22,
+     "color": "2D9AA5",
+     "bold": true,
+     "morph": "toc_t5",
+     "rev": 14
+    },
+    {
+     "id": "p8_d5",
+     "type": "text",
+     "x": 1026,
+     "y": 534,
+     "w": 220,
+     "h": 28,
+     "text": "下一段河道",
+     "fontSize": 14,
+     "color": "C8C8C8",
+     "morph": "toc_d5",
+     "rev": 8
+    },
+    {
+     "id": "p8_pw7",
+     "type": "shape",
+     "shape": "custom",
+     "path": "M 160 0 L 1000 0 L 0 1000 L 0 160 Q 0 0 160 0 Z",
+     "x": 446.9,
+     "y": 152.4,
+     "w": 210,
+     "h": 210,
+     "rot": -315,
+     "fill": "1F4A85",
+     "shadow": {
+      "color": "000000",
+      "opacity": 0.5,
+      "blur": 40,
+      "distance": 40,
+      "angle": 45,
+      "size": 1
+     },
+     "morph": "pw7",
+     "rev": 15
+    },
+    {
+     "id": "p8_pw6",
+     "type": "shape",
+     "shape": "custom",
+     "path": "M 160 0 L 1000 0 L 0 1000 L 0 160 Q 0 0 160 0 Z",
+     "x": 559.4,
+     "y": 126.1,
+     "w": 210,
+     "h": 210,
+     "rot": -270,
+     "fill": "26629A",
+     "shadow": {
+      "color": "000000",
+      "opacity": 0.5,
+      "blur": 40,
+      "distance": 40,
+      "angle": 45,
+      "size": 1
+     },
+     "morph": "pw6",
+     "rev": 15
+    },
+    {
+     "id": "p8_pw5",
+     "type": "shape",
+     "shape": "custom",
+     "path": "M 160 0 L 1000 0 L 0 1000 L 0 160 Q 0 0 160 0 Z",
+     "x": 657.6,
+     "y": 186.9,
+     "w": 210,
+     "h": 210,
+     "rot": -225,
+     "fill": "2A7FA8",
+     "shadow": {
+      "color": "000000",
+      "opacity": 0.5,
+      "blur": 40,
+      "distance": 40,
+      "angle": 45,
+      "size": 1
+     },
+     "morph": "pw5",
+     "rev": 15
+    },
+    {
+     "id": "p8_pw4",
+     "type": "shape",
+     "shape": "custom",
+     "path": "M 160 0 L 1000 0 L 0 1000 L 0 160 Q 0 0 160 0 Z",
+     "x": 683.9,
+     "y": 299.4,
+     "w": 210,
+     "h": 210,
+     "rot": -180,
+     "fill": "2D9AA5",
+     "shadow": {
+      "color": "000000",
+      "opacity": 0.5,
+      "blur": 40,
+      "distance": 40,
+      "angle": 45,
+      "size": 1
+     },
+     "morph": "pw4",
+     "rev": 15
+    },
+    {
+     "id": "p8_pw3",
+     "type": "shape",
+     "shape": "custom",
+     "path": "M 160 0 L 1000 0 L 0 1000 L 0 160 Q 0 0 160 0 Z",
+     "x": 623.1,
+     "y": 397.6,
+     "w": 210,
+     "h": 210,
+     "rot": -135,
+     "fill": "3BB39A",
+     "shadow": {
+      "color": "000000",
+      "opacity": 0.5,
+      "blur": 40,
+      "distance": 40,
+      "angle": 45,
+      "size": 1
+     },
+     "morph": "pw3",
+     "rev": 15
+    },
+    {
+     "id": "p8_pw2",
+     "type": "shape",
+     "shape": "custom",
+     "path": "M 160 0 L 1000 0 L 0 1000 L 0 160 Q 0 0 160 0 Z",
+     "x": 510.6,
+     "y": 423.9,
+     "w": 210,
+     "h": 210,
+     "rot": -90,
+     "fill": "5CC98A",
+     "shadow": {
+      "color": "000000",
+      "opacity": 0.5,
+      "blur": 40,
+      "distance": 40,
+      "angle": 45,
+      "size": 1
+     },
+     "morph": "pw2",
+     "rev": 15
+    },
+    {
+     "id": "p8_pw1",
+     "type": "shape",
+     "shape": "custom",
+     "path": "M 160 0 L 1000 0 L 0 1000 L 0 160 Q 0 0 160 0 Z",
+     "x": 412.4,
+     "y": 363.1,
+     "w": 210,
+     "h": 210,
+     "rot": -45,
+     "fill": "8FDB72",
+     "shadow": {
+      "color": "000000",
+      "opacity": 0.5,
+      "blur": 40,
+      "distance": 40,
+      "angle": 45,
+      "size": 1
+     },
+     "morph": "pw1",
+     "rev": 15
+    },
+    {
+     "id": "p8_pw0",
+     "type": "shape",
+     "shape": "custom",
+     "path": "M 160 0 L 1000 0 L 0 1000 L 0 160 Q 0 0 160 0 Z",
+     "x": 386.1,
+     "y": 250.6,
+     "w": 210,
+     "h": 210,
+     "rot": 0,
+     "fill": "C6F06B",
+     "shadow": {
+      "color": "000000",
+      "opacity": 0.5,
+      "blur": 40,
+      "distance": 40,
+      "angle": 45,
+      "size": 1
+     },
+     "morph": "pw0",
+     "rev": 15
+    }
+   ]
+  },
+  {
+   "id": "b2s09",
+   "rev": 9,
+   "background": {
+    "image": "assets/dusk3-9a97b2eb.jpg"
+   },
+   "notes": "",
+   "title": "",
+   "elements": [
+    {
+     "id": "p9_dim",
+     "type": "shape",
+     "shape": "rect",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "fill": "000000",
+     "opacity": 0.5,
+     "morph": "dim",
+     "rev": 9
+    },
+    {
+     "id": "p9_tab0",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 28,
+     "x": 20,
+     "y": 170,
+     "w": 220,
+     "h": 56,
+     "fill": "FFFFFF",
+     "opacity": 0.2,
+     "lineColor": "D9D9D9",
+     "lineWidth": 1.33,
+     "morph": "tab0",
+     "rev": 9
+    },
+    {
+     "id": "p9_tabn0",
+     "type": "text",
+     "x": 184,
+     "y": 170,
+     "w": 56,
+     "h": 56,
+     "text": "1",
+     "fontSize": 30,
+     "color": "FFFFFF",
+     "bold": true,
+     "align": "center",
+     "valign": "middle",
+     "fontFace": "Segoe UI",
+     "morph": "tabn0",
+     "rev": 9
+    },
+    {
+     "id": "p9_tab1",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 28,
+     "x": -60,
+     "y": 266,
+     "w": 220,
+     "h": 56,
+     "fill": "FFFFFF",
+     "opacity": 0.2,
+     "lineColor": "D9D9D9",
+     "lineWidth": 1.33,
+     "morph": "tab1",
+     "rev": 9
+    },
+    {
+     "id": "p9_tabn1",
+     "type": "text",
+     "x": 104,
+     "y": 266,
+     "w": 56,
+     "h": 56,
+     "text": "2",
+     "fontSize": 30,
+     "color": "FFFFFF",
+     "bold": true,
+     "align": "center",
+     "valign": "middle",
+     "fontFace": "Segoe UI",
+     "morph": "tabn1",
+     "rev": 9
+    },
+    {
+     "id": "p9_tab2",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 28,
+     "x": -60,
+     "y": 362,
+     "w": 220,
+     "h": 56,
+     "fill": "FFFFFF",
+     "opacity": 0.2,
+     "lineColor": "D9D9D9",
+     "lineWidth": 1.33,
+     "morph": "tab2",
+     "rev": 9
+    },
+    {
+     "id": "p9_tabn2",
+     "type": "text",
+     "x": 104,
+     "y": 362,
+     "w": 56,
+     "h": 56,
+     "text": "3",
+     "fontSize": 30,
+     "color": "FFFFFF",
+     "bold": true,
+     "align": "center",
+     "valign": "middle",
+     "fontFace": "Segoe UI",
+     "morph": "tabn2",
+     "rev": 9
+    },
+    {
+     "id": "p9_tab3",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 28,
+     "x": -60,
+     "y": 458,
+     "w": 220,
+     "h": 56,
+     "fill": "FFFFFF",
+     "opacity": 0.2,
+     "lineColor": "D9D9D9",
+     "lineWidth": 1.33,
+     "morph": "tab3",
+     "rev": 9
+    },
+    {
+     "id": "p9_tabn3",
+     "type": "text",
+     "x": 104,
+     "y": 458,
+     "w": 56,
+     "h": 56,
+     "text": "4",
+     "fontSize": 30,
+     "color": "FFFFFF",
+     "bold": true,
+     "align": "center",
+     "valign": "middle",
+     "fontFace": "Segoe UI",
+     "morph": "tabn3",
+     "rev": 9
+    },
+    {
+     "id": "p9_slot",
+     "type": "shape",
+     "shape": "rect",
+     "x": 150,
+     "y": 0,
+     "w": 36,
+     "h": 720,
+     "fill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "000000",
+        "pos": 0,
+        "opacity": 0.55
+       },
+       {
+        "color": "000000",
+        "pos": 1,
+        "opacity": 0
+       }
+      ],
+      "angle": 0
+     },
+     "morph": "slot",
+     "rev": 9
+    },
+    {
+     "id": "p9_drawer",
+     "type": "shape",
+     "shape": "rect",
+     "x": 0,
+     "y": 0,
+     "w": 150,
+     "h": 720,
+     "fill": "slide-bg",
+     "morph": "drawer",
+     "rev": 9
+    },
+    {
+     "id": "p9_kick",
+     "type": "text",
+     "x": 330,
+     "y": 190,
+     "w": 600,
+     "h": 30,
+     "text": "CHAPTER 01",
+     "fontSize": 16,
+     "color": "D9D9D9",
+     "fontFace": "Segoe UI",
+     "rev": 9
+    },
+    {
+     "id": "p9_h1",
+     "type": "text",
+     "x": 326,
+     "y": 224,
+     "w": 700,
+     "h": 80,
+     "text": "出发",
+     "fontSize": 60,
+     "color": "FFFFFF",
+     "bold": true,
+     "rev": 9
+    },
+    {
+     "id": "p9_h2",
+     "type": "text",
+     "x": 330,
+     "y": 312,
+     "w": 700,
+     "h": 40,
+     "text": "从一份 40 页的需求文档开始",
+     "fontSize": 24,
+     "color": "F0E6D2",
+     "rev": 9
+    },
+    {
+     "id": "p9_rule",
+     "type": "shape",
+     "shape": "rect",
+     "x": 330,
+     "y": 370,
+     "w": 4,
+     "h": 96,
+     "fill": "FFFFFF",
+     "rev": 9
+    },
+    {
+     "id": "p9_body",
+     "type": "text",
+     "x": 350,
+     "y": 366,
+     "w": 640,
+     "h": 110,
+     "text": "一月，我们只有一个问题：客户为什么总在第三步放弃？\n三个月里访谈了 26 位用户，把流程从 7 步砍到 3 步。",
+     "fontSize": 17,
+     "color": "E8E8E8",
+     "lineHeight": 1.8,
+     "rev": 9
+    }
+   ]
+  },
+  {
+   "id": "b2s10",
+   "rev": 10,
+   "background": {
+    "image": "assets/forest3-7dd5fa4a.jpg"
+   },
+   "transition": {
+    "kind": "morph",
+    "duration": 1000
+   },
+   "notes": "",
+   "title": "",
+   "elements": [
+    {
+     "id": "p10_dim",
+     "type": "shape",
+     "shape": "rect",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "fill": "000000",
+     "opacity": 0.5,
+     "morph": "dim",
+     "rev": 10
+    },
+    {
+     "id": "p10_tab0",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 28,
+     "x": -60,
+     "y": 170,
+     "w": 220,
+     "h": 56,
+     "fill": "FFFFFF",
+     "opacity": 0.2,
+     "lineColor": "D9D9D9",
+     "lineWidth": 1.33,
+     "morph": "tab0",
+     "rev": 10
+    },
+    {
+     "id": "p10_tabn0",
+     "type": "text",
+     "x": 104,
+     "y": 170,
+     "w": 56,
+     "h": 56,
+     "text": "1",
+     "fontSize": 30,
+     "color": "FFFFFF",
+     "bold": true,
+     "align": "center",
+     "valign": "middle",
+     "fontFace": "Segoe UI",
+     "morph": "tabn0",
+     "rev": 10
+    },
+    {
+     "id": "p10_tab1",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 28,
+     "x": 20,
+     "y": 266,
+     "w": 220,
+     "h": 56,
+     "fill": "FFFFFF",
+     "opacity": 0.2,
+     "lineColor": "D9D9D9",
+     "lineWidth": 1.33,
+     "morph": "tab1",
+     "rev": 10
+    },
+    {
+     "id": "p10_tabn1",
+     "type": "text",
+     "x": 184,
+     "y": 266,
+     "w": 56,
+     "h": 56,
+     "text": "2",
+     "fontSize": 30,
+     "color": "FFFFFF",
+     "bold": true,
+     "align": "center",
+     "valign": "middle",
+     "fontFace": "Segoe UI",
+     "morph": "tabn1",
+     "rev": 10
+    },
+    {
+     "id": "p10_tab2",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 28,
+     "x": -60,
+     "y": 362,
+     "w": 220,
+     "h": 56,
+     "fill": "FFFFFF",
+     "opacity": 0.2,
+     "lineColor": "D9D9D9",
+     "lineWidth": 1.33,
+     "morph": "tab2",
+     "rev": 10
+    },
+    {
+     "id": "p10_tabn2",
+     "type": "text",
+     "x": 104,
+     "y": 362,
+     "w": 56,
+     "h": 56,
+     "text": "3",
+     "fontSize": 30,
+     "color": "FFFFFF",
+     "bold": true,
+     "align": "center",
+     "valign": "middle",
+     "fontFace": "Segoe UI",
+     "morph": "tabn2",
+     "rev": 10
+    },
+    {
+     "id": "p10_tab3",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 28,
+     "x": -60,
+     "y": 458,
+     "w": 220,
+     "h": 56,
+     "fill": "FFFFFF",
+     "opacity": 0.2,
+     "lineColor": "D9D9D9",
+     "lineWidth": 1.33,
+     "morph": "tab3",
+     "rev": 10
+    },
+    {
+     "id": "p10_tabn3",
+     "type": "text",
+     "x": 104,
+     "y": 458,
+     "w": 56,
+     "h": 56,
+     "text": "4",
+     "fontSize": 30,
+     "color": "FFFFFF",
+     "bold": true,
+     "align": "center",
+     "valign": "middle",
+     "fontFace": "Segoe UI",
+     "morph": "tabn3",
+     "rev": 10
+    },
+    {
+     "id": "p10_slot",
+     "type": "shape",
+     "shape": "rect",
+     "x": 150,
+     "y": 0,
+     "w": 36,
+     "h": 720,
+     "fill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "000000",
+        "pos": 0,
+        "opacity": 0.55
+       },
+       {
+        "color": "000000",
+        "pos": 1,
+        "opacity": 0
+       }
+      ],
+      "angle": 0
+     },
+     "morph": "slot",
+     "rev": 10
+    },
+    {
+     "id": "p10_drawer",
+     "type": "shape",
+     "shape": "rect",
+     "x": 0,
+     "y": 0,
+     "w": 150,
+     "h": 720,
+     "fill": "slide-bg",
+     "morph": "drawer",
+     "rev": 10
+    },
+    {
+     "id": "p10_kick",
+     "type": "text",
+     "x": 330,
+     "y": 190,
+     "w": 600,
+     "h": 30,
+     "text": "CHAPTER 02",
+     "fontSize": 16,
+     "color": "D9D9D9",
+     "fontFace": "Segoe UI",
+     "rev": 10
+    },
+    {
+     "id": "p10_h1",
+     "type": "text",
+     "x": 326,
+     "y": 224,
+     "w": 700,
+     "h": 80,
+     "text": "抵达",
+     "fontSize": 60,
+     "color": "FFFFFF",
+     "bold": true,
+     "rev": 10
+    },
+    {
+     "id": "p10_h2",
+     "type": "text",
+     "x": 330,
+     "y": 312,
+     "w": 700,
+     "h": 40,
+     "text": "长河 2.0 在十月上线",
+     "fontSize": 24,
+     "color": "F0E6D2",
+     "rev": 10
+    },
+    {
+     "id": "p10_rule",
+     "type": "shape",
+     "shape": "rect",
+     "x": 330,
+     "y": 370,
+     "w": 4,
+     "h": 96,
+     "fill": "FFFFFF",
+     "rev": 10
+    },
+    {
+     "id": "p10_body",
+     "type": "text",
+     "x": 350,
+     "y": 366,
+     "w": 640,
+     "h": 110,
+     "text": "上线第一周，完成率从 41 % 升到 78 %。\n客服工单少了一半，我们终于有时间做下一件事。",
+     "fontSize": 17,
+     "color": "E8E8E8",
+     "lineHeight": 1.8,
+     "rev": 10
+    }
+   ]
+  },
+  {
+   "id": "b2s11",
+   "rev": 11,
+   "background": "F6F1FA",
+   "notes": "",
+   "title": "",
+   "elements": [
+    {
+     "id": "p11_wash",
+     "type": "shape",
+     "shape": "rect",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "fill": {
+      "type": "linear",
+      "stops": [
+       {
+        "color": "FBE9F1",
+        "pos": 0
+       },
+       {
+        "color": "E7F0FB",
+        "pos": 1
+       }
+      ],
+      "angle": 90
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_title",
+     "type": "text",
+     "x": 90,
+     "y": 250,
+     "w": 520,
+     "h": 150,
+     "text": "谢谢\n每一位同行者",
+     "fontSize": 52,
+     "color": "7A5C8E",
+     "bold": true,
+     "lineHeight": 1.3,
+     "rev": 11
+    },
+    {
+     "id": "p11_sub",
+     "type": "text",
+     "x": 92,
+     "y": 420,
+     "w": 480,
+     "h": 34,
+     "text": "2026 · 长河计划 · 15 个人，27 段故事",
+     "fontSize": 18,
+     "color": "6E5A80",
+     "rev": 14
+    },
+    {
+     "id": "p11_b01",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 760,
+     "y": 175,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b02",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 822,
+     "y": 175,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b04",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 946,
+     "y": 175,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b05",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 1008,
+     "y": 175,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b10",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 698,
+     "y": 237,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b11",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 760,
+     "y": 237,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b12",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 822,
+     "y": 237,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b13",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 884,
+     "y": 237,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b14",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 946,
+     "y": 237,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b15",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 1008,
+     "y": 237,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b16",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 1070,
+     "y": 237,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b20",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 698,
+     "y": 299,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b21",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 760,
+     "y": 299,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b22",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 822,
+     "y": 299,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b23",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 884,
+     "y": 299,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b24",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 946,
+     "y": 299,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b25",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 1008,
+     "y": 299,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b26",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 1070,
+     "y": 299,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b31",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 760,
+     "y": 361,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b32",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 822,
+     "y": 361,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b33",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 884,
+     "y": 361,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b34",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 946,
+     "y": 361,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b35",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 1008,
+     "y": 361,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b42",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 822,
+     "y": 423,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b43",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 884,
+     "y": 423,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b44",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 946,
+     "y": 423,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_b53",
+     "type": "shape",
+     "shape": "roundRect",
+     "radius": 10,
+     "x": 884,
+     "y": 485,
+     "w": 60,
+     "h": 60,
+     "fill": "FFFFFF",
+     "rev": 11
+    },
+    {
+     "id": "p11_i01",
+     "type": "image",
+     "src": "assets/tile00-0008e7f7.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 762,
+     "y": 177,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "after",
+      "delay": 300,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i26",
+     "type": "image",
+     "src": "assets/tile05-c476f9a5.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 1072,
+     "y": 301,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i35",
+     "type": "image",
+     "src": "assets/tile10-e15b6ba1.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 1010,
+     "y": 363,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i05",
+     "type": "image",
+     "src": "assets/tile03-da152073.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 1010,
+     "y": 177,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i22",
+     "type": "image",
+     "src": "assets/tile01-820f26a1.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 824,
+     "y": 301,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i04",
+     "type": "image",
+     "src": "assets/tile02-38ed4291.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 948,
+     "y": 177,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i12",
+     "type": "image",
+     "src": "assets/tile06-5cb21544.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 824,
+     "y": 239,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i23",
+     "type": "image",
+     "src": "assets/tile02-38ed4291.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 886,
+     "y": 301,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i32",
+     "type": "image",
+     "src": "assets/tile07-052fd48a.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 824,
+     "y": 363,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i42",
+     "type": "image",
+     "src": "assets/tile11-28dc69df.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 824,
+     "y": 425,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i11",
+     "type": "image",
+     "src": "assets/tile05-c476f9a5.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 762,
+     "y": 239,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i15",
+     "type": "image",
+     "src": "assets/tile09-76a0e8ee.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 1010,
+     "y": 239,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i20",
+     "type": "image",
+     "src": "assets/tile11-28dc69df.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 700,
+     "y": 301,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i53",
+     "type": "image",
+     "src": "assets/tile02-38ed4291.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 886,
+     "y": 487,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i31",
+     "type": "image",
+     "src": "assets/tile06-5cb21544.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 762,
+     "y": 363,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i16",
+     "type": "image",
+     "src": "assets/tile10-e15b6ba1.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 1072,
+     "y": 239,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i44",
+     "type": "image",
+     "src": "assets/tile01-820f26a1.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 948,
+     "y": 425,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i25",
+     "type": "image",
+     "src": "assets/tile04-82f837c9.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 1010,
+     "y": 301,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i24",
+     "type": "image",
+     "src": "assets/tile03-da152073.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 948,
+     "y": 301,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i10",
+     "type": "image",
+     "src": "assets/tile04-82f837c9.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 700,
+     "y": 239,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i13",
+     "type": "image",
+     "src": "assets/tile07-052fd48a.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 886,
+     "y": 239,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i14",
+     "type": "image",
+     "src": "assets/tile08-3e765670.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 948,
+     "y": 239,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i34",
+     "type": "image",
+     "src": "assets/tile09-76a0e8ee.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 948,
+     "y": 363,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i21",
+     "type": "image",
+     "src": "assets/tile00-0008e7f7.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 762,
+     "y": 301,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i02",
+     "type": "image",
+     "src": "assets/tile01-820f26a1.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 824,
+     "y": 177,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i33",
+     "type": "image",
+     "src": "assets/tile08-3e765670.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 886,
+     "y": 363,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    },
+    {
+     "id": "p11_i43",
+     "type": "image",
+     "src": "assets/tile00-0008e7f7.jpg",
+     "fit": "cover",
+     "clip": "roundRect",
+     "radius": 8,
+     "x": 886,
+     "y": 425,
+     "w": 56,
+     "h": 56,
+     "motion": {
+      "effect": "zoom",
+      "trigger": "with",
+      "delay": 60,
+      "duration": 300
+     },
+     "rev": 11
+    }
+   ]
+  },
+  {
+   "id": "b2s12",
+   "rev": 12,
+   "background": "5E1414",
+   "notes": "",
+   "title": "",
+   "elements": [
+    {
+     "id": "p12_b1",
+     "type": "text",
+     "vertical": true,
+     "runs": [
+      {
+       "text": "　明月何时照我还\n",
+       "fontSize": 60,
+       "color": "713030"
+      },
+      {
+       "text": "　　春风又绿江南岸\n",
+       "fontSize": 30,
+       "color": "713030"
+      },
+      {
+       "text": "更上一层楼\n",
+       "fontSize": 44,
+       "color": "713030"
+      },
+      {
+       "text": "　　　欲穷千里目\n",
+       "fontSize": 38,
+       "color": "713030"
+      },
+      {
+       "text": "　轻舟已过万重山\n",
+       "fontSize": 52,
+       "color": "713030"
+      },
+      {
+       "text": "千里江陵一日还\n",
+       "fontSize": 34,
+       "color": "713030"
+      },
+      {
+       "text": "　　一览众山小\n",
+       "fontSize": 46,
+       "color": "713030"
+      },
+      {
+       "text": "　会当凌绝顶\n",
+       "fontSize": 42,
+       "color": "713030"
+      },
+      {
+       "text": "　　　天涯若比邻\n",
+       "fontSize": 30,
+       "color": "713030"
+      },
+      {
+       "text": "海内存知己\n",
+       "fontSize": 50,
+       "color": "713030"
+      },
+      {
+       "text": "　　唯见长江天际流\n",
+       "fontSize": 36,
+       "color": "713030"
+      },
+      {
+       "text": "孤帆远影碧空尽\n",
+       "fontSize": 56,
+       "color": "713030"
+      },
+      {
+       "text": "　　长河落日圆\n",
+       "fontSize": 40,
+       "color": "713030"
+      },
+      {
+       "text": "　大漠孤烟直\n",
+       "fontSize": 32,
+       "color": "713030"
+      },
+      {
+       "text": "　　　直挂云帆济沧海\n",
+       "fontSize": 48,
+       "color": "713030"
+      },
+      {
+       "text": "长风破浪会有时",
+       "fontSize": 36,
+       "color": "713030"
+      }
+     ],
+     "fontFace": "KaiTi",
+     "lineHeight": 1.55,
+     "valign": "top",
+     "x": -1600,
+     "y": 20,
+     "w": 1340,
+     "h": 680,
+     "color": "713030",
+     "motion": {
+      "effect": "move",
+      "trigger": "after",
+      "delay": 0,
+      "duration": 10000,
+      "direction": "right",
+      "distance": 1600,
+      "ease": "smooth"
+     },
+     "text": "　明月何时照我还\n　　春风又绿江南岸\n更上一层楼\n　　　欲穷千里目\n　轻舟已过万重山\n千里江陵一日还\n　　一览众山小\n　会当凌绝顶\n　　　天涯若比邻\n海内存知己\n　　唯见长江天际流\n孤帆远影碧空尽\n　　长河落日圆\n　大漠孤烟直\n　　　直挂云帆济沧海\n长风破浪会有时",
+     "rev": 14
+    },
+    {
+     "id": "p12_b2",
+     "type": "text",
+     "vertical": true,
+     "runs": [
+      {
+       "text": "　明月何时照我还\n",
+       "fontSize": 60,
+       "color": "713030"
+      },
+      {
+       "text": "　　春风又绿江南岸\n",
+       "fontSize": 30,
+       "color": "713030"
+      },
+      {
+       "text": "更上一层楼\n",
+       "fontSize": 44,
+       "color": "713030"
+      },
+      {
+       "text": "　　　欲穷千里目\n",
+       "fontSize": 38,
+       "color": "713030"
+      },
+      {
+       "text": "　轻舟已过万重山\n",
+       "fontSize": 52,
+       "color": "713030"
+      },
+      {
+       "text": "千里江陵一日还\n",
+       "fontSize": 34,
+       "color": "713030"
+      },
+      {
+       "text": "　　一览众山小\n",
+       "fontSize": 46,
+       "color": "713030"
+      },
+      {
+       "text": "　会当凌绝顶\n",
+       "fontSize": 42,
+       "color": "713030"
+      },
+      {
+       "text": "　　　天涯若比邻\n",
+       "fontSize": 30,
+       "color": "713030"
+      },
+      {
+       "text": "海内存知己\n",
+       "fontSize": 50,
+       "color": "713030"
+      },
+      {
+       "text": "　　唯见长江天际流\n",
+       "fontSize": 36,
+       "color": "713030"
+      },
+      {
+       "text": "孤帆远影碧空尽\n",
+       "fontSize": 56,
+       "color": "713030"
+      },
+      {
+       "text": "　　长河落日圆\n",
+       "fontSize": 40,
+       "color": "713030"
+      },
+      {
+       "text": "　大漠孤烟直\n",
+       "fontSize": 32,
+       "color": "713030"
+      },
+      {
+       "text": "　　　直挂云帆济沧海\n",
+       "fontSize": 48,
+       "color": "713030"
+      },
+      {
+       "text": "长风破浪会有时",
+       "fontSize": 36,
+       "color": "713030"
+      }
+     ],
+     "fontFace": "KaiTi",
+     "lineHeight": 1.55,
+     "valign": "top",
+     "x": -260,
+     "y": 20,
+     "w": 1340,
+     "h": 680,
+     "color": "713030",
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 10000,
+      "direction": "right",
+      "distance": 1600,
+      "ease": "smooth"
+     },
+     "text": "　明月何时照我还\n　　春风又绿江南岸\n更上一层楼\n　　　欲穷千里目\n　轻舟已过万重山\n千里江陵一日还\n　　一览众山小\n　会当凌绝顶\n　　　天涯若比邻\n海内存知己\n　　唯见长江天际流\n孤帆远影碧空尽\n　　长河落日圆\n　大漠孤烟直\n　　　直挂云帆济沧海\n长风破浪会有时",
+     "rev": 14
+    },
+    {
+     "id": "p12_a1",
+     "type": "text",
+     "vertical": true,
+     "runs": [
+      {
+       "text": "长风破浪会有时\n",
+       "fontSize": 56,
+       "color": "D9B26A"
+      },
+      {
+       "text": "　　直挂云帆济沧海\n",
+       "fontSize": 40,
+       "color": "D9B26A"
+      },
+      {
+       "text": "　大漠孤烟直\n",
+       "fontSize": 32,
+       "color": "D9B26A"
+      },
+      {
+       "text": "　　　长河落日圆\n",
+       "fontSize": 48,
+       "color": "D9B26A"
+      },
+      {
+       "text": "孤帆远影碧空尽\n",
+       "fontSize": 36,
+       "color": "D9B26A"
+      },
+      {
+       "text": "　唯见长江天际流\n",
+       "fontSize": 60,
+       "color": "D9B26A"
+      },
+      {
+       "text": "　　海内存知己\n",
+       "fontSize": 30,
+       "color": "D9B26A"
+      },
+      {
+       "text": "天涯若比邻\n",
+       "fontSize": 44,
+       "color": "D9B26A"
+      },
+      {
+       "text": "　　　会当凌绝顶\n",
+       "fontSize": 38,
+       "color": "D9B26A"
+      },
+      {
+       "text": "　一览众山小\n",
+       "fontSize": 52,
+       "color": "D9B26A"
+      },
+      {
+       "text": "千里江陵一日还\n",
+       "fontSize": 34,
+       "color": "D9B26A"
+      },
+      {
+       "text": "　　轻舟已过万重山\n",
+       "fontSize": 46,
+       "color": "D9B26A"
+      },
+      {
+       "text": "　欲穷千里目\n",
+       "fontSize": 42,
+       "color": "D9B26A"
+      },
+      {
+       "text": "　　　更上一层楼\n",
+       "fontSize": 30,
+       "color": "D9B26A"
+      },
+      {
+       "text": "春风又绿江南岸\n",
+       "fontSize": 50,
+       "color": "D9B26A"
+      },
+      {
+       "text": "　　明月何时照我还",
+       "fontSize": 36,
+       "color": "D9B26A"
+      }
+     ],
+     "fontFace": "KaiTi",
+     "lineHeight": 1.55,
+     "valign": "top",
+     "x": -1280,
+     "y": 20,
+     "w": 1280,
+     "h": 680,
+     "color": "D9B26A",
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 10000,
+      "direction": "right",
+      "distance": 1280,
+      "ease": "smooth"
+     },
+     "text": "长风破浪会有时\n　　直挂云帆济沧海\n　大漠孤烟直\n　　　长河落日圆\n孤帆远影碧空尽\n　唯见长江天际流\n　　海内存知己\n天涯若比邻\n　　　会当凌绝顶\n　一览众山小\n千里江陵一日还\n　　轻舟已过万重山\n　欲穷千里目\n　　　更上一层楼\n春风又绿江南岸\n　　明月何时照我还",
+     "rev": 14
+    },
+    {
+     "id": "p12_a2",
+     "type": "text",
+     "vertical": true,
+     "runs": [
+      {
+       "text": "长风破浪会有时\n",
+       "fontSize": 56,
+       "color": "D9B26A"
+      },
+      {
+       "text": "　　直挂云帆济沧海\n",
+       "fontSize": 40,
+       "color": "D9B26A"
+      },
+      {
+       "text": "　大漠孤烟直\n",
+       "fontSize": 32,
+       "color": "D9B26A"
+      },
+      {
+       "text": "　　　长河落日圆\n",
+       "fontSize": 48,
+       "color": "D9B26A"
+      },
+      {
+       "text": "孤帆远影碧空尽\n",
+       "fontSize": 36,
+       "color": "D9B26A"
+      },
+      {
+       "text": "　唯见长江天际流\n",
+       "fontSize": 60,
+       "color": "D9B26A"
+      },
+      {
+       "text": "　　海内存知己\n",
+       "fontSize": 30,
+       "color": "D9B26A"
+      },
+      {
+       "text": "天涯若比邻\n",
+       "fontSize": 44,
+       "color": "D9B26A"
+      },
+      {
+       "text": "　　　会当凌绝顶\n",
+       "fontSize": 38,
+       "color": "D9B26A"
+      },
+      {
+       "text": "　一览众山小\n",
+       "fontSize": 52,
+       "color": "D9B26A"
+      },
+      {
+       "text": "千里江陵一日还\n",
+       "fontSize": 34,
+       "color": "D9B26A"
+      },
+      {
+       "text": "　　轻舟已过万重山\n",
+       "fontSize": 46,
+       "color": "D9B26A"
+      },
+      {
+       "text": "　欲穷千里目\n",
+       "fontSize": 42,
+       "color": "D9B26A"
+      },
+      {
+       "text": "　　　更上一层楼\n",
+       "fontSize": 30,
+       "color": "D9B26A"
+      },
+      {
+       "text": "春风又绿江南岸\n",
+       "fontSize": 50,
+       "color": "D9B26A"
+      },
+      {
+       "text": "　　明月何时照我还",
+       "fontSize": 36,
+       "color": "D9B26A"
+      }
+     ],
+     "fontFace": "KaiTi",
+     "lineHeight": 1.55,
+     "valign": "top",
+     "x": 0,
+     "y": 20,
+     "w": 1280,
+     "h": 680,
+     "color": "D9B26A",
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 10000,
+      "direction": "right",
+      "distance": 1280,
+      "ease": "smooth"
+     },
+     "text": "长风破浪会有时\n　　直挂云帆济沧海\n　大漠孤烟直\n　　　长河落日圆\n孤帆远影碧空尽\n　唯见长江天际流\n　　海内存知己\n天涯若比邻\n　　　会当凌绝顶\n　一览众山小\n千里江陵一日还\n　　轻舟已过万重山\n　欲穷千里目\n　　　更上一层楼\n春风又绿江南岸\n　　明月何时照我还",
+     "rev": 14
+    }
+   ]
+  },
+  {
+   "id": "b2s13",
+   "rev": 13,
+   "background": {
+    "image": "assets/forest5-b6aff505.jpg"
+   },
+   "notes": "",
+   "title": "",
+   "elements": [
+    {
+     "id": "p13_dim",
+     "type": "shape",
+     "shape": "rect",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "fill": "0B1A12",
+     "opacity": 0.45,
+     "rev": 13
+    },
+    {
+     "id": "p13_road",
+     "type": "shape",
+     "shape": "custom",
+     "path": "M 62.3 868.2 L 72.5 855.9 L 82.1 843.3 L 91.4 830.5 L 100.6 817.9 L 109.7 805.4 L 118.8 793 L 128 780.7 L 137.2 768.7 L 146.5 756.9 L 155.8 745.6 L 165.2 734.6 L 174.7 724.2 L 184.4 714.2 L 194.2 704.8 L 204.1 696.3 L 214 688.9 L 223.7 683 L 234 678.5 L 243.4 676.1 L 253.2 676.4 L 263.5 678.5 L 273.5 682.2 L 284 687.5 L 294.5 693.8 L 304.9 700.8 L 315.4 708.4 L 326 716.3 L 336.7 724.3 L 347.7 732.3 L 358.9 740 L 370.2 747.1 L 381.9 753.5 L 394.3 758.9 L 406.8 762.4 L 419.8 763.9 L 433.6 762.4 L 446.3 758 L 459 750.9 L 470.8 741.8 L 481.8 731.6 L 492.4 720.2 L 502.6 707.9 L 512.3 695.3 L 521.7 682.3 L 530.9 669.1 L 539.9 655.7 L 548.8 642.2 L 557.6 628.8 L 566.4 615.6 L 575.2 602.6 L 584.1 589.9 L 593 577.7 L 601.9 566.2 L 610.9 555.7 L 620.4 545.9 L 629.8 537.5 L 639.3 530.7 L 649.7 524.8 L 660.1 520.1 L 670.7 516.4 L 681.8 513.5 L 692.8 511.2 L 704.1 509.3 L 715.6 507.7 L 727.2 506.2 L 738.9 504.4 L 750.8 502.2 L 762.8 499.3 L 775 495.3 L 787.1 490.1 L 799.4 482.9 L 811.1 474.1 L 822.6 462.6 L 833 450.2 L 842.9 436.1 L 852.1 421.8 L 860.7 406.9 L 869.2 391.5 L 877.3 375.7 L 885.1 359.7 L 892.6 343.6 L 900 327.3 L 907.3 310.8 L 914.5 294.2 L 921.5 277.5 L 928.4 260.9 L 935.3 244.3 L 942.2 227.9 L 949.1 211.8 L 956 196.8 L 934.6 164.3 L 926.9 181.2 L 919.7 197.9 L 912.7 214.6 L 905.8 231.2 L 898.9 247.7 L 892 264 L 885.1 280.1 L 878.1 296.1 L 870.9 311.9 L 863.6 327.4 L 856.2 342.6 L 848.7 357.2 L 841 371.4 L 832.9 385.1 L 824.7 398.1 L 816.5 409.7 L 807.6 420.4 L 798.9 429 L 789.3 436.2 L 779.6 441.9 L 769.1 446.5 L 758.5 449.9 L 747.5 452.6 L 736.3 454.6 L 725 456.3 L 713.4 457.9 L 701.7 459.5 L 690 461.4 L 678 463.9 L 666.1 467.1 L 654 471.3 L 641.9 476.8 L 630.1 483.5 L 618.1 492 L 606.9 502 L 596.3 513 L 585.9 525.1 L 576 537.8 L 566.6 550.7 L 557.4 563.9 L 548.3 577.3 L 539.4 590.8 L 530.6 604.2 L 521.8 617.4 L 513 630.4 L 504.2 643.2 L 495.3 655.5 L 486.3 667.2 L 477.3 678 L 468.1 687.9 L 458.5 696.9 L 449 704.2 L 439.6 709.4 L 429.5 712.9 L 420.2 713.9 L 410.1 712.7 L 399.7 709.8 L 389.6 705.4 L 379.1 699.7 L 368.6 693.1 L 358.1 685.9 L 347.6 678.2 L 337 670.2 L 326.2 662.2 L 315.2 654.3 L 303.9 646.7 L 292.4 639.8 L 280.6 633.8 L 267.9 629.1 L 255.2 626.5 L 241.8 626.2 L 228.3 629.5 L 216 634.9 L 203.8 642.3 L 192.3 650.9 L 181.4 660.3 L 170.8 670.4 L 160.4 681.2 L 150.1 692.4 L 140.1 704.1 L 130.3 716.1 L 120.7 728.2 L 111.2 740.6 L 101.9 753.1 L 92.6 765.7 L 83.3 778.4 L 74.2 791 L 65.1 803.4 L 56 815.4 L 47.1 826.2 Z",
+     "x": 0,
+     "y": 0,
+     "w": 1280,
+     "h": 720,
+     "fill": "46525A",
+     "opacity": 0.9,
+     "rev": 13
+    },
+    {
+     "id": "p13_title",
+     "type": "text",
+     "x": 340,
+     "y": 34,
+     "w": 600,
+     "h": 50,
+     "text": "长河计划 · 2026 走过的路",
+     "fontSize": 32,
+     "color": "FFFFFF",
+     "bold": true,
+     "align": "center",
+     "rev": 13
+    },
+    {
+     "id": "p13_dot00",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 1,
+     "motion": {
+      "effect": "move",
+      "trigger": "click",
+      "delay": 0,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot01",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 1,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot02",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 1,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot03",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 0.9,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot04",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 0.9,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot05",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 0.9,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot06",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 0.9,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot07",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 0.9,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot08",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 0.8,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot09",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 0.8,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot10",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 0.8,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot11",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 0.8,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot12",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 0.7,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot13",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 0.7,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot14",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 0.7,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot15",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 0.7,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot16",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 0.7,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot17",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 0.6,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot18",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 0.6,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot19",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 0.6,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot20",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 0.6,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot21",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 0.6,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot22",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 0.5,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot23",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 0.5,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot24",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 0.5,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot25",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 0.5,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot26",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 0.4,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_dot27",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 63,
+     "y": 603,
+     "w": 14,
+     "h": 14,
+     "fill": "FFFFFF",
+     "opacity": 0.4,
+     "motion": {
+      "effect": "move",
+      "trigger": "with",
+      "delay": 12,
+      "duration": 10000,
+      "path": "M 0 0 C 38.3 -23.3 148.3 -126.7 230 -140 C 311.7 -153.3 406.7 -63.3 490 -80 C 573.3 -96.7 650 -205 730 -240 C 810 -275 901.7 -250 970 -290 C 1038.3 -330 1111.7 -448.3 1140 -480",
+      "ease": "linear"
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_n0",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 171.2,
+     "y": 524.3,
+     "w": 12,
+     "h": 12,
+     "fill": "FFFFFF",
+     "lineColor": "46525A",
+     "lineWidth": 2,
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 676,
+      "duration": 400
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_y0",
+     "type": "text",
+     "x": 157.2,
+     "y": 554.3,
+     "w": 220,
+     "h": 34,
+     "text": "1978–1988",
+     "fontSize": 20,
+     "color": "FFFFFF",
+     "bold": true,
+     "fontFace": "Segoe UI",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 400
+     },
+     "rev": 14
+    },
+    {
+     "id": "p13_c0",
+     "type": "text",
+     "x": 157.2,
+     "y": 586.3,
+     "w": 200,
+     "h": 74,
+     "text": "起步\n第一版只有三个页面",
+     "fontSize": 14,
+     "color": "E6EFE9",
+     "lineHeight": 1.5,
+     "fill": "1E2A24",
+     "padding": 8,
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 400
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_n1",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 418.3,
+     "y": 493.1,
+     "w": 12,
+     "h": 12,
+     "fill": "FFFFFF",
+     "lineColor": "46525A",
+     "lineWidth": 2,
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 2000,
+      "duration": 400
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_y1",
+     "type": "text",
+     "x": 404.3,
+     "y": 367.1,
+     "w": 220,
+     "h": 34,
+     "text": "1989–1997",
+     "fontSize": 20,
+     "color": "FFFFFF",
+     "bold": true,
+     "fontFace": "Segoe UI",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 400
+     },
+     "rev": 14
+    },
+    {
+     "id": "p13_c1",
+     "type": "text",
+     "x": 404.3,
+     "y": 399.1,
+     "w": 200,
+     "h": 74,
+     "text": "成形\n流程从 7 步砍到 3 步",
+     "fontSize": 14,
+     "color": "E6EFE9",
+     "lineHeight": 1.5,
+     "fill": "1E2A24",
+     "padding": 8,
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 400
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_n2",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 682.6,
+     "y": 444.6,
+     "w": 12,
+     "h": 12,
+     "fill": "FFFFFF",
+     "lineColor": "46525A",
+     "lineWidth": 2,
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 2200,
+      "duration": 400
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_y2",
+     "type": "text",
+     "x": 668.6,
+     "y": 474.6,
+     "w": 220,
+     "h": 34,
+     "text": "1998–2007",
+     "fontSize": 20,
+     "color": "FFFFFF",
+     "bold": true,
+     "fontFace": "Segoe UI",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 400
+     },
+     "rev": 14
+    },
+    {
+     "id": "p13_c2",
+     "type": "text",
+     "x": 668.6,
+     "y": 506.6,
+     "w": 200,
+     "h": 74,
+     "text": "加速\n每月一个版本",
+     "fontSize": 14,
+     "color": "E6EFE9",
+     "lineHeight": 1.5,
+     "fill": "1E2A24",
+     "padding": 8,
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 400
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_n3",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 920.4,
+     "y": 340.7,
+     "w": 12,
+     "h": 12,
+     "fill": "FFFFFF",
+     "lineColor": "46525A",
+     "lineWidth": 2,
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 2000,
+      "duration": 400
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_y3",
+     "type": "text",
+     "x": 906.4,
+     "y": 214.7,
+     "w": 220,
+     "h": 34,
+     "text": "2008–2015",
+     "fontSize": 20,
+     "color": "FFFFFF",
+     "bold": true,
+     "fontFace": "Segoe UI",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 400
+     },
+     "rev": 14
+    },
+    {
+     "id": "p13_c3",
+     "type": "text",
+     "x": 906.4,
+     "y": 246.7,
+     "w": 200,
+     "h": 74,
+     "text": "扩张\n客户从 12 家到 140 家",
+     "fontSize": 14,
+     "color": "E6EFE9",
+     "lineHeight": 1.5,
+     "fill": "1E2A24",
+     "padding": 8,
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 400
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_n4",
+     "type": "shape",
+     "shape": "ellipse",
+     "x": 1139.3,
+     "y": 209.1,
+     "w": 12,
+     "h": 12,
+     "fill": "FFFFFF",
+     "lineColor": "46525A",
+     "lineWidth": 2,
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 2000,
+      "duration": 400
+     },
+     "rev": 13
+    },
+    {
+     "id": "p13_y4",
+     "type": "text",
+     "x": 1040,
+     "y": 345.1,
+     "w": 220,
+     "h": 34,
+     "text": "2026",
+     "fontSize": 20,
+     "color": "FFFFFF",
+     "bold": true,
+     "fontFace": "Segoe UI",
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 400
+     },
+     "rev": 19
+    },
+    {
+     "id": "p13_c4",
+     "type": "text",
+     "x": 1040,
+     "y": 377.1,
+     "w": 200,
+     "h": 74,
+     "text": "长河 2.0\n完成率 78 %",
+     "fontSize": 14,
+     "color": "E6EFE9",
+     "lineHeight": 1.5,
+     "fill": "1E2A24",
+     "padding": 8,
+     "motion": {
+      "effect": "fade",
+      "trigger": "with",
+      "delay": 0,
+      "duration": 400
+     },
+     "rev": 19
+    }
+   ]
+  }
+ ]
+}
