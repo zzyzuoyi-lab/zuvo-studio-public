@@ -1,15 +1,17 @@
 import {pen,place,gradient as g,paint as c,glow,cut,cyan,white,navy,blue,ink,polygon,boxCut,tray,slash,wedge,titleRuns} from './draw.js';
+import {landscapeParts,series} from './landscape.js';
+import {competitionParts} from './competition.js';
 import {modules} from './modules.js';
 import {photoParts} from './photo-parts.js';
 import {patternParts} from './patterns.js';
 import {extra} from './extra.js';
 import {pie,map,gallery,files,annulus} from './figures.js';
 
-export const families=['线条与装饰','底托与边框','字形与标记','资料陈列','图表与地图'];
+export const families=['线条与装饰','底托与边框','字形与标记','资料陈列','图表与地图',series,'竞赛编排'];
 const data={};
 function part(key,name,section,page,w,h,usage,builder,light=false){
  const kind='part-'+key;
- data[kind]={kind,name,family:families[section],source:page,w,h,usage,builder,light,bg:light?'EFF7FB':'071D40'};
+ return data[kind]={kind,name,family:families[section],source:page,w,h,usage,builder,light,bg:light?'EFF7FB':'071D40'};
 }
 const softBlue=(angle=90)=>g(angle,c('009CE2',0),c('009CE2',.25));
 const cold=(a=0)=>g(a,c(cyan,0),cyan,c(cyan,0));
@@ -25,6 +27,15 @@ part('step','折线上的四段渐隐斜片',0,'063.02',312,53,'斜片沿折点�
  p.shape(0,8,312,33,'M0 0 L126 0 L183 1000 L1000 1000','none',{lineColor:a,lineWidth:1.6});
  for(let i=0;i<4;i++)p.shape(59+38*i,7,40,28,slash,a,{opacity:[.8,.6,.4,.2][i],role:'slat'});
 });
+part('fading-rule','渐隐金线与端点',0,'C02',428,18,'沿标题基线布置，带菱形的实端指向正文。可镜像或改色。',(p,d)=>{
+ const accent=d.accent||'A24A30',reverse=d.reverse===true;
+ p.rect(7,8,414,1.7,g(reverse?180:0,c(accent,0),c(accent,.35),accent),{role:'thread'});
+ p.shape(reverse?1:413,2,14,14,'M0 500 L500 0 L1000 500 L500 1000 Z',accent,{role:'finial'});
+},true);
+part('lake-ripples','叠金水纹',0,'C02',635,70,'五条细线共用一段贝塞尔曲线，向下减淡。适合页脚或前景过渡。',(p,d)=>{
+ for(let i=0;i<5;i++)p.shape(1,i*5,633,48,'M0 380 C245 -430 440 1248 705 542 Q900 30 1000 185','none',
+  {role:'wave',lineColor:d.accent||'AA7027',lineWidth:i?1.3:2.3,opacity:.93-i*.112});
+},true);
 part('tray','半透明梯形托字',1,'063.02',294,61,'托面从透明渐变到 25% 蓝，描边从透明渐变到 65%。让字的下半部压住托面，底线保持最亮。',(p,d,a,fg)=>{
  p.shape(4,23,286,36,'M80 0 L920 0 L1000 1000 L0 1000 Z',softBlue());
  p.rect(4,58,286,1.4,c('009CE2',.65).color,{opacity:.65});
@@ -161,9 +172,11 @@ extra(part);
 patternParts(part);
 photoParts(part);
 modules(part);
+landscapeParts(part);
+competitionParts(part);
 // Typographic cues and transparent supports belong to a composition.
  // They do not create standalone cards or count toward the two-part rule.
-export const inlineOnly=new Set(['part-case-copy','part-case-field','part-case-title','part-case-label','part-case-close','part-prefix','part-type-pair','part-triad','part-lastword','part-divide','part-shade']);
+export const inlineOnly=new Set(['part-window-note','part-case-copy','part-case-field','part-case-title','part-case-label','part-case-close','part-prefix','part-type-pair','part-triad','part-lastword','part-divide','part-shade']);
 export const parts=Object.freeze(Object.fromEntries(Object.entries(data).filter(([name])=>!inlineOnly.has(name))));
 export const regionCount=36;
 export function buildPart(kind,id,d={}){

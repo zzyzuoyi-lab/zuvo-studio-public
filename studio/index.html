@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/studio/style.css">
 <link rel="stylesheet" href="/studio/hub.css">
 <link rel="stylesheet" href="/studio/workspace.css">
+<link rel="stylesheet" href="/studio/quality.css">
 <link rel="stylesheet" href="/studio/design.css">
 <link rel="stylesheet" href="/studio/charts.css">
 <link rel="stylesheet" href="/studio/static-parts/library.css">
@@ -20,8 +21,8 @@
   <header class="top">
     <div class="top-l">
       <button class="proj" id="projBtn" title="切换项目"><span id="brand" class="brand"></span><span class="zuvo-brand">Zuvo Studio</span><span id="projName"></span><span id="projChev" class="chev"></span></button>
-      <span class="slash">/</span>
-      <input id="deckTitle" class="title-input" spellcheck="false" aria-label="演示文稿标题">
+      <button id="renameDeck" title="重命名文稿" aria-label="重命名文稿"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M2.5 10.5 11 2a1 1 0 0 1 1.4 0L14 3.6a1 1 0 0 1 0 1.4l-8.5 8.5-3.7.7Z M9.5 3.5l3 3"/></svg></button>
+      <input id="deckTitle" hidden class="title-input" spellcheck="false" maxlength="120" aria-label="演示文稿标题">
     </div>
     <div class="top-r">
       <button type="button" class="lang-switch" data-lang-switch>EN</button>

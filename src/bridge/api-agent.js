@@ -2,7 +2,7 @@
 // No credentials, endpoint responses or user instructions go into the job log.
 import {chartContract,chartFields} from '../../studio/chart-model.js';
 import https from 'node:https';
-import { designContract, checkCopy, checkNotes, compositionIssues } from '../runtime/delivery.js';
+import { designContract, checkCopy, checkNotes, compositionIssues, draftPalette } from '../runtime/delivery.js';
 import {resourceChoice} from '../runtime/resource-choice.js';
 import {agentBrief, referenceIssues} from '../runtime/motion-brief.js';
 import {composeVisual,visualInput} from '../runtime/visual-composer.js';
@@ -294,9 +294,12 @@ export class ApiAgent {
           if(missing.length)throw new RuntimeError('QUALITY_GATE','请在同一页使用两种不同的 add_component 组件。',{issues:missing});
         }
         const created=new Set(events.filter(e=>e.op==='add_slide').map(e=>e.slide_id));
-        if(created.size && !noPictures(input.instruction)){
-          const defects=compositionIssues(next,mediaEvidence(project)).filter(i=>created.has(i.slide_id));
-          for(const report of directionReview(next)){
+        const noImagery=noPictures(input.instruction);
+        const firstDraft=scope.kind==='deck'&&!deck.slides.length;
+        const palette=draftPalette(input.instruction,firstDraft);
+        if(created.size && (firstDraft || !noImagery)){
+          const defects=compositionIssues(next,mediaEvidence(project),{intent:input.instruction,palette,noImagery}).filter(i=>created.has(i.slide_id));
+          if(!noImagery)for(const report of directionReview(next)){
             if(created.has(report.slide_id))defects.push(...report.issues.filter(i=>
               ['CJK_FALLBACK','DISPLAY_BODY','PAN_EDGE','EMPTY_MORPH','CORNER_MOTION'].includes(i.code)));
           }
@@ -304,7 +307,7 @@ export class ApiAgent {
         }
         const touched = new Set(events.map(e=>e.slide_id).filter(Boolean));
         const errors=referenceIssues(input.animation_brief,next,touched,new Set(events.map(e=>e.element_id)),{
-          selection:scope.kind==='selection',baseline:new Set(deck.slides.map(s=>s.id)),project
+          selection:scope.kind==='selection',baseline:new Set(deck.slides.map(s=>s.id)),project,palette
         });
         if(errors.length)throw new RuntimeError('QUALITY_GATE',errors[0].message,{issues:errors});
         const id = randomUUID();

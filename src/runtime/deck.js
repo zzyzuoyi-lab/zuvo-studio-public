@@ -19,7 +19,7 @@ import { validModel } from '../export/model3d.js';
 import { validateNative } from '../export/office.js';
 import { transitionByKind } from '../../studio/office-transitions.js';
 import { officeByKey } from '../../studio/office-presets.js';
-import { moveOffset, MAX_MOTIONS, MAX_DELAY, MOTION_EFFECTS as MOTION_EFFECT_LIST, DRIFT_DIRECTIONS, DRIFT_DISTANCES, DRIFT_DEFAULT, DRIFT_PX, driftPx, driftDuration, motionSequence } from '../../studio/motion.js';
+import { moveOffset, MAX_MOTIONS, MAX_DELAY, MOTION_EFFECTS as MOTION_EFFECT_LIST, DIAGONALS, DRIFT_DIRECTIONS, DRIFT_DISTANCES, DRIFT_DEFAULT, DRIFT_PX, driftPx, driftDuration, motionSequence } from '../../studio/motion.js';
 
 export const SLIDE_W = 1280; // stage units = CSS px at 96 dpi -> 13.333in
 export const SLIDE_H = 720;  //                                   -> 7.5in
@@ -198,7 +198,8 @@ function sanitizeOne(m) {
     if (cmds.length < 2) fail('INVALID_OP', 'motion.path needs at least one segment after M');
   } else if (drift || move) {
     direction = m.direction ?? (move ? 'right' : DRIFT_DEFAULT.direction); distance = m.distance ?? (move ? 'long' : DRIFT_DEFAULT.distance);
-    if (!DRIFT_DIRECTIONS.includes(direction)) fail('INVALID_OP', `motion.direction must be one of ${DRIFT_DIRECTIONS.join('|')} (where the element travels; up = ${drift ? 'arrives from below' : 'moves up'})`);
+    const directions=drift?[...DRIFT_DIRECTIONS,...DIAGONALS]:DRIFT_DIRECTIONS;
+    if (!directions.includes(direction)) fail('INVALID_OP', `motion.direction must be one of ${directions.join('|')} (where the element travels; up = ${drift ? 'arrives from below' : 'moves up'})`);
     const max = move ? 1600 : DRIFT_PX.max;
     const okNum = isNum(distance) && distance >= DRIFT_PX.min && distance <= max;
     if (!DRIFT_DISTANCES.includes(distance) && !okNum) fail('INVALID_OP', `motion.distance must be ${DRIFT_DISTANCES.join('|')} or ${DRIFT_PX.min}..${max} px`);
@@ -398,6 +399,20 @@ function sanitizeProps(type, props, { partial }) {
         if (!isNum(v) || v < -12 || v > 100) fail('INVALID_OP', 'letterSpacing must be -12..100 px');
         out[k] = v; break;
       case 'textFill':
+        if (v?.type === 'picture') {
+          const {src, crop, duotone} = v;
+          if (Object.keys(v).some(key=>!['type','src','crop','duotone'].includes(key)) ||
+              typeof src !== 'string' || !/^assets\/[\w.-]+\.(?:png|jpe?g)$/i.test(src))
+            fail('INVALID_OP','图片填字需要项目中的 PNG 或 JPEG 图片。');
+          const fx = sanitizeProps('image', { ...(crop!=null?{crop}:{}), ...(duotone!=null?{duotone}:{}) }, {partial:true});
+          if (fx.duotone?.some(c=>!c||c==='none')) fail('INVALID_OP','图片填字需要两种有效颜色。');
+          out[k] = {type:'picture',src,...fx}; break;
+        }
+        if (v?.type === 'stripes') {
+          if (Object.keys(v).some(key=>!['type','color'].includes(key)) || !v.color || v.color==='none')
+            fail('INVALID_OP','横纹填字需要一种有效颜色。');
+          out[k] = {type:'stripes',color:normColor(v.color,'textFill.color')}; break;
+        }
         if (v === 'slide-bg') fail('INVALID_OP', 'Use a gradient, hex or none for textFill');
         out[k] = sanitizeFill(v, { rich:true }); break;
       case 'textOutline':
@@ -1145,6 +1160,8 @@ export function validateDeck(deck, { assetExists } = {}) {
       if (el.link && !deck.slides.some((s) => s.id === el.link.slide)) push('error', 'BROKEN_LINK', slide, el, `${el.id}: link target slide ${el.link.slide} does not exist`);
       if (el.type === 'video' && assetExists) for (const f of [el.src, el.poster]) if (f?.startsWith('assets/') && !assetExists(f)) push('error', 'MISSING_ASSET', slide, el, `${el.id}: ${f} not found`);
       if (el.model3d && assetExists && !assetExists(el.model3d.src)) push('error','MISSING_ASSET',slide,el,'Missing GLB');
+      if (el.textFill?.type==='picture' && assetExists && !assetExists(el.textFill.src))
+        push('error','MISSING_ASSET',slide,el,el.id+' 缺少文字填充图片 '+el.textFill.src);
       if (el.type === 'image' && el.src?.startsWith('assets/') && assetExists && !assetExists(el.src)) {
         push('error', 'MISSING_ASSET', slide, el, `${el.id}: ${el.src} not found`);
       }
@@ -1153,6 +1170,11 @@ export function validateDeck(deck, { assetExists } = {}) {
         push('error', 'CHART_SHAPE', slide, el, `${el.id}: every series needs one value per category`);
       }
     }
+    // A faint, spaced romanization behind the legible title is a print ornament.
+    // Keep checking actual copy, including detached words and ungrouped text.
+    const captions=new Set(slide.elements.filter(e=>e.group && e.text?.trim() && e.layer!=='background').map(e=>e.group));
+    const backing=e=>e.layer==='background' && e.role==='backing' && captions.has(e.group) &&
+      e.fontSize>=24 && e.letterSpacing>0 && /^[A-Z0-9 ]{1,24}$/.test(e.text);
     // H4: contrast of every text-bearing element against what is behind it.
     slide.elements.forEach((el, i) => {
       if (!(el.type === 'text' || el.type === 'shape') || !el.text?.trim()) return;
@@ -1162,7 +1184,8 @@ export function validateDeck(deck, { assetExists } = {}) {
       const visible = (el.runs?.length ? el.runs : [{ text: el.text }]).filter((r) => r.text.trim());
       const baseColor = el.color || deck.theme.colors.text;
       // The element's own color only matters if some visible run inherits it.
-      const paint = el.textFill === 'none' ? [el.textOutline?.color || bg]
+      if(backing(el)||el.textFill?.type==='picture')return; // contrast depends on the image under each glyph
+      const paint = el.textFill?.type==='stripes' ? [el.textFill.color] : el.textFill === 'none' ? [el.textOutline?.color || bg]
         : el.textFill?.stops?.map(s => s.color) || visible.map(r => el.textFill || r.color || baseColor);
       const colors = [...new Set(paint)];
       for (const fg of colors) {
@@ -1187,6 +1210,7 @@ export function validateDeck(deck, { assetExists } = {}) {
     const texts = slide.elements.filter((e) => (e.type === 'text' || e.type === 'shape') && e.text?.trim() && onSlide(e));
     for (let a = 0; a < texts.length; a++) for (let b = a + 1; b < texts.length; b++) {
       const A = texts[a], B = texts[b];
+      if(A.group===B.group&&(backing(A)||backing(B)))continue;
       const ix = Math.min(A.x + A.w, B.x + B.w) - Math.max(A.x, B.x);
       const iy = Math.min(A.y + A.h, B.y + B.h) - Math.max(A.y, B.y);
       if (ix <= 0 || iy <= 0) continue;

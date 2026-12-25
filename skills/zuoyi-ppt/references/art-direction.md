@@ -76,10 +76,10 @@ Sample decks: `node scripts/build_showcase.mjs`, then open `/showcase`. Tokens: 
 
 ### 5.0 Pictures before drawings (mandatory)
 
-Every page starts from a picture question: what real image shows this? Work down this order and stop at the first that fits:
+Match the source to the subject. Respect explicit restrictions on imagery and sources. For real places and other real-world scenes, prioritize online photo research where allowed. Compare candidate photographs before choosing. Never advance to a generated substitute for a missing documentary photograph.
 
-1. **The user's own files** (attachments, assets already in the deck).
-2. **Search the open web**: `zppt_search_images` (Openverse + Wikimedia Commons, commercially reusable by default). Try 2–4 queries in English and in the subject's own terms (species names, instrument models, place names) before giving up. A good photo of the real subject beats any illustration.
+1. **Check supplied files** when authorized. Preserve an explicit choice of photograph.
+2. **Search the open web**: `zppt_search_images` (Openverse + Wikimedia Commons, commercially reusable by default). Try 2–4 queries in English and in the subject's own terms (species names, instrument models, place names) before giving up. Favor licensed photographs whose awards or selection can be verified in an organizer's record. Keep the author, original source, license and supporting record in provenance. Do not infer permission from an award or a win from a selection.
 3. **Generate** with an image tool in your own environment (mood, texture, scenes no photo can show). Bring the file in with `zppt_add_image` + provenance `{kind:"generated", tool, prompt}`. Never generate evidence, data, real people or logos.
 4. **Draw** only when 1–3 cannot work, or when the job is structural: masks and stencils (mask-hole, digit stencil, cut-out windows), scrims, fills (`slide-bg`, gradients), frames, tracks and paths for motion, chart marks. A drawn shape never stands in for a photo of the subject.
 

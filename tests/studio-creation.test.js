@@ -30,7 +30,7 @@ async function setup(t, instruction = '制作两页主题介绍') {
   const plan = async (ids, fields={}) => api.designPlan(project,{...ctx,task:'new_deck',recipes:await recipes(ids),...fields});
   const done = () => api.updateJob(project,job.id,{agent_id:actor.id,status:'completed'});
   const apply = ops => api.apply(project,{...ctx,ops});
-  return {home,srv,api,ctx,plan,done,apply,recipes};
+  return {home,srv,api,ctx,plan,done,apply,recipes,creation:got.context.creation};
 }
 const motion_plan = {slides:[1,2].map(page=>({page, beat:'转到本项并显示新读数', layers:['subject']}))};
 const text = (s,role,str,y) => ({op:'add_element',slide_id:s,element:{
@@ -43,6 +43,27 @@ const pages = () => ['p1','p2'].flatMap((id,i)=>[
     fill:{type:'linear',stops:[{pos:0,color:'102B3C'},{pos:1,color:'143742'}]}}},
   text(id,'heading','标题',100),text(id,'body','说明',280),
 ]);
+test('a claimed travel brief carries the same photo, title and content rules through planning and repair', async t => {
+  const {api,srv,plan,apply,creation}=await setup(t,'文旅主题，三页介绍沿江古镇的码头、街巷和市集');
+  assert.match(creation.requirements,/独立内容页.*连续切换.*只算 1 页.*去重后不足就补内容/);
+  assert.match(creation.requirements,/摄影获奖或入选.*主办方.*区分获奖与入选.*原始来源、作者、授权证据/);
+  assert.match(creation.requirements,/有实景的题材.*优先联网.*不得用 AI 生成图代替实景/);
+  assert.match(creation.cover,/首页创意.*镜头.*缩略图中标题清晰/);
+  assert.match(creation.visuals,/zppt_search_images.*实拍.*zppt_fetch_image/);
+  assert.doesNotMatch(creation.visuals,/优先.*原生生图/);
+  assert.equal((await plan([motion],{motion_plan})).creation.requirements,creation.requirements);
+  await apply(pages());
+  const missing=(await api.validate(project)).creation[0].issues.find(i=>i.code==='SUBJECT_IMAGE_MISSING');
+  assert.match(missing.message,/实拍.*不能用生成图替代/);
+
+  // The same guidance must not override the project-only setting on an actual job.
+  const local=srv.store.create({id:'local',title:'资料限定'});
+  local.createJob({scope_kind:'deck', instruction:'用项目照片做江岸导览',animation_brief:{media:'local'}});
+  const next=await api.next('local','author','Author',1);
+  assert.match(next.context.creation.visuals,/不联网、不生图/);
+  assert.doesNotMatch(next.context.creation.visuals,/zppt_search_images|image-add/);
+  assert.match(next.context.animation_brief.directions.join(' '),/Do not search online or generate/);
+});
 test('Studio cannot waive motion on its own, including when a user picks a recipe mid-job',async t=>{
   const {api,ctx,plan,done,apply}=await setup(t);
   await assert.rejects(plan([base],{static:true}),code('STATIC_NOT_REQUESTED'));
@@ -101,6 +122,11 @@ test('a static, text-only brief is respected and other instructions remain dynam
        x:560+index*340,y:140+j*95,w:290,h:84}}));
   }
   await api.recordRecipeUse(project,{actor,plan_id,recipe_id:base,slide_ids:['p1','p2']});
+  const blocked=e=>e.info?.issues.some(i=>i.code==='LIGHT_CANVAS_REQUIRED');
+  await assert.rejects(done(),blocked);
+  await assert.rejects(api.export(project,true),blocked);
+  const choice=await api.feedback(project,ctx.job_id,'请保留深色背景');
+  await api.updateJob(project,ctx.job_id,{agent_id:actor.id,status:'running',acknowledge_feedback:[choice.id]});
   assert.equal((await done()).status,'completed');
 });
 test('CLI transmits a real per-page motion plan, and a tiny or off-slide image cannot pass', async t=>{

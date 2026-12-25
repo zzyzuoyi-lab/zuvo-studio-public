@@ -7,7 +7,7 @@ import {leaderParts,straightLine} from '../../studio/leader-lines.js';
 import {resourceChoice} from './resource-choice.js';
 import {displayWidth} from '../export/display-type.js';
 import {applyBatch,RuntimeError,validateDeck} from './deck.js';
-import {copyIssues,compositionIssues} from './delivery.js';
+import {copyIssues,compositionIssues,requestedPalette} from './delivery.js';
 
 const label=max=>z.string().trim().min(1).max(max);
 const anchor=z.object({
@@ -42,14 +42,14 @@ export function visualInput(input){
   if(b.purpose==='metric' && !/^[+\-−~≈<>≤≥]?\d+(?:,\d{3})*(?:\.\d+)?(?:[–−\-:]\d+(?:\.\d+)?)?[%％]?$/.test(b.value||''))invalid('数据页需要已有依据的数值，单位请单独填写。');
   if(b.purpose==='timeline' && !b.steps)invalid('时间轴请提供三个真实节点。');
   if(b.purpose==='parts' && (!b.parts||b.assets.length!==1))invalid('标注需要一张已核对的图和部件位置。');
-  if(b.purpose==='sequence' && (!b.tabs||!b.active||b.active>b.tabs.length))invalid('抽拉导航需要 3–5 个标签和从 1 开始的当前项。');
+  if(b.purpose==='sequence' && (!b.tabs||!b.active||b.active>b.tabs.length))invalid('连续章节需要 3–5 个标签和从 1 开始的当前项。');
   if((b.parts&&b.purpose!=='parts') || (b.steps&&b.purpose!=='timeline') ||
      ((b.tabs||b.active)&&b.purpose!=='sequence') || ((b.value||b.unit)&&b.purpose!=='metric'))
     invalid('所提供的内容与页面用途不符。');
   return b;
 }
 const glass='motion.parallax-glass-split', pan='motion.cutout-window-pan';
-const drawer='transition.pull-tab-nav', trail='motion.dot-trail-path-timeline';
+const drawer='transition.pull-tab-nav', expand='transition.tab-list-expand-morph', trail='motion.dot-trail-path-timeline';
 const neutral='base.layered-page-foundation';
 const ink='181B22',light='FFFDF6';
 const colors={
@@ -57,7 +57,7 @@ const colors={
   ink:['A93822','FFE4AB'],editorial:['66361F','F7DCB7'],
 };
 const zones={'左上':[.25,.25],'右上':[.75,.25],'左下':[.25,.75],'右下':[.75,.75],'中间':[.5,.5]};
-function choose(assets,b,deck){
+function choose(assets,b,deck,bright){
   const recent=deck.slides.slice(-2);
   const previous=recent.at(-1)?.elements.find(e=>e.textRole==='heading');
   const picks=[];
@@ -74,7 +74,8 @@ function choose(assets,b,deck){
       }
       const repeated=previous && Math.abs((previous.x+previous.w/2)/1280-x)<.22 &&
         Math.abs((previous.y+previous.h/2)/720-y)<.3;
-      const score=(used?-110:0)+crop*23+Math.min(a.detail,22)*.45+z.clear*.55-(repeated?26:0);
+      const daylight=bright?((z.ink==='深字'?18:0)-(a.dark_field?52:0)):0;
+      const score=daylight+(used?-110:0)+crop*23+Math.min(a.detail||0,22)*.45+z.clear*.55-(repeated?26:0);
       picks.push({asset:a,x,y,zone:z.zone,score,lightText:z.ink!=='深字',used});
     }
   }
@@ -142,17 +143,41 @@ function windowPan(pick,right,focus,organic){
   }
   return [image,shape(0,0,1280,720,'slide-bg',{shape:'custom',path,shadow:{color:ink,blur:18,opacity:.46,distance:2}})];
 }
-function navigation(b,accent){
-  const elements=[wash(ink,180,.86)];
+function navigation(b,accent,dark,expanded){
+  const elements=[wash(dark?ink:light,180,.86)];
   const start=360-(b.tabs.length-1)*51;
   for(const [i,label] of b.tabs.entries()){
-    const active=i+1===b.active,x=active?144:0,y=start+i*102;
-    elements.push(shape(x,y-36,312,72,active?accent:ink,{shape:'roundRect',radius:36,opacity:active?.98:.64,morph:'rail'+i}),
-      txt(label,x+80,y-22,146,44,23,light,'caption',{bold:true,morph:'section'+i}),
-      txt(String(i+1).padStart(2,'0'),x+230,y-25,65,50,32,light,'numeral',{align:'center',morph:'index'+i}));
+    const active=i+1===b.active,x=expanded?60:active?144:0,y=start+i*102;
+    const color=active||dark?light:ink;
+    elements.push(shape(x,y-36,expanded?(active?346:242):312,72,active?accent:dark?ink:light,
+      {shape:'roundRect',radius:36,opacity:active?.98:.81,morph:'rail'+i}),
+      txt(label,x+(expanded?79:80),y-22,146,44,23,color,'caption',{bold:true,morph:'section'+i}),
+      txt(String(i+1).padStart(2,'0'),x+(expanded?8:230),y-25,65,50,32,color,'numeral',{align:'center',morph:'index'+i}));
   }
-  elements.push(shape(0,0,204,720,'slide-bg',{morph:'drawer',shadow:{blur:18,distance:6,angle:0,color:ink,opacity:.5}}));
+  if(expanded)elements.push(shape(39,start+(b.active-1)*102-30,4,60,accent,{morph:'expandRail'}));
+  else elements.push(shape(0,0,204,720,'slide-bg',{morph:'drawer',shadow:{blur:18,distance:6,angle:0,color:ink,opacity:.5}}));
   return elements;
+}
+
+// Native editable markers travel between chapters. The motion recipe
+// controls the main image independently of this navigation layer.
+function progressTrack(b,accent,dark){
+  const pitch=1100/b.tabs.length, y=602;
+  const inkColor=dark?light:ink, paper=dark?ink:light;
+  const at=i=>90+pitch*(i+.5);
+  const parts=[shape(0,0,1280,720,{type:'linear',angle:90,stops:[
+    {pos:0,color:paper,opacity:0},{pos:.70,color:paper,opacity:0},
+    {pos:.84,color:paper,opacity:.81},{pos:1,color:paper,opacity:.85}
+  ]},{layer:'background'}),shape(at(0),y,1100-pitch,2,inkColor,{opacity:.42,morph:'track'})];
+  b.tabs.forEach((label,i)=>{
+    const x=at(i), active=i===b.active-1;
+    parts.push(shape(x-5,y-4,10,10,inkColor,{shape:'ellipse',morph:'checkpoint'+i}),
+      txt(label,x-pitch/2,y+18,pitch,46,active?26:21,active?accent:inkColor,'caption',
+        {align:'center',bold:active,morph:'section'+i}));
+  });
+  parts.push(shape(at(b.active-1)-12,y-11,24,24,accent,
+    {shape:'ellipse',lineColor:paper,lineWidth:3,layer:'emphasis',morph:'progressHead'}));
+  return parts;
 }
 // Keep the anchors where the image was inspected. Resolve collisions by
 // relocating the entire title block, never by moving a pin off the subject.
@@ -184,7 +209,7 @@ function placeHeading(copy){
 }
 // One quadratic describes the visible rail and the moving particles.
 // It is symmetrical, so the middle marker is exactly halfway in arc length.
-function roadmap(steps,accent,still,band){
+function roadmap(steps,accent,still,band,textColor){
   const result=[], duration=4080, left=175, span=930, rise=42;
   const floor=band ? Math.min(447,Math.max(396,band[1]+24)) : 398;
   const y=x=>floor+rise*((x-640)/(span/2))**2;
@@ -223,7 +248,7 @@ function roadmap(steps,accent,still,band){
       shape(x-4,yy-4,8,8,'FFFFFF',{...marker,shape:'ellipse',shadow:{color:accent,distance:0,angle:0,blur:9,opacity:1}}),
       txt(label,x-167,yy+45,334,52,fit(label,null,334,34,21,3),accent,'caption',
         {align:'center',letterSpacing:3,bold:true,motion:lift(delay)}),
-      txt(detail,x-166,yy+105,332,72,21,light,'body',{align:'center',valign:'top',lineHeight:1.28,motion:fade(delay+185)}));
+      txt(detail,x-166,yy+105,332,72,21,textColor,'body',{align:'center',valign:'top',lineHeight:1.28,motion:fade(delay+185)}));
   }
   return result;
 }
@@ -237,7 +262,7 @@ function selectRecipe(deck,b,plan,organic,suggestion){
     invalid('当前计划需要动画，不能将页面改成静态。','STATIC_NOT_REQUESTED');
   if(b.static || b.purpose==='parts')return neutral;
   const chosen=deck.theme.motion_recipe;
-  const options=b.purpose==='sequence'?[drawer]:b.purpose==='timeline'?[trail]:
+  const options=b.purpose==='sequence'?[pan,glass,drawer,expand]:b.purpose==='timeline'?[trail]:
     b.purpose==='cover' ? (organic?[pan,glass]:[glass,pan]) : [pan];
   if(chosen && (!options.includes(chosen)||b.recipe_id && b.recipe_id!==chosen))
     invalid('请保留当前指定动画 '+chosen+'，读取原配方并根据该页内容自行编排。','MOTION_RECIPE_CHANGED');
@@ -255,17 +280,24 @@ export function composeVisual(deck,input,assets,plan=null,reference=null,instruc
     invalid('请按本次参考使用 '+chosen+'，或使用原生对象手工编排。','RECIPE_NOT_IN_PLAN');
   if(plan?.static)b.static=true;
   if(deck.slides.some(s=>s.id===id))invalid('请使用新的页面 ID。');
+  const previous=deck.slides.at(-1),sequence=b.purpose==='sequence';
+  const direction=instruction || (!plan?.job_id && plan?.intent) || '';
+  const existing=previous && plan?.task!=='new_deck';
+  const paletteMode=requestedPalette(direction) || (existing && !previous.elements.some(e=>e.morph==='progressHead')?'preserve':'light');
   const eligible=reference?assets.filter(a=>a.width>=1280 && a.height>=720):assets;
-  const pick=choose(eligible,b,deck),src=pick.asset.src;
-  const previous=deck.slides.at(-1),tabs=b.purpose==='sequence';
-  const continuing=tabs && previous?.elements.some(e=>e.morph==='drawer');
+  const pick=choose(eligible,b,deck,paletteMode==='light'),src=pick.asset.src;
+  const previousNav=sequence && previous?.elements.find(e=>['drawer','expandRail','progressHead'].includes(e.morph));
+  const continuing=!!previousNav;
+  const lastLabel=previousNav && previous.elements.find(e=>e.morph==='section'+(b.active-1));
+  const lastRail=previousNav && previous.elements.find(e=>e.morph==='rail'+(b.active-1));
   if(continuing && (b.tabs.some((t,i)=>!previous.elements.some(e=>e.morph==='section'+i&&e.text===t)) ||
       previous.elements.filter(e=>/^section\d+$/.test(e.morph)).length!==b.tabs.length ||
-      previous.elements.find(e=>e.morph==='rail'+(b.active-1))?.x>0 || previous.background?.image===src))
-    invalid('连续抽拉页须保持相同栏目，切换当前项并更新主图。');
+      (previousNav.morph==='drawer'?lastRail?.x>0:previousNav.morph==='expandRail'?lastRail?.w>300:lastLabel?.bold) ||
+      previous.background?.image===src))
+    invalid('连续章节须保持相同栏目，切换当前项并更新主图。');
   const isCover=b.purpose==='cover',timeline=b.purpose==='timeline',parts=b.purpose==='parts';
   const inherited=TYPE_PRESETS.find(p=>colors[p.id] && p.type.heading.face===deck.theme.type?.heading?.face);
-  const auto=resourceChoice(deck,{...reference,title:b.title,purpose:b.purpose,copy:b.body||reference?.copy, instruction});
+  const auto=resourceChoice(deck,{...reference,title:b.title,purpose:b.purpose,copy:b.body||reference?.copy, instruction:direction});
   if(auto.static && !plan)b.static=true;
   const style=inherited?.id||b.style||auto.style,preset=TYPE_PRESETS.find(p=>p.id===style);
   const useAuto=!b.style || (auto.category!=='通用演示' && auto.style===b.style);
@@ -273,8 +305,9 @@ export function composeVisual(deck,input,assets,plan=null,reference=null,instruc
   if(useAuto)for(const role of ['heading','body','caption','numeral']){
     if(!deck.theme.type?.[role])type[role]={face:auto[role==='caption'?'body':role],weight:400};
   }
+  const darkBackdrop=paletteMode==='dark' || paletteMode==='preserve' && pick.lightText;
   const artStyle=(isCover||timeline&&b.title_art)&&shortChinese(b.title)&&!deck.theme.type?.heading?.face?
-    (b.title_art||((style==='ink'||style==='folio')?(pick.lightText?'gold':'ink'):style==='launch'?'snow':'plain')):'plain';
+    (b.title_art||((style==='ink'||style==='folio')?(darkBackdrop?'gold':'ink'):style==='launch'&&darkBackdrop?'snow':'plain')):'plain';
   const lettering=artStyle!=='plain';
   const titleWidth=lettering?(timeline?642:Math.min(1130,Math.max(735,b.title.length*188))):0;
   const titleHeight=timeline?150:artStyle==='horizon'?195:248;
@@ -283,13 +316,19 @@ export function composeVisual(deck,input,assets,plan=null,reference=null,instruc
     if(useAuto && !b.title_art)treatment.fontFace=type.heading.face;
     type.heading={face:treatment.fontFace,weight:400};
   }
-  const [accent,tint]=colors[style],dark=lettering?artStyle!=='ink':tabs||timeline||parts||pick.lightText;
+  const [accent,tint]=colors[style],dark=lettering?artStyle!=='ink':darkBackdrop;
   const color=dark?light:ink,highlight=dark?tint:accent;
   const palette=Object.fromEntries([ink,light,accent,tint].map(c=>['photo'+c,c]));
   if(lettering)palette.titleInk=treatment.color;
+  if(!previous && paletteMode!=='preserve' && deck.theme.colors.background==='FFFFFF')
+    Object.assign(palette,paletteMode==='dark'
+      ? {background:ink,text:light,accent:tint,muted:'C5CBD1'}
+      : {background:style==='industrial'?'F2F7FA':'FFFCF5',text:ink,accent,muted:'515C65'});
   const theme={...deck.theme,type,colors:{...deck.theme.colors,...palette}};
   const organic=style==='ink'||style==='folio';
-  const recipe=selectRecipe(chosen?{theme:{motion_recipe:chosen}}:deck,b,plan,organic,useAuto?auto.recipe_id:null);
+  const recipe=selectRecipe(chosen?{theme:{motion_recipe:chosen}}:deck,b,plan,organic,useAuto||sequence?auto.recipe_id:null);
+  const tabs=sequence && (recipe===drawer || recipe===expand);
+  const horizontal=sequence && !tabs;
   const art=[],copy=[];
   const right=artStyle!=='horizon' && pick.x>.6;
   const center=artStyle==='horizon'||(!tabs&&!timeline&&!parts && pick.x===.5);
@@ -302,26 +341,27 @@ export function composeVisual(deck,input,assets,plan=null,reference=null,instruc
   const span=timeline&&lettering?titleWidth:timeline||parts?1126:lettering?titleWidth:width;
   const metric=b.purpose==='metric', hue=dark?ink:'FFFAF2';
   const protectedBand=timeline && (b.focus?[b.focus.y-75,b.focus.y+158]:pick.asset.light_band);
-  if(tabs)art.push(...navigation(b,accent));
+  if(tabs)art.push(...navigation(b,accent,dark,recipe===expand));
   else{
     if(!b.static && recipe===glass)art.push(...glassOpening());
     if(!b.static && recipe===pan)art.push(...windowPan(pick,right,b.focus,organic));
     if(parts||timeline){
       if(timeline){
         art.push(shape(0,0,1280,720,{type:'linear',angle:90,stops:[
-          {color:'090A0F',pos:0,opacity:pick.asset.dark_field?.04:.6},
-          {color:'090A0F',pos:.51,opacity:0},{color:'060910',pos:.65,opacity:.2},
-          {color:'040710',pos:.76,opacity:.72},{color:'040710',pos:1,opacity:.72}
+          {color:hue,pos:0,opacity:dark&&pick.asset.dark_field?.04:.68},
+          {color:hue,pos:.51,opacity:0},{color:hue,pos:.65,opacity:.2},
+          {color:hue,pos:.76,opacity:.76},{color:hue,pos:1,opacity:.80}
         ]},{layer:'background'}));
       }
-      else art.push(wash(ink,0,.70),wash(ink,180,.70));
+      else art.push(wash(hue,0,.70),wash(hue,180,.70));
     }else{
-      art.push(wash(hue,photoAngle,.75));
-      if(center)art.push(wash(hue,270,.47));
+      art.push(wash(hue,photoAngle,!dark&&pick.lightText?.86:.72));
+      if(center && !horizontal)art.push(wash(hue,270,.35));
     }
   }
+  if(horizontal)art.push(...progressTrack(b,highlight,dark));
   const upper=pick.y<.4;
-  let y=parts||timeline?55:tabs?182:metric?125:upper?88:center?197:338;
+  let y=parts||timeline?55:tabs?182:horizontal?(upper?90:174):metric?125:upper?88:center?197:338;
   if(lettering)y=timeline?(b.body?48:98):artStyle==='horizon'?72:Math.min(y,210);
   const delay=isCover?860:120;
   if(b.kicker){
@@ -355,21 +395,21 @@ export function composeVisual(deck,input,assets,plan=null,reference=null,instruc
     y+=23;
   }
   if(b.body){
-    const available=Math.min(660-y,parts?182-y:timeline?330-y:178);
+    const available=Math.min((horizontal?565:660)-y,parts?182-y:timeline?330-y:178);
     const px=fit(b.body,type.body.face,span,26,20);
     const h=Math.ceil(px*1.4*b.body.split('\n').length)+5;
     if(h>available)invalid('当前图文组合放不下说明，请压缩文字或拆页。','COPY_TOO_LONG');
     copy.push(txt(b.body,start,y,span,h,px,color,'body',{align:textAlign,lineHeight:1.34,motion:fade(delay+475)}));
   }
-  if(timeline)copy.push(...roadmap(b.steps,tint,b.static,protectedBand));
+  if(timeline)copy.push(...roadmap(b.steps,highlight,b.static,protectedBand,color));
   if(parts)for(const [i,p] of b.parts.entries()){
     const at=350+i*410;
-    for(const e of leaderParts({...p,ax:p.x,ay:p.y,bx:p.end_x,by:p.end_y,numbered:true,color:accent,light:true,size:26},i)){
+    for(const e of leaderParts({...p,ax:p.x,ay:p.y,bx:p.end_x,by:p.end_y,numbered:true,color:accent,light:dark,size:26},i)){
       delete e.fontFace;
-      if(e.type==='line'){e.color=tint;e.width=2.1;}
+      if(e.type==='line'){e.color=highlight;e.width=2.1;}
       if(e.text){
         e.textRole=e.role==='callout_pin'?'numeral':'caption';
-        e.color=light;
+        e.color=e.role==='callout_pin'?light:color;
       }
       e.motion=e.type==='line'?motion(p.x<p.end_x?'wipe-right':'wipe-left',at,440):fade(at+(e.role==='callout_pin'?0:300));
       copy.push(e);
@@ -379,7 +419,7 @@ export function composeVisual(deck,input,assets,plan=null,reference=null,instruc
     placeHeading(copy);
     const upper=title.y<360;
     art.push(shape(0,0,1280,720,{type:'linear',angle:upper?90:270,stops:[
-      {color:ink,pos:0,opacity:.65},{color:ink,pos:.36,opacity:0},
+      {color:hue,pos:0,opacity:.65},{color:hue,pos:.36,opacity:0},
     ]},{layer:'background'}));
   }
   if(copy.some(e=>e.y<0||e.y+e.h>710||e.x<0||e.x+e.w>1280))
@@ -406,7 +446,7 @@ export function composeVisual(deck,input,assets,plan=null,reference=null,instruc
   stages.push({stage:'主图与构图',ops:[create,...art.map(add)]},{stage:'正文与动画',ops:copy.map(add)});
   const result=applyBatch(deck,{actor:{kind:'agent',id:'composer'},ops:stages.flatMap(s=>s.ops)}).deck;
   const slide=result.slides.at(-1);
-  const issues=[...copyIssues({slides:[slide]}),...compositionIssues(result).filter(i=>i.slide_id===id)];
+  const issues=[...copyIssues({slides:[slide]}),...compositionIssues({theme:result.theme,slides:result.slides.slice(-2)},undefined,{palette:()=>paletteMode}).filter(i=>i.slide_id===id)];
   if(issues.length)throw new RuntimeError('QUALITY_GATE',issues[0].message,{issues});
   const warnings=validateDeck({theme:result.theme,slides:[slide]}).issues.filter(i=>['TEXT_OVERFLOW','TEXT_OVERLAP','OUT_OF_BOUNDS'].includes(i.code));
   if(parts && warnings.some(i=>i.code==='TEXT_OVERLAP'))

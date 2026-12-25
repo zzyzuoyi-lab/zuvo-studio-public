@@ -96,7 +96,7 @@ export class CommunityClient {
       if(action==='download')return this.lib.import(bytes,'community');
       const t=unpack(bytes);
       if(action==='cover'){
-        const scene=t.scene.slides[0],refs=new Set([scene.background?.image,...scene.elements.flatMap(e=>[e.src,e.poster])]);
+        const scene=t.scene.slides[0],refs=new Set([scene.background?.image,...scene.elements.flatMap(e=>[e.src,e.poster,e.textFill?.src])]);
         const media={};
         for(const a of t.assets)if(refs.has(a.src))media[a.src]='data:'+(a.src.endsWith('.mp4')?'video/mp4':a.src.endsWith('.jpg')?'image/jpeg':'image/png')+';base64,'+a.data;
         return {slides:[scene],theme:t.scene.theme,media};

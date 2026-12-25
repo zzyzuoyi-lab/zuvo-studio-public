@@ -11,11 +11,12 @@ import { familyOf } from './fonts.js';
 import { directionOrder, directionPages } from './direction-pages.js';
 
 const categories = [
-  ['all', '全部'], ['motion', '开场与收尾'], ['transition', '平滑转场'],
+  ['all', '全部'], ['new', '新作试映'], ['motion', '开场与收尾'], ['transition', '平滑转场'],
   ['effect', '光影与材质'], ['layout', '构图与排版'], ['interaction', '交互导航'],
 ];
 // Cover, hover and detail use the very same study. These are study IDs,
 // not tutorial numbers: T009 and T011 both have multiple interpretations.
+const premieres=['t101','t102','t116','t023','t013','t105','t109','t107','t111','t104','t108','t106','t103','t112','t113','t114','t115','t110'];
 const featuredStudies = [
   't011-ridge','t027','t026','t009-tide','t010','t014','t016',
   't028','t035','t038','t039','t040','t041',
@@ -39,6 +40,9 @@ const uses = { cards: '卡片', chapter: '章节', closing: '结尾', comparison
 const title = r => r.title.split('（')[0];
 // A study can adapt a tutorial without changing what the original lesson taught.
 const studyNotes = {
+  t008:['名录展开','逐项展开名录，标题和右侧插图同步变化。适合独立条目。要按行程推进，可用旅途站点。'],
+  t013:['抽屉票签','编号票签从实景边缘抽出，上一站收回。四站各有时间和拍摄任务，进度线随选站前进或退回。'],
+  t023:['圆周目录','点选花朵周围的编号，当前步骤转到左侧。依次试试选花、修枝、定高、搭配和入瓶。'],
   't011-ridge': ['山景开窗', '固定四扇错落的长窗，云海在窗后横移。让底色承接照片里的晨光，用远山和飞鸟衬托题字。'],
   t027: ['视频画中画', '两层视频同步播放，主画面占画布宽度的八成。压暗外围，只用取景线和小刻度点明边界。'],
   t026: ['立体转盘', '六张照片依次转到正面。正面大图平视，两侧逐层缩小和后退，背景随主图换色。'],
@@ -319,8 +323,8 @@ export function openLibrary(tab = 'motion', {draft, query:initialQuery=''} = {})
       if (target.firstChild && contentRect.width) target.firstChild.style.transform = 'scale(' + contentRect.width / 1280 + ')';
     }
   });
-  function pageIn(box, page, d) {
-    const node = renderSlide(page, d.theme, { assetUrl: coverUrl });
+  function pageIn(box, page, d, local) {
+    const node = renderSlide(page, d.theme, { assetUrl: src => local?.get(src)?.url || coverUrl(src) });
     box.classList.add('lib-page');
     box.replaceChildren(node);
     observer.observe(box);
@@ -432,7 +436,7 @@ export function openLibrary(tab = 'motion', {draft, query:initialQuery=''} = {})
     if(tab==='static'){collection.draw();return;}
     const motion = tab === 'motion', chosen = recipes.find(r => r.id === current().motion_recipe);
     const query = search.value.trim().toLowerCase();
-    const hits = motion ? recipes.filter(r => (cat === 'all' || cat === r.category) &&
+    const hits = motion ? recipes.filter(r => (cat === 'all' || cat === r.category || cat==='new' && r.studies.some(s=>premieres.includes(s.id))) &&
       [r.title,translate(r.title),r.id,r.summary,...r.tutorials,...(r.page_types||[]).map(k=>uses[k]||k), ...(r.studies.some(s=>s.id==='t041')?cityScenes.map(x=>x.label):[]), ...(r.studies || []).flatMap(v => [v.name, translate(v.name), studyNotes[v.id]?.[0]]), captions[+r.tutorials[0]?.slice(1)]].join(' ').toLowerCase().includes(query))
       : directions.filter(d => [d.name, d.id, d.zh, ...Object.values(d.f).flatMap(f => [f, familyOf(f)?.label])].join(' ').toLowerCase().includes(query));
     let cards = hits.flatMap(item=>{
@@ -444,6 +448,7 @@ export function openLibrary(tab = 'motion', {draft, query:initialQuery=''} = {})
       }
       return [{item,variant}];
     });
+    if(motion && cat==='new')cards.sort((a,b)=>premieres.indexOf(a.item.studies[0].id)-premieres.indexOf(b.item.studies[0].id));
     if(onlyLiked && motion){
       cards=hits.flatMap(item=>(item.studies.length?item.studies:[null]).flatMap((sample,variant)=>{
         const variants=sample?.id==='t041'?cityScenes:[undefined];
@@ -585,6 +590,19 @@ export function openLibrary(tab = 'motion', {draft, query:initialQuery=''} = {})
     viewer.focus({ preventScroll:true });
     $$('[data-variant]', detail).forEach(b => b.onclick = () => { variant = Number(b.dataset.variant);scene=undefined; showDetail(); });
     if (motion) {
+      if(premieres.includes(sample?.id)){
+        const label=document.createElement('label');
+        label.className='study-score';
+        const n=document.createElement('input');
+        n.type='number';n.min='0';n.max='100';n.step='1';n.placeholder='—';n.setAttribute('aria-label','作品评分，满分一百');
+        const key='zuvo.motion.score.'+sample.id;
+        try{n.value=localStorage.getItem(key)??'';}catch{}
+        label.append('评分 ',n,' / 100');
+        label.title='仅保存在此设备当前 Studio 窗口的本地存储中';
+        n.onkeydown=e=>e.stopPropagation();
+        n.oninput=()=>{if(!n.validity.valid)return;try{if(n.value)localStorage.setItem(key,n.value);else localStorage.removeItem(key);}catch{label.title='当前无法保存评分';}};
+        $('.lib-actions',detail).prepend(label);
+      }
       if (src) {
         const manual = item.category === 'interaction' || sample?.interactive;
         const poster = document.createElement('img');

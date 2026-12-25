@@ -33,7 +33,7 @@ const HELP = `zppt <command> [args]
   effects [query] [--category KIND] [--offset N]   search native PowerPoint presets
   recipes                                  tutorial technique INDEX (routing only; no bodies)
   recipe-load <id,…>                       full recipe bodies + load_token (proof of reading)
-  plan <project> --task T --recipes id:token,… [--job ID] [--static] [--gaps a;b] [--pages JSON|@file] [--motion-plan JSON|@file]
+  plan <project> --task T --recipes id:token,… [--job ID] [--static] [--intent "user design request"] [--gaps a;b] [--pages JSON|@file] [--motion-plan JSON|@file]
                                            open a design plan (T = new_deck|new_slides|redesign|
                                            visual_polish|motion_polish|post_import_edit); prints plan_id
   recipe-use <project> <plan> <recipe> [--slides a,b] [--elements a,b] [--note T]
@@ -327,7 +327,7 @@ async function main() {
       };
       const pages = readPlan(flags.pages);
       const motion_plan = readPlan(flags['motion-plan']);
-      return out(await c.designPlan(p, { actor, task: flags.task, recipes, job_id: flags.job, static: !!flags.static, gaps: typeof flags.gaps === 'string' ? flags.gaps.split(';').filter(Boolean) : undefined, pages, motion_plan }));
+      return out(await c.designPlan(p, { actor, task: flags.task, recipes, job_id: flags.job, static: !!flags.static, intent: typeof flags.intent === 'string' ? flags.intent : undefined, gaps: typeof flags.gaps === 'string' ? flags.gaps.split(';').filter(Boolean) : undefined, pages, motion_plan }));
     }
     case 'recipe-use': return out(await c.recordRecipeUse(p, { actor, plan_id: pos[1], recipe_id: pos[2], slide_ids: csv(flags.slides), element_ids: csv(flags.elements), note: flags.note }));
     case 'recipe-verify': return out(await c.verifyRecipeUse(p, { actor, plan_id: pos[1] }));

@@ -162,3 +162,88 @@ export function transitionSpec(node) {
 export function transitionName(tr) {
   return transitionByKind.get(tr?.kind)?.name || ({cut:'直接切换',fade:'淡化',flash:'闪光',wipe:'擦除',cover:'覆盖',pull:'揭开',push:'推入'}[tr?.kind] || '无');
 }
+
+const moved = (a, b) => a && b && a.type === b.type &&
+  ['x', 'y', 'w', 'h', 'rot'].some(k => (a[k] ?? 0) !== (b[k] ?? 0));
+
+// PowerPoint stores Morph on the destination, including hyperlink jumps.
+// A set of moving tabs needs a transition on its first state too. Require
+// paired, moving controls in BOTH directions so menus and ordinary Back
+// links don't acquire Morph. Preserve authored cuts and directional effects.
+export function linkedMorphSlides(slides) {
+  const states = new Map(slides.map(slide => [slide.id, {
+    slide,
+    controls: new Map(slide.elements.filter(e => e.morph && e.link).map(e => [e.morph, e])),
+  }]));
+  const hasTab = (from, to) => {
+    for (const [key, e] of from.controls) {
+      const selected = to.controls.get(key);
+      if (e.link.slide === to.slide.id && selected?.link.slide === to.slide.id && moved(e, selected)) return true;
+    }
+    return false;
+  };
+  return slides.map(slide => {
+    if (slide.transition && slide.transition.kind !== 'fade') return slide;
+    const from = states.get(slide.id);
+    const targets = new Set([...from.controls.values()].map(e => e.link.slide));
+    for (const id of targets) {
+      const to = states.get(id);
+      if (to?.slide.transition?.kind === 'morph' && hasTab(from, to) && hasTab(to, from)) {
+        return { ...slide, transition: { ...slide.transition, kind: 'morph', duration: to.slide.transition.duration } };
+      }
+    }
+    return slide;
+  });
+}
+
+// Fixed buttons can also drive a moving marker. When returning to that
+// state the automatic entrances must not cover the marker or its picture.
+export function isLinkedMorph(from, to) {
+  if (from?.transition?.kind !== 'morph' || to?.transition?.kind !== 'morph' ||
+      !from.elements.some(e => e.link?.slide === to.id) || !to.elements.some(e => e.link?.slide === from.id)) return false;
+  const prior = new Map(from.elements.filter(e => e.morph).map(e => [e.morph, e]));
+  return to.elements.some(e => e.morph && moved(prior.get(e.morph), e));
+}
+
+// orbit-<ring>-<slot> names an anchor. A suffix such as "-label" follows
+// its anchor without spinning the text. Only accept a complete circular
+// layout rotating as one unit. Partial or inconsistent sets stay linear.
+export function orbitOffsets(prior, elements) {
+  const rings = new Map(), paths = new Map();
+  const center = e => ({ x: e.x + e.w / 2, y: e.y + e.h / 2 });
+  for (const e of elements) {
+    const hit = /^(orbit-[^-]+)-([^-]+)$/.exec(e.morph || '');
+    const from = hit && prior.get(e.morph);
+    if (!from) continue;
+    if (!rings.has(hit[1])) rings.set(hit[1], []);
+    rings.get(hit[1]).push({ key: e.morph, a: center(from), b: center(e) });
+  }
+  for (const points of rings.values()) {
+    if (points.length < 3) continue;
+    const cx = points.reduce((s,p) => s+p.a.x, 0) / points.length;
+    const cy = points.reduce((s,p) => s+p.a.y, 0) / points.length;
+    const angle = p => Math.atan2(p.y-cy, p.x-cx);
+    const {a, b} = points[0], radius = Math.hypot(a.x-cx, a.y-cy);
+    const radians = angle(b)-angle(a);
+    const turn = Math.atan2(Math.sin(radians), Math.cos(radians));
+    if (radius < 1 || Math.abs(turn) < .001) continue;
+    const xy = (p,t) => {
+      const theta = angle(p.a) + turn*t;
+      return [cx + radius * Math.cos(theta), cy + radius * Math.sin(theta)];
+    };
+    if (!points.every(p => {
+      const [x,y] = xy(p,1);
+      return Math.abs(Math.hypot(p.a.x-cx,p.a.y-cy)-radius) < 1 && Math.hypot(x-p.b.x,y-p.b.y) < 1;
+    })) continue;
+    const segments = Math.ceil(Math.abs(turn)*16);
+    for (const p of points) {
+      const offsets = [];
+      for (let i = 1; i < segments; i++) {
+        const t = i/segments, [x,y] = xy(p,t);
+        offsets.push({ offset:t, dx:x-p.a.x-(p.b.x-p.a.x)*t, dy:y-p.a.y-(p.b.y-p.a.y)*t });
+      }
+      paths.set(p.key, offsets);
+    }
+  }
+  return paths;
+}

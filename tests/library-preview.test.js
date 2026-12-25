@@ -50,7 +50,7 @@ test('every shipped study stays in the library even without the private collecti
   const { get } = await fixture(t);
   const index = JSON.parse(fs.readFileSync('previews/showcase/index.json', 'utf8'));
   const shipped = Object.values(index).flat();
-  assert.equal(shipped.length,44);
+  assert.equal(shipped.length,60);
   const { recipes } = await (await get('motion-library')).json();
   const visible = new Map(recipes.flatMap(r => r.studies.map(s => [s.id, s.count])));
   for (const study of shipped) assert.equal(visible.get(study.id), study.count, study.id);

@@ -21,11 +21,17 @@
 .static-body .part-main{max-width:880px;flex:1}
 .part-info .part-kicker{font:13px 'Microsoft YaHei',sans-serif;color:#b4b5c1}
 .part-info p{font-size:14px;color:#f1f1f5;line-height:1.75;margin:6px 0}
+.part-info [data-animate][aria-pressed=true]{color:#eeeaff;background:#413569;border-color:#a79add}
 .part-info aside{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 .part-links,.part-input{display:flex;gap:6px;flex-wrap:wrap;align-items:center;color:var(--dim);font-size:12px}
 .part-links button{font-size:12px;border-radius:5px;background:#31313b;color:#e4e2fa;padding:5px 8px}
 .part-links button:hover{background:#4b4964}
 .part-input:not(:empty){padding-top:10px}
 .part-input input{width:70px;padding:4px 5px;color:var(--text);border:1px solid #505160;background:#202128;border-radius:5px}
+.part-input input[type=checkbox]{width:auto;accent-color:var(--you);margin-right:4px;vertical-align:middle}
+.part-input input[hidden],.part-input button[hidden]{display:none}
+.part-input button.btn.sm{font-size:12px;padding:5px 8px}
+.part-input input.landscape-field{width:140px;font-size:13px;padding:5px 7px}
+.part-input [data-contrast][aria-pressed=true]{background:var(--agent);color:#181628}
 .part-input [data-error]{color:#ffa596}
 @media(max-width:1080px){.lib .lib-top{flex-wrap:wrap;gap:10px}.lib .lib-tabs button{padding-inline:9px}.lib .lib-search input{width:155px}.static-body .part-info{display:block}.part-info aside{margin-top:10px;justify-content:flex-start}}

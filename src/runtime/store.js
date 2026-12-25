@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { checkCopy, checkNotes, copyIssues, compositionIssues } from './delivery.js';
+import { checkCopy, checkNotes, copyIssues, compositionIssues, draftPalette } from './delivery.js';
 import { importMeasurements } from '../export/verify.js';
 import { EventEmitter } from 'node:events';
 import { chartThemeAction } from '../../studio/chart-model.js';
@@ -34,6 +34,7 @@ import { DesignPlans, isDesignBatch } from './design.js';
 const PROJECT_ID_RE = /^[a-z0-9][a-z0-9-]{0,47}$/;
 // Marks a project installed from the tutorial preview pack: hidden from the project list.
 export const PREVIEW_MARK = '.tutorial-preview';
+const TRASH_MARK = '.zuvo-trash';
 const ID_RE = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/; // same rule as deck.js
 const JOB_ACTIVE = new Set(['queued', 'assigned', 'blocked', 'claimed', 'running']);
 const ROUTABLE = new Set(['queued', 'assigned', 'blocked']); // not yet claimed
@@ -158,6 +159,7 @@ export class Project extends EventEmitter {
   // ------------------------------------------------------------ mutation
   // record: history meta ({kind, reverts}) or false to skip (import records one combined step).
   apply(batch, { keepRedo = false, record = {}, maxOps } = {}) {
+    if(this.trashed)throw new RuntimeError('NOT_FOUND','文稿已移至最近删除。');
     this.live.check(batch.actor);
     if (batch.stage !== undefined && typeof batch.stage === 'string' && !batch.summary) batch = { ...batch, summary: batch.stage.trim() };
     let scope = batch.scope || null;
@@ -233,7 +235,7 @@ export class Project extends EventEmitter {
       }
       // A deck-scoped job has no scope.created_slides. Track only pages actually
       // authored or redesigned here, never impose new style rules on an import.
-      if (this.recipeGate && batch.actor?.kind==='agent' && !noPictures(briefFor(job))) {
+      if (this.recipeGate && batch.actor?.kind==='agent' && (job.first_draft || !noPictures(briefFor(job)))) {
         const made=new Set([...(job.visual_slides||[]),...res.created.slides]);
         if (plan?.task==='redesign' && scope.kind!=='selection') {
           for(const ev of res.events)if(ev.slide_id)made.add(ev.slide_id);
@@ -445,6 +447,7 @@ export class Project extends EventEmitter {
   }
 
   createJob({ instruction, slide_id, element_ids = [], slide_ids = null, scope_kind = null, region = null, mode = 'queue', thread = null, routing = null, attachments = null, material_ref = null, animation_brief = null }) {
+    if(this.trashed)throw new RuntimeError('NOT_FOUND','文稿已移至最近删除。');
     const atts = this.attachments.forJob(attachments);
     if (material_ref) this.materials.ensure(material_ref);
     // Attachments alone are a valid request: give it a neutral, visible instruction
@@ -719,7 +722,7 @@ export class Project extends EventEmitter {
     }
     if (this.recipeGate && !creating && !noPictures(brief) && job.visual_slides?.length) {
       const made=new Set(job.visual_slides);
-      issues.push(...compositionIssues(this.deck,mediaEvidence(this)).filter(i=>made.has(i.slide_id)));
+      issues.push(...compositionIssues(this.deck,mediaEvidence(this),{palette:draftPalette(brief,false,plan)}).filter(i=>made.has(i.slide_id)));
     }
     issues.push(...copyIssues(this.deck,touched));
     const chosen=referenceRecipe(job.animation_brief,this.deck);
@@ -727,7 +730,8 @@ export class Project extends EventEmitter {
       const ids=new Set(recs.flatMap(r=>r.slides||[]).filter(id=>live.has(id)));
       const fresh=new Set([...(job.visual_slides||[]),...(job.scope.created_slides||[])]);
       issues.push(...referenceIssues(job.animation_brief,this.deck,ids,touched,{
-        selection:job.scope.kind==='selection',project:this,baseline:new Set([...live].filter(id=>!fresh.has(id)))
+        selection:job.scope.kind==='selection',project:this,baseline:new Set([...live].filter(id=>!fresh.has(id))),
+        palette:draftPalette(brief,false,plan),
       }));
       if(!ids.size)issues.push({code:'MISSING_EDIT',message:'本次还没有实际修改页面。'});
       if(this.recipeGate && job.animation_brief.recipe_id && !plan?.applications.some(a=>
@@ -896,15 +900,27 @@ export class Project extends EventEmitter {
     return this._meta('message', { message: { role, agent_id: agent_id || null, text: text.slice(0, 8000) } });
   }
 
+  _directPaletteIssues(plan) {
+    if (plan.task!=='new_deck' || plan.job_id || plan.status!=='open' || !plan.created_slides?.length) return [];
+    const slides=this.deck.slides.filter(s=>plan.created_slides.includes(s.id));
+    return compositionIssues({slides,theme:this.deck.theme},mediaEvidence(this),{
+      intent:plan.intent, palette:draftPalette(plan.intent,true,plan), noImagery:true,
+    });
+  }
+
   deliveryIssues() {
     const issues=copyIssues(this.deck);
-    const draft=new Set();
+    for(const plan of this.design.plans)for(const i of this._directPaletteIssues(plan))
+      issues.push({...i,level:'error',blocking:true});
     for(const job of this.jobs) {
-      if(!job.visual_slides?.length || !JOB_ACTIVE.has(job.status) || noPictures(briefFor(job)))continue;
-      for(const id of job.visual_slides)draft.add(id);
-    }
-    if(draft.size)for(const i of compositionIssues(this.deck,mediaEvidence(this))){
-      if(draft.has(i.slide_id))issues.push({...i,level:'error',blocking:true});
+      if(!job.visual_slides?.length || !JOB_ACTIVE.has(job.status))continue;
+      const brief=briefFor(job), noImagery=noPictures(brief);
+      if(noImagery && !job.first_draft)continue;
+      const draft=new Set(job.visual_slides);
+      const palette=draftPalette(brief,job.first_draft,this.design.get(job.design_plan_id));
+      for(const i of compositionIssues(this.deck,mediaEvidence(this),{intent:brief,palette,noImagery})){
+        if(draft.has(i.slide_id))issues.push({...i,level:'error',blocking:true});
+      }
     }
     return issues;
   }
@@ -994,7 +1010,7 @@ export class Project extends EventEmitter {
       if (job && JOB_ACTIVE.has(job.status)) throw new RuntimeError('INVALID', `plan ${plan.id} belongs to job ${job.id}; finish the job with zppt_update_job(completed)`);
     }
     if (plan?.task === 'new_deck' && !plan.job_id && plan.agent_id === actor?.id && this.deck.slides.length) {
-      const issues = [...(this.recipeGate?componentIssues(this.deck,plan,this.events):[]),...typographyIssues(this.deck), ...this.validate().issues.filter(i => i.code === 'LOW_CONTRAST')];
+      const issues = [...copyIssues(this.deck).filter(i=>plan.created_slides?.includes(i.slide_id)),...this._directPaletteIssues(plan), ...(this.recipeGate?componentIssues(this.deck,plan,this.events):[]),...typographyIssues(this.deck), ...this.validate().issues.filter(i => i.code === 'LOW_CONTRAST')];
       if (issues.length) throw new RuntimeError('QUALITY_GATE', issues.map(i => i.message).join('\n'), { issues });
     }
     const r = this.design.close(body.plan_id, actor?.id);
@@ -1130,6 +1146,11 @@ export class Project extends EventEmitter {
           const { media, posterMedia, ...rest } = e;
           if (!src.has(media)) { lostTarget(e); return null; }
           return { ...rest, src: src.get(media), ...(posterMedia && src.has(posterMedia) ? { poster: src.get(posterMedia) } : {}) };
+        }
+        if(e.textFill?.type==='picture'){
+          const {media,...fill}=e.textFill;
+          if(src.has(media))e.textFill={...fill,src:src.get(media)};
+          else delete e.textFill;
         }
         if (e.type !== 'image') return e;
         const { media, ...rest } = e;
@@ -1314,14 +1335,54 @@ export class Store {
     });
   }
   sweep() { for (const p of this.projects.values()) p.sweep(); }
+  // A reversible marker preserves history, assets and external material links in
+  // place. The id stays reserved so a stale tab cannot edit a different deck.
+  trash(id, revision) {
+    if(!PROJECT_ID_RE.test(id || ''))throw new RuntimeError('NOT_FOUND','文稿不存在。');
+    const dir=path.join(this.root,id);
+    if(!fs.lstatSync(dir,{throwIfNoEntry:false})?.isDirectory() || fs.existsSync(path.join(dir,PREVIEW_MARK)))
+      throw new RuntimeError('NOT_FOUND','文稿不存在。');
+    const p=this.get(id);
+    if(p.deck.revision!==revision)throw new RuntimeError('STALE_REVISION','文稿已更新，请重新打开项目菜单后再确认。');
+    if(p.jobs.some(j=>JOB_ACTIVE.has(j.status)))throw new RuntimeError('JOB_ACTIVE','请先完成或取消此文稿正在进行的任务。');
+    const mark={id,title:p.deck.title,slides:p.deck.slides.length,deleted:Date.now(),key:crypto.randomUUID()};
+    atomicWrite(path.join(dir,TRASH_MARK),JSON.stringify(mark));
+    p.trashed=true;
+    this.projects.delete(id);
+    p.emit('trashed');
+    return mark;
+  }
+  trashed() {
+    const records=[];
+    for(const d of fs.readdirSync(this.root,{withFileTypes:true})){
+      if(!d.isDirectory()||!PROJECT_ID_RE.test(d.name))continue;
+      const file=path.join(this.root,d.name,TRASH_MARK);
+      if(!fs.lstatSync(file,{throwIfNoEntry:false})?.isFile())continue;
+      try{
+        const {id,title,slides,key,deleted}=JSON.parse(fs.readFileSync(file,'utf8'));
+        if(id===d.name&&typeof key==='string')records.push({id,title,slides,key,deleted});
+      }catch{ /* never auto-restore a damaged record */ }
+    }
+    return records.sort((a,b)=>b.deleted-a.deleted);
+  }
+  restore(id,key) {
+    const mark=this.trashed().find(m=>m.id===id&&m.key===key);
+    if(!mark)throw new RuntimeError('NOT_FOUND','删除记录已失效，请刷新。');
+    const dir=path.join(this.root,id);
+    if(!fs.lstatSync(path.join(dir,'deck.json'),{throwIfNoEntry:false})?.isFile())
+      throw new RuntimeError('NOT_FOUND','无法找到原始文稿。');
+    fs.unlinkSync(path.join(dir,TRASH_MARK));
+    return {id};
+  }
   list() {
     return fs.readdirSync(this.root, { withFileTypes: true })
-      .filter((d) => d.isDirectory() && PROJECT_ID_RE.test(d.name) && fs.existsSync(path.join(this.root, d.name, 'deck.json')) && !fs.existsSync(path.join(this.root, d.name, PREVIEW_MARK)))
+      .filter((d) => d.isDirectory() && PROJECT_ID_RE.test(d.name) && fs.existsSync(path.join(this.root, d.name, 'deck.json')) && !fs.existsSync(path.join(this.root, d.name, PREVIEW_MARK)) && !fs.existsSync(path.join(this.root,d.name,TRASH_MARK)))
       .map((d) => { const p = this.get(d.name); return { id: p.id, title: p.deck.title, slides: p.deck.slides.length, revision: p.deck.revision }; });
   }
   get(id) {
     if (!PROJECT_ID_RE.test(id || '')) throw new RuntimeError('NOT_FOUND', `invalid project id ${id}`);
     if (this.projects.has(id)) return this.projects.get(id);
+    if (fs.existsSync(path.join(this.root,id,TRASH_MARK))) throw new RuntimeError('NOT_FOUND','文稿已移至最近删除。');
     if (!fs.existsSync(path.join(this.root, id, 'deck.json'))) throw new RuntimeError('NOT_FOUND', `project ${id} not found`);
     const p = new Project(this.root, id, this.registry, { recipes: this.recipes, recipeGate: this.recipeGate });
     this.projects.set(id, p);

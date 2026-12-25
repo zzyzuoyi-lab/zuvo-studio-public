@@ -292,6 +292,23 @@ function mergeRPr(out, rPr, ctx) {
       if (gradient) out.textFill = gradient;
       const col = stops[0] && colorChoice(firstColor(stops[0]),ctx);
       if (col) out.color = col.hex;
+    } else if (n === 'pattFill' && attr(c,'prst')==='dkHorz' && attr(find(kid(c,'bgClr'),'alpha'),'val')==='0') {
+      const col=colorChoice(firstColor(kid(c,'fgClr')),ctx);
+      if(col){out.textFill={type:'stripes',color:col.hex};out.color=col.hex;}
+    } else if(n==='blipFill' && ctx.textRels){
+      const media=blipMedia(c,ctx.textRels,ctx,ctx.slideNo);
+      if(media&&/\.(png|jpe?g)$/i.test(media)){
+        const f={type:'picture',media};
+        const sr=kid(c,'srcRect');
+        if(sr){
+          const crop=Object.fromEntries(['l','t','r','b'].map(k=>[k,Math.max(0,num(attr(sr,k),0)/100000)]));
+          if(crop.l+crop.r<=.995&&crop.t+crop.b<=.995)f.crop=crop;
+        }
+        const duo=find(kid(c,'blip'),'duotone');
+        const colors=duo&&kids(duo,'srgbClr').map(k=>attr(k,'val'));
+        if(colors?.length===2&&colors.every(v=>/^[A-Fa-f0-9]{6}$/.test(v)))f.duotone=colors;
+        out.textFill=f;
+      }
     } else if (n === 'noFill') out.textFill = 'none';
     else if (n === 'ln') {
       const col = colorChoice(firstColor(kid(c, 'solidFill')),ctx);
@@ -530,7 +547,7 @@ function readSp(sp, env) {
   lstChain.push(ctx.defaultText);
   const bodyPrs = chain.map((s) => kid(kid(s, 'txBody'), 'bodyPr'));
   const isShape = prst !== 'rect' || !!line;
-  const text = txBody ? textFields(readText(txBody, lstChain, bodyPrs, ctx, tf), ctx, slideNo, { scale, align: isShape ? 'center' : 'left', valign: isShape ? 'middle' : 'top' }) : null;
+  const text = txBody ? textFields(readText(txBody, lstChain, bodyPrs, { ...ctx,textRels:rels,slideNo }, tf), ctx, slideNo, { scale, align: isShape ? 'center' : 'left', valign: isShape ? 'middle' : 'top' }) : null;
   let solid = fill?.kind === 'solid' || fill?.kind === 'slide-bg' ? fill : null;
   if (!text && !solid && !line) return []; // empty placeholder prompt or invisible frame
 

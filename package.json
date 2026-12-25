@@ -1,6 +1,6 @@
 {
   "name": "zuoyi-ppt",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "private": true,
   "description": "Agent-native live presentation workspace: shared deck runtime, live Studio, agent bridge, editable PPTX export.",
   "type": "module",

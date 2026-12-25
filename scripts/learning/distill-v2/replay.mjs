@@ -202,7 +202,9 @@ export async function build(c, home, project, numbers, make, { title, notes } = 
   // Imported studies retain their original palettes and deliberate off-canvas
   // geometry. Newly authored examples must meet the normal new-deck checks.
   const imported = ['studies', 'mechanisms'].includes(project);
-  const plan = await c.designPlan(project, { actor, task: imported ? 'post_import_edit' : 'new_deck', intent,
+  const plan = await c.designPlan(project, { actor, task: imported ? 'post_import_edit' : 'new_deck',
+    // Reproduce the specified blue-black mask and gauge in these two studies.
+    intent: ['tide','ridge'].includes(project) ? intent+'。保留原稿配色。' : intent,
     recipes: recipes.map(({ id, load_token }) => ({ id, load_token })),
     motion_plan: { rhythm: 'measured', layers: ['background', 'subject'],
       slides: pages.map((s, i) => ({ page: i + 1, beat: s.title, layers: ['subject'] })) } });

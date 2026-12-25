@@ -21,7 +21,7 @@ export function inputs(project,workspaceFonts){
   for(const s of project.deck.slides){
     add(s.background?.image);
     for(const e of s.elements){
-      add(e.src);add(e.poster);add(e.model3d?.src);
+      add(e.src);add(e.textFill?.src);add(e.poster);add(e.model3d?.src);
       used.add(e.fontFace || theme.type?.[e.textRole]?.face);
       for(const r of e.runs||[])used.add(r.fontFace);
     }

@@ -2,9 +2,9 @@
 // These checks are deliberately separate from ordinary editing and PPTX import.
 import fs from 'node:fs';
 import {directionReview} from '../../studio/visual-review.js';
-import { compositionIssues, covered, designContract } from './delivery.js';
+import { compositionIssues, covered, designContract, draftPalette } from './delivery.js';
 import path from 'node:path';
-import { motionsOf, schedule } from '../../studio/motion.js';
+import { driftOffset, motionsOf, schedule } from '../../studio/motion.js';
 import { componentRule } from './component-evidence.js';
 import { resolveType } from '../../studio/fonts.js';
 import { imageSize } from '../export/effects.js';
@@ -26,11 +26,15 @@ export function creativeBrief(job, choice) {
   const text = briefFor(job);
   return {
     requirements:designContract,components:componentRule,
-    cover:'首页 2–12 字短标题可用 title_art。gold 为鎏金榜书，snow 为白墨，ember 为赤金行草，ink 为深墨，silver 为银锋，horizon 为居中科技题名。让笔势与大幅主图共同构图，较长的解释单独放在副标题。',
-    composition:'可用 zppt_compose_visual 将本项目的主图和文案排成可编辑页面。按题材选字体，标明主体位置，用实测留白构图。数据页给出已核实数值和单位，部件说明用实图引线，连续章节联动主图和左侧导航，里程碑按路程安排入场。逐步写入、看图、复查，保留用户选定的字体与动画。',
+    ...(/竞赛|国赛|创赛|答辩|路演|大赛|文旅/.test(text)?{competition:'先按内容关系选构图。比较可用素材和可读空间后再确定主视觉和文字关系，内页延续合适的字体、版面节奏和强调色。陈列、关系、数据页可选 mix-stage、mix-ring、mix-compare。'+
+        (requestsStatic(text)?'保留静态。':'只在图文关系匹配时给相应组合传 animate:true。分清背景、主角和证据的先后，保持用户指定动画。')+
+        '用导出文件检查实际渲染、可编辑性、图表与边界，未经本人确认不要把示例当成审美基准。'}:{}),
+    cover:'从内容提炼首页创意，先定镜头与主次，确认缩略图中标题清晰。2–12 字短标题可用 title_art。gold 为鎏金榜书，snow 为白墨，ember 为赤金行草，ink 为深墨，silver 为银锋，horizon 为居中科技题名。让笔势与大幅主图共同构图，较长的解释单独放在副标题。',
+    composition:'可用 zppt_compose_visual 将本项目的主图和文案排成可编辑页面。按题材选字体，标明主体位置，用实测留白构图。数据页给出已核实数值和单位，部件说明用实图引线，连续章节可用横向进度或分层揭幕，只有明确指定时才采用抽拉侧栏，里程碑按路程安排入场。逐步写入、看图、复查，保留用户选定的字体与动画。',
     visual_review:'先用 zppt_visual_review 比较候选主图的纹理与文字落点。完成构图后按页检查真实字体边界、局部对比度、景别重复及动画焦点，随后逐页看渲染。每批最多 8 项。',
-    visuals: noPictures(text) ? '尊重用户的无图要求' :
-      '数据主导的页面调用 zppt_chart_design 选图并核对单位，其余视觉页先准备真实素材。优先使用当前原生生图工具再 image-add，或用 image-pick 自动筛选授权素材，复核水印和画面后实际插入。不要把多边形、渐变、空卡片当作题材插图。缺少工具或授权就报告 needs_input。',
+    visuals: noPictures(text) ? '尊重用户的无图要求' : job.animation_brief?.media === 'local' ?
+      '仅用用户允许的项目素材、文件和附件。实景使用对应实拍，不联网、不生图。缺少所需实拍时说明缺口。' :
+      '实景按权限优先用 zppt_search_images 联网比较实拍候选，按来源、授权和可核实的摄影奖项或入选记录筛选，再用 zppt_fetch_image 导入。创意插画可生图后 image-add。检查裁切并实际放入页面。数据图表用 zppt_chart_design 核对单位。',
     typography: oneFace(text) ? '保持用户指定字体，以字重和字号区分层级。' :
       '主题先设 heading/body/numeral/caption。让实际文字使用 2–3 种相配字体，区分标题、正文、数字或注释。',
     animation: requestsStatic(text) ? '用户明确要求静态。' :
@@ -60,7 +64,7 @@ export function mediaEvidence(project) {
     }
   }
   const checked = new Map();
-  return (src,type='image',el) => {
+  const available = (src,type='image',el) => {
     if (!src) return false;
     const file = project.resolveAsset(src);
     if (type==='video') return !!file && fs.existsSync(file) && fs.statSync(file).size>32;
@@ -77,6 +81,8 @@ export function mediaEvidence(project) {
     checked.set(src, ok);
     return ok;
   };
+  available.origin=src=>provenance.get(src)?.kind;
+  return available;
 }
 
 // Validate motion and spatial roles separately so a corner decoration cannot impersonate a page change.
@@ -103,6 +109,26 @@ export function demonstrates(recipe, selected, all) {
       if (turn || resize || shift || tilt) changes.push({ turn, resize, shift, tilt, a, e, cur, prev });
     }
   }
+  if(recipe==='motion.corner-converge')return pages.some(s=>{
+    const corners=new Set();
+    for(const e of s.elements.filter(e=>visible(e)>2400)){
+      for(const m of motionsOf(e))if(m.effect==='drift'){
+        const {dx,dy}=driftOffset(m);
+        if(dx && dy && (e.x+e.w+dx<=0 || e.x+dx>=1280) && (e.y+e.h+dy<=0 || e.y+dy>=720))
+          corners.add(Math.sign(dx)+','+Math.sign(dy));
+      }
+    }
+    return corners.size===4;
+  });
+  if(recipe==='motion.cloud-shoulder')return pages.some(s=>{
+    const sides=s.elements.filter(e=>e.text&&visible(e)>1800).flatMap(e=>motionsOf(e)
+      .filter(m=>m.effect==='drift' && (e.x+e.w/2<640?m.direction==='right':m.direction==='left')).map(m=>m.direction));
+    return new Set(sides).size===2 && s.elements.some(e=>e.type==='image'&&e.clip==='custom'&&visible(e)>90000);
+  });
+  if(recipe==='transition.lens-rail')return pages.length>=2 && pages.every(s=>
+    s.transition?.kind==='morph' && s.elements.some(e=>e.type==='image' && visible(e)>90000) &&
+    pages.every(t=>t===s || s.elements.some(e=>e.link?.slide===t.id && visible(e)>0)) &&
+    changes.some(c=>(c.cur===s||c.prev===s)&&Math.abs(c.e.x-c.a.x)>24 && c.e.shape==='ellipse'));
   if(recipe==='transition.pill-strips-photo-nav') {
     const pane=e=>e.h>=140 && e.w<170 && e.x>=500;
     return pages.length>=2 && pages.every(s=>s.elements.filter(pane).length>=3) &&
@@ -204,7 +230,9 @@ export function firstDraftIssues(project, job, plan) {
       ['image','video'].includes(e.type) && visible(e) >= 1280*720*.05 && (e.opacity ?? 1) >= .15 && !covered(slide,slide.elements.indexOf(e)) &&
       ((e.type === 'image' && hasMedia(e.src)) || (e.type === 'video' && project.resolveAsset(e.src))));
     if (!picture && !graphic && !noPictures(text)) issue('SUBJECT_IMAGE_MISSING',
-      '请用原生工具生图后 image-add，或从网上搜索合适且可使用的图片并 image-fetch。将素材放到本页主视觉或背景。只有色块、图形或搜索记录不算完成。', slide.id);
+      job.animation_brief?.media === 'local' ?
+        '请在本页放入用户允许的本地素材，实景用对应实拍。缺图时说明缺口，不联网、不生图。' :
+        '实景按权限优先联网检索有授权的实拍并 image-fetch，不能用生成图替代。创意插画可生图后 image-add。请将素材放到本页主视觉或背景，色块、图形和搜索记录不能代替主图。', slide.id);
     for (const e of elements) {
       if (!e.text?.trim() && !e.runs?.length) continue;
       textCount++;
@@ -213,7 +241,9 @@ export function firstDraftIssues(project, job, plan) {
       for (const r of runs) if (r.text?.trim()) faces.add((r.fontFace || face).toLowerCase());
     }
   }
-  if (!noPictures(text)) issues.push(...compositionIssues(deck,hasMedia));
+  issues.push(...compositionIssues(deck,hasMedia,{
+    intent:text, palette:draftPalette(text,job.first_draft,plan), noImagery:noPictures(text),
+  }));
   if (textCount >= 2 && faces.size < 2 && !oneFace(text)) issue('TYPE_VARIETY',
     '当前可见文字只用了一个字体家族。按主题分配标题、正文、数字或注释，实际使用 2–3 种相配字体。');
   for(const page of directionReview(deck)){
@@ -223,6 +253,19 @@ export function firstDraftIssues(project, job, plan) {
     }
   }
   if (statik) return issues;
+  // Count distinct visual mechanisms, not the directions of a single wipe.
+  if (/(竞赛|国赛|创赛|大赛|路演|答辩|多种(?:的)?(?:动画|动效)|不同(?:的)?(?:动画|动效))/.test(text) &&
+      !/(?:仅|只)(?:用|使用|要|做)?(?:一种|一个|淡入|平滑)|统一用|不要多种/.test(text)){
+    const effects=new Set();
+    for(const slide of deck.slides){
+      for(const el of slide.elements.filter(visible)){
+        for(const m of motionsOf(el))effects.add(m.effect.replace(/^(wipe|fly|drift|fade)-.*$/,'$1'));
+      }
+      if(slide.transition?.kind && slide.transition.kind!=='none' && deck.slides.length>1)
+        effects.add(slide.transition.kind);
+    }
+    if(effects.size<2)issue('COMPETITION_MOTION_VARIETY','竞赛稿请结合不同对象安排两种以上动效。例如主体显现后，沿引线揭示数据，避免整稿复用一种入场。');
+  }
   if (plan?.static) issue('STATIC_NOT_REQUESTED', '用户没有要求静态。重新提交含动画配方和逐页 motion_plan 的设计计划。');
   if (plan?.motion_plan) {
     const timeline = plan.motion_plan.slides;

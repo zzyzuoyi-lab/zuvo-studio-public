@@ -6,7 +6,7 @@ import os from 'node:os';
 import {client} from '../src/client.js';
 import {startServer} from '../src/server.js';
 import {newDeck,applyBatch,validateDeck} from '../src/runtime/deck.js';
-import {imageFiles} from '../studio/static-parts/media.js';
+import {imageFiles,mediaLayers} from '../studio/static-parts/media.js';
 import {observations} from '../studio/static-parts/notes.js';
 import {mixture,recordComponents} from '../src/runtime/component-evidence.js';
 import {parts,buildPart} from '../studio/static-parts/kit.js';
@@ -24,7 +24,12 @@ async function fixture(t){
 test('native parts, original combination geometry, and decorative layers are editable and stay in bounds',()=>{
  for(const [kind,entry]of Object.entries({...parts,...sets})){
   const page=exhibit(entry);
-  const ops=[{op:'add_slide',slide_id:'s',background:page.background},...page.elements.map(e=>({op:'add_element',element:e.src?{...e,src:'assets/'+e.src}:e,slide_id:'s'}))];
+  const copy=structuredClone(page.elements);
+  for(const layer of mediaLayers(copy)){
+    assert(imageFiles.has(layer.src));
+    layer.src='assets/'+layer.src;
+  }
+  const ops=[{op:'add_slide',slide_id:'s',background:page.background},...copy.map(element=>({op:'add_element',element,slide_id:'s'}))];
   const result=applyBatch(newDeck(),{actor:human,ops}),{deck}=result;
   assert.deepEqual(validateDeck(deck).issues.filter(e=>e.level!=='quality'),[],kind);
   assert(page.elements.every(e=>e.group&&(!e.src||imageFiles.has(e.src))&&!e.motion));
@@ -63,7 +68,7 @@ test('a mixed media component uses only the installed assets and supports a sing
 });
 test('new deck gate rejects invented groups, duplicated kinds, off-page, covered, replaced and deleted members',async t=>{
  const {api:c}=await fixture(t);
- const p='book',job=await c.createJob(p,{instruction:'静态演示，只用图形',scope_kind:'deck'});
+ const p='book',job=await c.createJob(p,{instruction:'静态演示，只用图形，使用深色背景',scope_kind:'deck'});
  const work=await c.next(p,actor.id,actor.id,1);
  assert.match(work.context.creation.components,/两种不同/);
  const ctx={actor,job_id:job.id};
@@ -100,7 +105,7 @@ test('static combinations preview and insert, with stable groups and one undo',a
   const p=b.page;
   await p.goto(srv.info.url+'/?project=book&library=static');
   await p.waitFor("!!document.querySelector('[data-part] .zp-stage')");
-  await p.clickSel('[data-part="1"]');
+  await p.clickSel('[data-recipe="mix-stage"]');
   await p.waitFor("document.querySelector('.part-view .zp-stage')?.getBoundingClientRect().width>510");
   await p.clickSel('[data-tone="1"]');
   await p.waitFor("document.querySelector('.part-view .zp-stage')?.getBoundingClientRect().height<700");

@@ -1,3 +1,6 @@
+import {conduct} from './choreography.js';
+import {landscapeSets,studies} from './landscape.js';
+import {competitionSet} from './competition.js';
 import {reviewCases} from './review-cases.js';
 import {casebook} from './casebook.js';
 import {buildPart,parts} from './kit.js';
@@ -6,7 +9,7 @@ import {pen,place,gradient as g,paint as c,cyan,white,navy,glow,ink,fit} from '.
 const layouts={};
 function set(key,name,source,bg,usage,items,light=false){
  const kind='mix-'+key;
- layouts[kind]={kind,name,source,bg,light,usage,items,w:1280,h:720,family:'组合技法'};
+ return layouts[kind]={kind,name,source,bg,light,usage,items,w:1280,h:720,family:'组合技法'};
 }
 const item=(k,x,y,w,title,opts)=>['part-'+k,{x,y,w,...(title?{title}:{}),...opts}];
 set('stage','双翼陈列与弧面倒影','053.05','08276A','先放两组透明衬板，再铺浅弧台面。侧列前缘逐级降低，倒影沿纸底延伸，中央两张平放。最后用上下两行说明锁住视线。',[
@@ -34,8 +37,10 @@ set('exhibit','四角定位的图文展列','042.03','162B37','每件材料先�
 ]);
 const helpers=casebook(set,item);
 reviewCases(helpers);
+landscapeSets(set,item);
+competitionSet(set,item);
 // Keep the reviewed studies at the start independent of module load order.
-const featured=['chain','stage','compare','ring','index-row','angles','seal-step','film','fold','print','columns','pairs','file','verify','index','exhibit','seal','score','gather'].map(key=>'mix-'+key);
+const featured=['competition-prologue',...studies.map(([id])=>'landscape-'+id),'chain','stage','compare','ring','index-row','angles','seal-step','film','fold','print','columns','pairs','file','verify','index','exhibit','seal','score','gather'].map(key=>'mix-'+key);
 export const sets=Object.freeze(Object.fromEntries([...new Set([...featured,...Object.keys(layouts)])].map(key=>[key,layouts[key]])));
 export function assemble(kind,group,data={}){
  const spec=sets[kind];
@@ -48,10 +53,25 @@ export function assemble(kind,group,data={}){
    const local=data.items?.[i]||{};
    const id=group+'g'+i;
    const opt={...defaults,...local};
+   if(spec.competition){
+     for(const key of ['landscape','inscription','title','line','keyword','labels','animate','window'])
+       if(data[key]!=null && local[key]==null)opt[key]=data[key];
+   }
+   if(spec.series){
+     if(data.title!=null && spec.heading && defaults.title===spec.heading)opt.title=data.title;
+     if(data.value!=null && defaults.value===spec.word && spec.word)opt.value=data.value;
+     for(const key of ['subject','landscape','foreground'])if(data[key]&&!opt[key])opt[key]=data[key];
+     if(data.compare===true){
+       opt.compare=true;
+       if(kind==='mix-landscape-long'&&k==='part-brush-block')Object.assign(opt,{x:732,y:40,w:484});
+       if(kind==='mix-landscape-long'&&k==='part-window-note')Object.assign(opt,{x:680,y:490});
+     }
+   }
    const x=(data.x??0)+opt.x*scale,y=(data.y??0)+opt.y*scale;
    const els=buildPart(k,id,{...opt,x,y,w:opt.w*scale});
    all.push(...els);if(parts[k])members.push({kind:k,group:id});
  }
+ if(data.animate===true)conduct(kind,spec,all);
  return {elements:all,members};
 }
 export function backdrop(bg,tech=false){
@@ -68,7 +88,7 @@ export function backdrop(bg,tech=false){
  return place(p.els,'underlay',0,0);
 }
 export function exhibit(spec,opts={}){
- const base=backdrop(spec.bg,['063.02','007.15'].includes(spec.source));
+ const base=spec.series||spec.competition?[]:backdrop(spec.bg,['063.02','007.15'].includes(spec.source));
  let content;
  if(spec.items)content=assemble(spec.kind,'show',opts).elements;
  else {

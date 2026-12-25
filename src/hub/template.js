@@ -115,6 +115,8 @@ export function extract(p,o) {
       ref={key,src,approved};imageMap.set(raw,ref);
       images.push({key,supported,approved,preview:supported&&raw.startsWith('assets/')?raw:null});
     }
+    // The text remains the editable variable. Embedded ink still needs a licence.
+    if(role==='textFill'&&!element)return ref.approved?ref.src:null;
     const a=assets.find(a=>a.src===ref.src),v={id:'v'+id,target:id,kind:'image',label:'图片 '+(images.findIndex(im=>im.key===ref.key)+1),role,aspect:ref.approved?a.w/a.h:(element?.w||1280)/(element?.h||720),fit:element?.fit||'cover',fixed:!!fieldsById[id]?.fixed&&ref.approved};
     fields.push({...v,imageKey:ref.key});
     variables.push(v);
@@ -142,6 +144,10 @@ export function extract(p,o) {
       for(const r of (e.runs||[]))if(r.fontFace)fonts.add(r.fontFace);
       const hidden=denied(e);
       if(hidden)scan.hidden++;
+      if(e.textFill?.type==='picture'){
+        const src=!hidden&&image(e.textFill.src,id,null,'textFill');
+        if(src)e.textFill.src=src;else delete e.textFill;
+      }
       if(e.type==='video'){
         scan.video++;
         const key='video'+scan.video,permit=licenses[key];
@@ -292,6 +298,7 @@ export function instantiate(t,{values={},palette={},theme:custom,into,index,temp
       for(const k of ['id','group','morph'])if(e[k])e[k]=prefix+e[k];
       if(e.link)e.link.slide=into||prefix+e.link.slide;
       if(e.src)e.src=files.get(e.src).src;
+      if(e.textFill?.type==='picture')e.textFill.src=files.get(e.textFill.src).src;
       if(e.poster)e.poster=files.get(e.poster).src;
       if(target.slides.length){
         const role=scene.theme.type?.[e.textRole];

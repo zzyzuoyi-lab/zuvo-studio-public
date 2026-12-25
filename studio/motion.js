@@ -56,6 +56,8 @@ export function moveOffset(m) {
 // The reference decks land content with 2-7 % drifts and open paired groups
 // with 25 % glides; their most common direction is down (T-027).
 export const DRIFT_DIRECTIONS = ['up', 'down', 'left', 'right'];
+// Both axes end at the editable object, with no off-slide staging shapes.
+export const DIAGONALS = ['down-right','down-left','up-right','up-left'];
 export const DRIFT_DISTANCES = ['short', 'medium', 'long'];
 export const DRIFT_DEFAULT = { direction: 'up', distance: 'short' };
 export const DRIFT_PX = { min: 8, max: 640 };
@@ -73,6 +75,8 @@ export function driftPx(m, size = STAGE) {
 /** Start offset (px) relative to the final position: the opposite of travel. */
 export function driftOffset(m, size = STAGE) {
   const d = driftPx(m, size);
+  if (DIAGONALS.includes(m.direction))
+    return { dx:m.direction.endsWith('right')?-d:d, dy:m.direction.startsWith('down')?-d:d };
   switch (m.direction || DRIFT_DEFAULT.direction) {
     case 'down': return { dx: 0, dy: -d };
     case 'left': return { dx: d, dy: 0 };

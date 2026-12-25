@@ -29,6 +29,7 @@ import { restoreModels } from './model3d.js';
 import { officeXml } from './office.js';
 import { officeByKey } from '../../studio/office-presets.js';
 import { applyEffects, objectNames, coverBackground } from './effects.js';
+import { linkedMorphSlides } from '../../studio/office-transitions.js';
 
 const PRESET = {
   fade: { id: 10, sub: 0 },
@@ -57,8 +58,10 @@ const PRESET = {
 // The distance is PowerPoint's own formula syntax relative to the slide
 // (#ppt_x-.25 = a quarter of the slide width); editing the effect in
 // PowerPoint resets it to that preset's default distance.
-const DRIFT_PRESET = { up: { id: 42, sub: 0 }, down: { id: 47, sub: 0 }, left: { id: 2, sub: 2 }, right: { id: 2, sub: 8 } };
-const opposite = { left: 'right', right: 'left', up: 'down', down: 'up' };
+const DRIFT_PRESET = { up: { id: 42, sub: 0 }, down: { id: 47, sub: 0 }, left: { id: 2, sub: 2 }, right: { id: 2, sub: 8 },
+  'down-right':{id:2,sub:9}, 'down-left':{id:2,sub:3}, 'up-right':{id:2,sub:12}, 'up-left':{id:2,sub:6} };
+const opposite = { left:'right', right:'left', up:'down', down:'up',
+  'down-left':'up-right','down-right':'up-left','up-left':'down-right','up-right':'down-left' };
 export function presetOf(it) {
   if (officeByKey.has(it.effect)) return officeByKey.get(it.effect);
   if (it.effect === 'drift-out') return DRIFT_PRESET[opposite[it.direction || 'up']];
@@ -340,20 +343,54 @@ export async function sharePictureParts(zip) {
   for(const old of aliases.keys())zip.remove('ppt/'+old);
 }
 
+// One media part per unique texture. Relationship ids are local to each slide.
+async function bindTextPictures(zip, slides, resolve) {
+  const bySlide=new Map(),textures=new Map();
+  for(const [i,slide] of slides.entries()){
+    const refs=new Map();
+    for(const {textFill:f} of slide.elements){
+      if(f?.type!=='picture'||refs.has(f.src))continue;
+      if(!textures.has(f.src)){
+        const file=resolve?.(f.src);
+        if(!file)throw Error('缺少文字填充图片 '+f.src);
+        const data=fs.readFileSync(file);
+        const ext=/\.png$/i.test(f.src)?'png':'jpeg';
+        const name='image-type-'+createHash('sha256').update(data).digest('hex')+'.'+ext;
+        textures.set(f.src,name);
+        zip.file('ppt/media/'+name,data,{compression:'STORE'});
+        const types='[Content_Types].xml',content=await zip.file(types).async('string');
+        if(!content.includes('Extension="'+ext+'"')) zip.file(types,content.replace('</Types>',
+          '<Default Extension="'+ext+'" ContentType="image/'+ext+'"/></Types>'));
+      }
+      refs.set(f.src,'rTypePicture'+(refs.size+1));
+    }
+    if(!refs.size)continue;
+    const rel='ppt/slides/_rels/slide'+(i+1)+'.xml.rels';
+    const old=await zip.file(rel).async('string');
+    const extra=[...refs].map(([src,id])=>'<Relationship Id="'+id+
+      '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/'+textures.get(src)+'"/>').join('');
+    zip.file(rel,old.replace('</Relationships>',extra+'</Relationships>'));
+    bySlide.set(i,refs);
+  }
+  return bySlide;
+}
+
 export async function addMotion(buffer, deck, { bgSizes, resolveAsset, workspaceFonts, asPackage=false } = {}) {
   const report = { animated: [], skipped: [], fixedIds: 0, effects: { native: [], skipped: [], transitions: [] } };
   const zip = buffer instanceof JSZip?buffer:await JSZip.loadAsync(buffer);
   await omitSpeakerNotes(zip);
+  const pictures=await bindTextPictures(zip,deck.slides,resolveAsset);
   await sharePictureParts(zip);
   report.embeddedFonts = await embedTypefaces(zip, deck, workspaceFonts);
-  for (let i = 0; i < deck.slides.length; i++) {
-    const slide = deck.slides[i];
+  const slides = linkedMorphSlides(deck.slides);
+  for (let i = 0; i < slides.length; i++) {
+    const slide = slides[i];
     const file = `ppt/slides/slide${i + 1}.xml`;
     const u = uniqueShapeIds(await zip.file(file).async('string'));
     let xml = u.xml;
     report.fixedIds += u.fixed;
     const names = objectNames(slide);
-    xml = applyEffects(xml, slide, names, report.effects);
+    xml = applyEffects(xml, slide, names, report.effects, pictures.get(i));
     if (bgSizes?.get(slide.id)) xml = coverBackground(xml, bgSizes.get(slide.id), (deck.size?.w || 1280) / (deck.size?.h || 720));
     if (slide.elements.some(e=>e.model3d)) {
       const index = shapeIndex(xml);

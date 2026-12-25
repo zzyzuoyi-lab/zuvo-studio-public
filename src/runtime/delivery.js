@@ -1,3 +1,4 @@
+import { authoringGuidance } from '../../studio/agent-guidance.js';
 import { parsePath, PATH_BOX } from '../../studio/path.js';
 
 // Shared contract for Codex, DSH, MCP and API proposals. The UI can always
@@ -6,7 +7,7 @@ export const designContract = [
   'Agent 制作新稿，必须在至少一页实际搭配两种不同内置组件，保留可见的组成对象。组件核验与主图、动画核验分别执行。',
   '先验素材，再做构图，再做字形与动画，最后逐页渲染检查。写入前对照以下硬性验收条件。',
   '交付稿中严禁自行添加防御性标注。不要解释图片如何制作、是否实拍、内容是否仅供参考。任何页面都不得讲解 AI 生成技术、生成原理、模型、提示词、操作步骤或制作流程，正文也不例外。禁止在标题、正文、图片角落、脚注、图注、图表、替代文本或讲者备注中写入 AI 生成、生成图、非实拍、非历史影像、概念示意等标签，无论中英文、字号和位置。生图提示中要求画面无字、无标签。来源及生成方式仅记入本机素材记录。不要虚构事实或将生成图称作实拍。材料有疑问仅在会话中处理。',
-  '数据主导的页面优先使用可编辑的原生图表，保持图表周围留白，无需额外配图。其他视觉页以高质量题材照片、设计图、渲染图或动态视频为主视觉。先查授权素材目录、附件，再按任务权限检索可用图片或调用可用的原生生图工具。核实主体、清晰度、授权、水印和裁切，不能虚构图片或生图结果。缺素材时提出具体缺口。',
+  authoringGuidance,
   '主视觉必须大面积参与构图，建议约半页或更大。可用异形开窗、曲线叠层、通栏影像、景深、图内留白和局部特写。影像页使用任何颜色的纯色底板都不合格，尤其禁止左右或上下直切的纯色矩形配图，也不能用换色、渐变底板、移到另一侧或小装饰绕过。先安排主体轮廓和阅读动线，再围绕画面排字。',
   '标题使用契合行业气质的展示字体，正文使用易读字体，数字有独立层级。保留用户已选字体。技术页优先用二维爆炸图、拆解图或清晰的设备照片。主体居中或按轮廓布置，在部件位置用可编辑直线引出名称与说明。无须建模、倾斜整页或凭空编造设备规格。',
   '用图片自身的亮暗和留白承载文字。对比远景、局部、剖面和人的尺度，让不同页面回答不同问题。发布页选与题材匹配的展示体，数字和单位要区分层级，正文用易读字体，不把西文数字字体套给中文。选中素材后检查纹理、分辨率和裁切；按实际字形复查换行、局部对比与遮挡。',
@@ -16,7 +17,7 @@ export const designContract = [
 ].join('\n');
 
 const normalize=s=>String(s||'').normalize('NFKC').replace(/[\s\u200b-\u200f\u2060\ufeff]/g,'');
-const pending=/(?:尚未|仍未|暂未|未能|未经|还未|未|有待|尚待|待|需(?:要)?|仍需|还需|请)(?:进一步|最终|后续|客户|财务|业务|团队|本人|人工|再次|另行|向.{1,10}方)?(?:核实|核验|查证|核对|审定|确认|补充|补齐|复核|校验|填写|填入|替换|定稿)|(?:数据|数值|数字|结果|具体情况|实际情况|信息|参数|金额|来源|价格|指标)(?:尚未|未|待|有待|仍需)(?:验证|确定|披露|提供|更新|完善)|(?:仅供|仅作)(?:内部|初步|讨论|比较|测算|参考|示意|占位)|(?:以(?:实际|最终|后续|正式|合同|实测|官方|现场|披露).{0,8}为准|准确性有待|数据可能有误|此处插入|待补数据|待完善|未核实|待核实|待补充|待定稿)|_{3,}|[□]{3,}|(?:unverified|tobeverified|tobeconfirmed|pendingverification|forreferenceonly)/i;
+const pending=/(?:尚未|仍未|暂未|未能|未经|还未|未|有待|尚待|待|需(?:要)?|仍需|还需|请)(?:进一步|最终|后续|客户|财务|业务|团队|本人|人工|再次|另行|向.{1,10}方)?(?:核实|核验|查证|核对|审定|审核|审阅|复查|确认|补充|补齐|复核|校验|填写|填入|替换|定稿)|(?:数据|数值|数字|结果|具体情况|实际情况|信息|参数|金额|来源|价格|指标)(?:尚未|未|待|有待|仍需)(?:验证|确定|披露|提供|更新|完善)|(?:仅供|仅作)(?:内部|初步|讨论|比较|测算|参考|示意|占位)|(?:以(?:实际|最终|后续|正式|合同|实测|官方|现场|披露).{0,8}为准|准确性有待|数据可能有误|此处插入|待补数据|待完善|未核实|待核实|待补充|待定稿)|_{3,}|[□]{3,}|(?:unverified|tobeverified|tobeconfirmed|pendingverification|forreferenceonly)/i;
 const disclosure=/(?:^|[。；;·*（(])(?:注(?:释|意事项)?\d*|附注|备注|说明|提示|口径|附记|备注说明|讲者备注|演讲者备注|演讲稿|讲稿|数据说明|分析说明|测算说明|特别说明|风险)[:：]|(?:讲者|演讲者|演示者|讲师)备注|^(?:备注|附注|脚注|讲稿|分析说明|分析口径|分析假设|假设条件|重要提示|法律声明|风险因素|主要风险|潜在风险|风险与挑战|风险分析)$|(?:分析|信息|数据|风险|假设|利益冲突|合规|法律)披露|(?:风险|免责|合规|分析|估算|测算|计算|数据)(?:提示|声明|说明|口径)|免责声明|不构成.{0,12}(?:建议|承诺|要约|保证)|(?:存在|面临|可能有|具有|须注意|警惕|请注意|需关注).{0,24}风险|需谨慎|投资有风险|前瞻性(?:陈述|声明)|不(?:作|做|予|提供|代表|能保证).{0,12}(?:保证|承诺|担保|实际结果)|(?:实际|最终)(?:结果|表现|情况).{0,10}(?:差异|不同|偏差)|(?:riskdisclosures?|riskwarnings?|disclaimers?|forward[-‐]?lookingstatements?|not(?:financial|investment|legal)advice|speakernotes?:)|^notes?:/i;
 const edgeNote=/^(?:图源(?:[:：]|[A-Za-z])|来源[:：]|资料来源[:：]|数据来源[:：]|内部说明|计算说明|假设口径|口径说明|source:|credit:)|估算方法|按.{0,12}填列|示意值|初稿.{0,5}讨论|不代表实际|仅为示例/i;
 // Technical explanations and defensive captions share the same hard gate.
@@ -35,19 +36,33 @@ function artworkProblem(text){
   return s.split(/[·•…*#【】\[\]（）()《》「」“”‘’：:，,。.!！/\\|;；—]/u).some(part=>
     !!part && artworkTag.test(part.replace(/[_‐‑–\-]/g,'')));
 }
-export function visibleLabels(e){
-  return [e.runs?.map(r=>r.text).join(''),e.text,e.alt,e.name, ...e.rows?.flat()||[], ...e.categories||[],
+// Keep the creator's rights ledger intact. These checks concern text on the
+// slide, including credits marked as "attribution" and split text boxes.
+const creditMessage='画面含许可编号、授权状态或裁切说明。只保留简短署名，完整许可和改动记录请保存在素材清单。若授权要求在画面展示，请换用合适素材。';
+const licenseCode=/(?:\bcc\s*[-‐‑–—]?\s*(?:by(?:\s*[-‐‑–—]?\s*(?:nc|nd|sa)){0,2}(?:\s*v?\d(?:\.\d)?)?|0(?:\s*1\.0)?)\b|creativecommons\.org\/(?:licenses|publicdomain)|creative\s+commons\s+(?:attribution|zero|by)|(?:许可|授权)协议[：:]?\s*(?:CC|知识共享))/iu;
+const usageNote=/(?:素材|此图|本图|图片|配图|照片|摄影作品|图像|图源|影像|画面|原图|视频)(?:均|仅|可|为|已|经|允许|适用|需|须|未|按比例|按版面|进行|过|了|[:：，,、·]){0,9}(?:裁[切剪]|剪裁|调色|商用|公用|免费使用|自由使用|公开使用|公开传播|获得授权|获授权|获许可|取得许可|许可协议|授权范围|须署名|需署名)|(?:^|[（(【·，,|/])(?:已(?:按版面|按比例|作|经)?(?:裁[切剪]|剪裁|调色)|可(?:免费)?商用|仅限内部评审|授权情况|授权状态|授权范围|版权许可|许可编号|使用许可)(?:$|[)）、】。·，,|/:：])|(?:photograph|photo|image|artwork)(?:was|hasbeen|is)?(?:cropped|adaptedfor|licensedunder|freeforcommercialuse)|(?:pexels|unsplash)(?:license|许可)/iu;
+function creditNote(raw){
+  const line=String(raw||'').normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff]/gu,'');
+  const compact=normalize(line);
+  // Explicit teaching copy is not a credit line. A bare license ID still is.
+  if(/(?:如何|为什么|学习|什么是|区别|意味着|要求使用者|操作步骤|裁切工具|裁切技巧|许可条款解析|授权协议对比|使用者必须|许可证规定|如何署名|whatdoes|howto|requiresattribution)/i.test(compact) &&
+     !/摄影[:：]?|图源[:：]|《.+》|(?:图片|画面)已裁/.test(compact))return false;
+  return licenseCode.test(line)||licenseCode.test(compact)||usageNote.test(compact);
+}
+export function visibleLabels(e,includeMetadata=true){
+  return [e.runs?.map(r=>r.text).join(''),e.text,...(includeMetadata?[e.alt,e.name]:[]), ...e.rows?.flat()||[], ...e.categories||[],
     ...e.series?.map(s=>s.name)||[], ...(e.type==='chart'?[e.title]:[])].filter(v=>typeof v==='string' && v.trim());
 }
 export function copyProblem(e) {
   const marginal=e.y<94 || e.y+e.h>=610;
   const size=Math.min(e.fontSize||18,...(e.runs||[]).map(r=>r.fontSize||e.fontSize||18));
+  if(visibleLabels(e,false).some(creditNote))return creditMessage;
   for (const text of visibleLabels(e)) {
     const s=normalize(text);
     if(artworkProblem(s))return artworkMessage;
     if(disclosure.test(s))return '含备注、分析披露或风险声明。移除说明及依赖该说明的结论，不能把有条件的结论改写为无条件承诺。';
     if (pending.test(s) || /\b(?:TBD|TODO|FIXME|TBC)\b/i.test(text) ||
-        /^(?:待定|待补|待验证|未验证|待填写|[xX]{2,}(?:万|元|%|年|月)?)$/.test(s))
+        /^(?:待审|待定|待补|待验证|未验证|待填写|[xX]{2,}(?:万|元|%|年|月)?)$/.test(s))
       return '含待核实内容或未填项。请核对原始依据，无法确认时移除整条主张和相关数字，仅在对话中提问。';
     if (marginal && size<=21 && !/reference|citation|attribution|bibliograph/i.test(e.role||'') && edgeNote.test(s))
       return '页边小字含内部说明或来源标注。删除工作说明，保留必要的权属信息。';
@@ -80,7 +95,9 @@ export function copyIssues(deck,ids) {
       if(!near.length)continue;
       const ordered=[row,...near].sort((a,b)=>a.e.x-b.e.x);
       const changed=ordered.find(v=>v.changed);
-      if(changed && artworkProblem(ordered.map(v=>v.text).join('')) &&
+      const line=ordered.map(v=>v.text).join('');
+      if(changed && creditNote(line) && !ordered.some(v=>creditNote(v.text)))block(s,changed.e,creditMessage);
+      if(changed && artworkProblem(line) &&
           !ordered.some(v=>artworkProblem(v.text)))block(s,changed.e,artworkMessage);
     }
   }
@@ -118,8 +135,33 @@ export function checkCopy(deck,events,ErrorType,{artworkOnly=false}={}) {
 
 // Estimate the *visible* area by painting the stack in order. Transparent
 // overlays attenuate pictures. Repeated and overlapping assets never double-count.
-const dark=color=>typeof color==='string' && /^[\da-f]{6}$/i.test(color) &&
-  [0,2,4].reduce((s,i)=>s+parseInt(color.slice(i,i+2),16)*[.2126,.7152,.0722][i/2],0)<90;
+const tone=color=>typeof color==='string' && /^[\da-f]{6}$/i.test(color)
+  ? [0,2,4].reduce((s,i)=>s+parseInt(color.slice(i,i+2),16)*[.2126,.7152,.0722][i/2],0) : 255;
+
+// Only a user's design direction can override the default. A dark heading,
+// a night photo or the agent's own plan is not a request for a dark deck.
+export function requestedPalette(text=''){
+  let choice;
+  for(const part of text.split(/[，。！？、；,;!?\n]/)){
+    if(/(?:沿用|套用|指定|遵循|照搬|保留|按|使用|采用|依照|照着).{0,12}(?:模板|母版|原稿配色)|\b(?:use|follow|preserve|keep)\b.{0,24}\b(?:template|master|original palette)\b/i.test(part)
+       && !/(?:不|别|拒绝|禁用|无须).{0,6}(?:模板|母版)|\b(?:no|not|avoid|without)\b/i.test(part))choice='preserve';
+    const direction=part.replace(/(?:局部|小面积)(?:用|使用)?(?:深色|暗色)|(?:深色|暗色|浅色)(?:的)?(?:字|标题|线|图标|图案|照片|图片|点缀|元素|边框|装饰|文字|按钮|阴影)|\b(?:dark|light)\s+(?:text|headings?|titles?|icons?|photos?)\b/gi,'');
+    for(const match of direction.matchAll(/(?:浅色|浅底|明亮|亮色|白底|亮底|白色背景|深色|暗色|黑底|暗底|深底|暗黑风|黑金风|夜间模式|(?:深蓝|墨黑|黑色|藏蓝)(?:色)?(?:为底|为主色|底|背景|风格|主题)|\b(?:dark|light|bright)\b)/gi)){
+      const negative=/(?:不要|不喜欢|不想|不用|拒绝|禁止|取消|避免|别|不做|不允许|去掉|不需要|不能|不再|不希望|禁用|并非|\bno\b|\bnot\b|\bavoid\b|\bwithout\b)[^，。]{0,9}$/i.test(direction.slice(0,match.index));
+      const light=/浅|亮|白|light|bright/i.test(match[0]);
+      if(!negative||!light)choice=negative||light?'light':'dark';
+    }
+  }
+  return choice;
+}
+
+// Only slides from a replayed template inherit its colors. A recipe chosen
+// merely for motion does not exempt the rest of the presentation.
+export function draftPalette(text, firstDraft, plan){
+  const request=requestedPalette(text);
+  const templates=new Set((plan?.applications||[]).filter(a=>a.template_id && a.binding).flatMap(a=>a.slide_ids));
+  return id=>templates.has(id)?'preserve':request || (firstDraft?'light':undefined);
+}
 // Rasterise the same even-odd outline as the editor. Work in slide space
 // so rotated masks, separate subpaths and a photo's custom crop all use the
 // same sample centres. Closing an open subpath matches the SVG fill rule.
@@ -163,25 +205,28 @@ export function visualFootprint(slide,theme={},usable=()=>true) {
   const pixels=new Float32Array(n),shade=new Float32Array(n);
   const bg=slide.background||theme.colors?.background;
   const validBackground=!!bg?.image && !!usable(bg.image,'image');
+  const backgroundTone=validBackground?255:tone(bg?.color||bg);
   if(validBackground)pixels.fill(1);
-  else if(dark(bg?.color||bg))shade.fill(1);
+  else if(backgroundTone<100)shade.fill(1);
   let large=validBackground,mask=false;
   for(const e of slide.elements){
     const photo=['image','video'].includes(e.type);
     const panel=(e.type==='shape' && ['rect','roundRect','custom','ellipse'].includes(e.shape||'rect') || e.type==='text') &&
-      e.fill && e.fill!=='none' && e.fill!=='slide-bg' && ![e.motion].flat().some(m=>/out$/.test(m?.effect||''));
+      e.fill && e.fill!=='none' && ![e.motion].flat().some(m=>/out$/.test(m?.effect||''));
     if(!photo&&!panel)continue;
-    const details=photo?usable(e.src,e.type,e):null;
+    const restoresBackground=panel && e.fill==='slide-bg';
+    const details=photo?usable(e.src,e.type,e):restoresBackground && validBackground;
+    if(photo && !details)continue;
     let {x,y,w,h}=e;
     if(!(w>0&&h>0))continue;
     const ox=x+w/2,oy=y+h/2;
     const aspect=details?.aspect||e.videoAspect;
     if(photo && (e.fit==='contain'||!e.fit&&e.type==='image') && !e.crop && aspect>0){w=Math.min(w,h*aspect);h=w/aspect;}
     if((e.opacity??1)<=0)continue;
-    const stops=panel && e.fill?.stops?.map((st,i,arr)=>({...st,pos:st.pos??i/Math.max(1,arr.length-1)})).sort((a,b)=>a.pos-b.pos);
+    const stops=panel && e.fill?.stops?.map((st,i,arr)=>({...st,tone:tone(st.color),pos:st.pos??i/Math.max(1,arr.length-1)})).sort((a,b)=>a.pos-b.pos);
     const theta=(e.fill?.angle??90)*Math.PI/180, gx=Math.cos(theta), gy=Math.sin(theta);
     const scale=Math.abs(gx*w)+Math.abs(gy*h);
-    const isDark=panel && (dark(e.fill)||e.fill.stops?.every(s=>dark(s.color)));
+    const baseTone=restoresBackground?backgroundTone:panel?tone(e.fill):255;
     const a=(e.rot||0)*Math.PI/180,cos=Math.cos(a),sin=Math.sin(a);
     const custom=(e.shape==='custom'||e.clip==='custom') && e.path;
     const outline=custom?pathMask(e.path,cols,rows,(u,v)=>[
@@ -194,7 +239,7 @@ export function visualFootprint(slide,theme={},usable=()=>true) {
       const k=r*cols+c;
       if(outline?!outline[k]:Math.abs(u)>.5||Math.abs(v)>.5||
           ((e.shape==='ellipse'||e.clip==='ellipse')&&u*u+v*v>.25))continue;
-      let opacity=e.opacity??1;
+      let opacity=e.opacity??1,brightness=baseTone;
       if(stops){
         const f=e.fill.type==='radial'?2*Math.hypot(u*w,v*h)/Math.hypot(w,h):.5+(gx*u*w+gy*v*h)/scale;
         let j=stops.findIndex(s=>s.pos>=f);
@@ -202,21 +247,27 @@ export function visualFootprint(slide,theme={},usable=()=>true) {
         const b=stops[j],a=stops[Math.max(j-1,0)];
         const t=Math.min(1,Math.max(0,(f-a.pos)/(b.pos-a.pos||1)));
         opacity*=((1-t)*(a.opacity??1)+t*(b.opacity??1));
+        brightness=(1-t)*a.tone+t*b.tone;
       }
       hits++;
       pixels[k]=(details?opacity:0)+pixels[k]*(1-opacity);
-      shade[k]=(isDark?opacity:0)+shade[k]*(1-opacity);
+      // Photos cover any earlier fill. Only deliberate darkening counts,
+      // never the colors of an image itself or ink in a text box.
+      const density=photo?Math.max(0,-(e.brightness||0)):brightness<100?1:0;
+      shade[k]=density*opacity+shade[k]*(1-opacity);
     }
     if(details&&hits/n>.24)large=true;
     if(outline && (e.opacity??1)>.5 && hits/n>.20 && hits*400<w*h*.96)mask=true;
   }
-  let area=0,black=0,x=0,y=0;
+  let area=0,black=0,shadeSum=0,shaded=0,x=0,y=0;
   for(let i=0;i<n;i++){
     // Count the area where the image is legible. A half-transparent vignette
     // keeps the photo visible. Stacked almost-opaque panels still obscure it.
     const w=Math.max(0,Math.min(1,(pixels[i]-.09)/.25));
     area+=w;
     if(pixels[i]<.12)black+=shade[i];
+    shadeSum+=shade[i];
+    if(shade[i]>=Math.fround(.32))shaded++;
     x+=w*(i%cols+.5)/cols; y+=w*(Math.floor(i/cols)+.5)/rows;
   }
   // A straight slab occupying a side, even if white or pastel, is a
@@ -236,7 +287,7 @@ export function visualFootprint(slide,theme={},usable=()=>true) {
   };
   const slab=area/n<.04 || straight(cols,rows,(i,j)=>j*cols+i) || straight(cols,rows,(i,j)=>j*cols+cols-i-1)
     || straight(rows,cols,(i,j)=>i*cols+j) || straight(rows,cols,(i,j)=>(rows-1-i)*cols+j);
-  return {slab,mask,share:area/n,dark:black/n,large,layout:area/n>.72?'immersive':
+  return {slab,mask,share:area/n,dark:black/n,shade:shadeSum/n,shaded:shaded/n,large,layout:area/n>.72?'immersive':
     y/area>.66?'bottom':x/area<.38?'left':x/area>.62?'right':'center'};
 }
 
@@ -250,22 +301,39 @@ export function covered(slide, index) {
     e.x + e.w >= Math.min(1280, subject.x + subject.w) && e.y + e.h >= Math.min(720, subject.y + subject.h));
 }
 
-export function compositionIssues(deck,usable) {
+// Provenance can tell us a scene was generated. Never infer that a photo
+// is genuine or prize-winning from its pixels, or block a calligraphic title.
+export function compositionIssues(deck,usable,{intent='', palette, noImagery=false}={}) {
+  const realScene=/(?:文旅|旅游推介|景区宣传|风景名胜|实景摄影|地标实拍|旅游宣传|旅游攻略|tourism|travel photography)/i.test(intent) &&
+    !/(?:插画风|插画版|绘本|手绘风|幻想世界|虚构场景|水墨画风|illustrated|fictional)/i.test(intent);
   const issues=[];
   let previous='',previousPage=null;
   for (const slide of deck.slides) {
+    const add=(code,message)=>issues.push({level:'quality',code,message,slide_id:slide.id,element_id:null});
+    const mode=palette?.(slide.id);
+    const fp=visualFootprint(slide,deck.theme,usable);
+    // A dominant dark surface, or a significant veil across nearly the whole
+    // canvas. A small night scene and a localized readability gradient are fine.
+    const dim=mode==='light' && (fp.shade>=.50 || fp.shaded>=.75);
+    if(dim)add('LIGHT_CANVAS_REQUIRED','新稿默认使用浅亮画面。请换成浅底或减少整页深色遮罩，保留原图细节，文字处可局部衬色。');
+    if(realScene && usable?.origin){
+      const generated=src=>usable.origin(src)==='generated';
+      const major=slide.elements.some((e,i)=>e.type==='image'&&e.role!=='inscription' &&
+        (e.opacity??1)>.35 && e.w*e.h>=.32*1280*720 && generated(e.src) && !covered(slide,i));
+      if(major || (slide.background?.image && generated(slide.background.image) && !covered(slide,-1)))
+        add('PHOTO_SCENE_REQUIRED','实景主图的素材记录表明它是生成图。请替换为对应地点的优质实拍并保留来源。');
+    }
+    if(noImagery)continue;
     // A substantial data plot is itself the subject. Small decorations cannot exempt a page.
     if(slide.elements.some((e,i)=>e.type==='chart' && e.chartTheme && (e.opacity??1)>.5 && e.series?.some(s=>s.values?.length) &&
       !covered(slide,i) &&
       Math.max(0,Math.min(e.x+e.w,1280)-Math.max(e.x,0))*Math.max(0,Math.min(e.y+e.h,720)-Math.max(e.y,0))>=1280*720*.28)){
       previous=false;previousPage=slide;continue;
     }
-    const fp=visualFootprint(slide,deck.theme,usable);
-    const add=(code,message)=>issues.push({level:'quality',code,message,slide_id:slide.id,element_id:null});
     if(fp.share<.38 || (!fp.large && fp.share<.55))
       add('VISUAL_TOO_SMALL',`可见影像约 ${Math.round(fp.share*100)}%。请用清晰主图、异形开窗或视频组织大面积构图，允许浅色留白。`);
     if(fp.slab) add('SOLID_SPLIT','大块纯色矩形或纯色底板占据画面。请围绕主图轮廓构图，采用曲线分割、叠层、图内留白或全幅影像。仅更换色相无效。');
-    if(fp.dark>=.32) add('DARK_SOLID_CANVAS','深色纯色底板占比过大，请用有质感的图片、真实视频或浅色留白替换。');
+    if(!dim && mode!=='dark' && mode!=='preserve' && fp.dark>=.32) add('DARK_SOLID_CANVAS','深色纯色底板占比过大，请用有质感的图片、真实视频或浅色留白替换。');
     const split=['left','right','bottom'].includes(fp.layout) && !fp.mask
       && slide.elements.some(e=>e.text?.trim());
     const continuation=previousPage && slide.transition?.kind==='morph' && slide.elements.some(e=>e.morph && previousPage.elements.some(a=>

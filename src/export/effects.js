@@ -86,13 +86,24 @@ export function scene3dXml(r3) {
 
 // Character properties are distinct from the text frame's shape fill.
 // Keep text, run boundaries, fonts, bullet styling and hyperlinks editable.
-function paintRuns(xml, el) {
+function textPaint(f, pictures) {
+  if (!f) return '';
+  if(f.type==='stripes')return '<a:pattFill prst="dkHorz"><a:fgClr>'+color(f.color)+
+    '</a:fgClr><a:bgClr><a:srgbClr val="FFFFFF"><a:alpha val="0"/></a:srgbClr></a:bgClr></a:pattFill>';
+  if(f.type==='picture'){
+    const id=pictures?.get(f.src);
+    if(!id)throw Error('缺少文字填充图片');
+    const src=['l','t','r','b'].map(key=>key+'="'+Math.round(100000*(f.crop?.[key]||0))+'"').join(' ');
+    return '<a:blipFill rotWithShape="1"><a:blip r:embed="'+id+'">'+imageEffectsXml(f)+
+      '</a:blip><a:srcRect '+src+'/><a:stretch><a:fillRect/></a:stretch></a:blipFill>';
+  }
+  return typeof f==='object'?gradFillXml(f):f==='none'?'<a:noFill/>':'<a:solidFill>'+color(f)+'</a:solidFill>';
+}
+function paintRuns(xml, el, pictures) {
   const line = el.textOutline
     ? '<a:ln w="' + Math.round(el.textOutline.width * EMU_PER_PX) + '"><a:solidFill>' +
       color(el.textOutline.color) + '</a:solidFill><a:round/></a:ln>' : '';
-  const f = el.textFill;
-  const paint = !f ? '' : typeof f === 'object' ? gradFillXml(f) :
-    f === 'none' ? '<a:noFill/>' : '<a:solidFill>' + color(f) + '</a:solidFill>';
+  const paint = textPaint(el.textFill, pictures);
   return xml.replace(/(<a:rPr\b[^>]*>)([\s\S]*?)(<\/a:rPr>)/g, (_, start, body, end) => {
     if (line) body = body.replace(/<a:ln\b[^>]*>[\s\S]*?<\/a:ln>/, '');
     if (paint) body = body.replace(FILL_RE, '');
@@ -100,8 +111,8 @@ function paintRuns(xml, el) {
   });
 }
 
-function patchObject(obj, el) {
-  let out = el.textFill || el.textOutline ? paintRuns(obj, el) : obj;
+function patchObject(obj, el, pictures) {
+  let out = el.textFill || el.textOutline ? paintRuns(obj, el, pictures) : obj;
   if (el.type === 'video' && [el.motion].flat().some(m=>m?.effect==='ppt-150')) {
     const entries = [...(el.bookmarks || [])];
     if (!entries.some(b=>b.name==='A') && [el.motion].flat().some(m=>m?.effect==='ppt-150' && !m.native))
@@ -244,14 +255,14 @@ export function imageEffectsXml(el) {
   return fx.join('');
 }
 
-export function applyEffects(xml, slide, names, report) {
+export function applyEffects(xml, slide, names, report, pictures) {
   let out = xml;
   for (const el of slide.elements) {
     const rich = (el.type==='video' && !!el.motion) || el.pattern || el.flipH || (el.type === 'image' && el.flipV) || el.textFill || el.textOutline || el.depth || el.blur || (el.type === 'video' && el.videoAspect) || el.fill === 'slide-bg' || (el.fill && typeof el.fill === 'object') || el.shadow || (el.type === 'image' && (el.clip || el.brightness || el.contrast || el.grayscale || el.duotone || el.transparentColor || el.crop)) || el.rot3d || el.softEdge || el.link?.on === 'hover' || (el.link && el.text && !el.underline);
     if (!rich) continue;
     const obj = findObject(out, names.get(el.id));
     if (!obj) { report.skipped.push({ slide: slide.id, element: el.id, reason: 'object not found' }); continue; }
-    const patched = patchObject(out.slice(obj.start, obj.end), el);
+    const patched = patchObject(out.slice(obj.start, obj.end), el, pictures);
     out = out.slice(0, obj.start) + patched + out.slice(obj.end);
     report.native.push({ slide: slide.id, element: el.id,
       ...(el.textFill ? { textFill: el.textFill.type || el.textFill } : {}),

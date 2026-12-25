@@ -104,6 +104,7 @@ test('DSH uses project tools, validates selection, pins each turn and cancels ac
   await until(()=>h.history.length===1);
   assert.equal(h.history[0].model,'two');assert.equal(h.history[0].effort,'high');
   assert.ok(!h.history[0].text.includes(srv.info.token));
+  assert.match(h.history[0].text, /独立内容页[\s\S]*不得用 AI 生成图代替实景[\s\S]*授权证据/);
   assert.equal((await api('disconnect')).status,409);
   await api('select-model',{mode:'default'});
   assert.equal(h.config.model,'two');
