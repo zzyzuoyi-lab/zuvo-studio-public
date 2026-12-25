@@ -1,6 +1,9 @@
 import {S, $, $$, esc, toast, uid, curSlide, slideIndex,api} from '../core.js';
+import {applyAnimation,animationNode,schedule} from '../motion.js';
+import {movementName} from './choreography.js';
 import {gotoSlide,select} from '../actions.js';
-import {imageFiles} from './media.js';
+import {series,slots} from './landscape.js';
+import {imageFiles,mediaLayers} from './media.js';
 import {parts,buildPart,families} from './kit.js';
 import {sets,assemble,exhibit} from './sets.js';
 import {fromPage,pageList} from './atlas.js';
@@ -15,6 +18,8 @@ const getPages=()=>data??=fetch('/studio/static-parts/atlas.json').then(async r=
 }).catch(e=>{data=null;throw e;});
 const themes=['原色','青绿','暖橙'];
 const category=record=>{
+ if(record.competition)return '竞赛编排';
+ if(record.series)return record.series;
  const text=record.name;
  if(/环图|数据|指标|数量|数字|读数|图表|占比|对读|漏斗|测算|地图|分区|柱|对照内容/.test(text))return '数据';
  if(/进度|落点|时序|编号|时刻|路线|流程|阶段|胶片|路径|串起|年表|标时|次序/.test(text))return '流程';
@@ -25,9 +30,27 @@ const category=record=>{
 const caseTopic=entry=>entry.items?.find(([key])=>['part-case-title','part-line-title','part-prefix'].includes(key))?.[1].title;
 const rowCode=(deck,page)=>String(deck).padStart(3,'0')+'.'+String(page).padStart(2,'0');
 const list=Object.values(parts),groups=Object.values(sets);
-function recolour(page,tone){
+function recolour(page,tone,landscape){
  if(!tone)return page;
  const copy=structuredClone(page);
+ if(landscape){
+  const cool=tone===1;
+  copy.background=cool?'EEF5EC':'FFF1DA';
+  for(const el of copy.elements){
+   if(['window','distance','shore','plane'].includes(el.role))
+     el.duotone=cool?['103D45','E8EECF']:['492D22','FFE6B6'];
+   if(el.textFill?.type==='picture')el.textFill.duotone=cool?['073644','8BC3B0']:['582213','E59852'];
+   if(el.role==='backing')el.color=cool?'BAD3C9':'E4BF9D';
+   else if(el.type==='text'&&!el.textFill)el.color=cool?'164942':'913A1D';
+   if(el.role==='rule')el.fill=cool?'438A79':'B15C32';
+   if(el.role==='sky'||el.role==='sun'){
+     const colors=el.role==='sky'?(cool?['104853','397A78','9AD6BE','F4EBBD']:['8C2D23','D86032','FFC057','FFE0A2']):
+       (cool?['AF451F','E7863E','FFD575']:['95131B','C93614','F5821D']);
+     el.fill.stops.forEach((stop,i)=>stop.color=colors[i]);
+   }
+  }
+  return copy;
+ }
  function rgb(col){
   if(!/^[a-f0-9]{6}$/i.test(col))return col;
   const [r,g,b]=col.match(/../g).map(z=>parseInt(z,16)),low=Math.min(r,g,b),high=Math.max(r,g,b);
@@ -45,23 +68,25 @@ function recolour(page,tone){
  }
  paint(copy);return copy;
 }
-async function insert(page,newSlide,label,close,button){
+async function insert(page,newSlide,label,close,button,local){
  const project=S.projectId,store=S.store;
  const after=S.slideId,slide=newSlide?uid('s'):after;
  if(!S.store||!slide||(!newSlide&&!curSlide()))return;
- const srcs=[...new Set(page.elements.filter(e=>e.type==='image').map(e=>e.src))];
+ const srcs=[...new Set(mediaLayers(page.elements).map(e=>e.src))];
  const files=new Map();
  for(const src of srcs){
-   if(!imageFiles.has(src))throw Error('该图片不在内置素材清单中。');
-   const blob=await api('/showcase/'+src);
+   const picked=local.get(src);
+   if(!picked&&!imageFiles.has(src))throw Error('该图片不在内置素材清单中。');
+   const blob=picked?.file||await api('/showcase/'+src);
    if(store!==S.store||after!==S.slideId||!button.isConnected)return;
-   const saved=await api('/projects/'+encodeURIComponent(project)+'/assets?name='+src,{method:'POST',headers:{'content-type':'application/octet-stream'},body:blob});
+   const saved=await api('/projects/'+encodeURIComponent(project)+'/assets?name='+encodeURIComponent(picked?src.slice(7):src),{method:'POST',headers:{'content-type':'application/octet-stream'},body:blob});
    files.set(src,saved.src);
  }
  if(store!==S.store||after!==S.slideId||!button.isConnected)return;
  const prefix=uid('v'),names=new Map(),ids=[];
  const ops=page.elements.map((e,i)=>{
   const id=prefix+'e'+i;ids.push(id);
+  if(e.textFill?.type==='picture')e={...e,textFill:{...e.textFill,src:files.get(e.textFill.src)}};
   if(!names.has(e.group))names.set(e.group,prefix+'g'+names.size);
   return {op:'add_element',slide_id:slide,element:{...e,...(e.src?{src:files.get(e.src)}:{}),id,group:names.get(e.group)}};
  });
@@ -78,7 +103,7 @@ function specimen(item,mode,tone,full,opts={}){
   if(mode==='card'&&!full){
     const scale=fit(elements,1280,720,96);elements=place(elements,'bit',scale.x,scale.y,scale.k);
   }
- }else if(mode==='card'||mode==='page')return recolour(exhibit(item,opts),tone);
+ }else if(mode==='card'||mode==='page')return recolour(exhibit(item,opts),tone,item.series);
  else if(item.items)elements=assemble(item.kind,'unit',opts).elements;
  else {
   const b=curSlide()?.background;
@@ -86,14 +111,20 @@ function specimen(item,mode,tone,full,opts={}){
   const props=font&&!item.light?{ink:font}: {};
   elements=buildPart(item.kind,'element',{...props,...opts});
  }
- return recolour({id:'example',background,elements},tone);
+ return recolour({id:'example',background,elements},tone,item.series);
 }
 const chip=(attr,id,name,active)=>`<button type="button" ${attr}="${esc(String(id))}" aria-pressed="${active}">${esc(name)}</button>`;
 const surface={theme:{fontFace:'Microsoft YaHei',colors:{text:'F3F7FC',background:'0C1E37'}}};
 export function staticView({filters,body,search,observer,pageIn,close,active}){
  let sizing,mode='mix',family='',deck=1,range=0,samples=[],opened,items=[],offset=0,revision=0;
+ // Keep replacement files private to this preview until Insert is pressed.
+ const local=new Map();
+ function clearLocal(){
+  for(const item of local.values())URL.revokeObjectURL(item.url);
+  local.clear();
+ }
  const mount=(box,page)=>{
-  pageIn(box,page,surface);
+  pageIn(box,page,surface,local);
   if(box.firstChild&&box.clientWidth)box.firstChild.style.transform='scale('+box.clientWidth/1280+')';
  };
  const inMain=()=>!opened;
@@ -109,8 +140,8 @@ export function staticView({filters,body,search,observer,pageIn,close,active}){
  const lazy=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){
   lazy.unobserve(e.target);if(active()&&inMain()&&e.target.isConnected)renderRow(e.target);
  }},{root:body,rootMargin:'140px'});
- function reset(){sizing?.disconnect();observer.disconnect();lazy.disconnect();body.scrollTop=0;body.replaceChildren();filters.replaceChildren();}
- function leave(){sizing?.disconnect();opened=null;lazy.disconnect();++revision;search.parentElement.hidden=false;body.classList.remove('static-body');}
+ function reset(){clearLocal();sizing?.disconnect();observer.disconnect();lazy.disconnect();body.scrollTop=0;body.replaceChildren();filters.replaceChildren();}
+ function leave(){clearLocal();sizing?.disconnect();opened=null;lazy.disconnect();++revision;search.parentElement.hidden=false;body.classList.remove('static-body');}
  function home(){
   const last=opened;opened=null;draw();body.scrollTop=offset;
   if(last)$('[data-part="'+items.indexOf(last)+'"]',body)?.focus({preventScroll:true});
@@ -129,7 +160,7 @@ export function staticView({filters,body,search,observer,pageIn,close,active}){
     return;
   }
   if(mode==='mix'){
-   filters.insertAdjacentHTML('beforeend','<div class="anim-cats static-types">'+['','图文','陈列','流程','数据','关系'].map(v=>chip('data-case-filter',v,v||'全部',family===v)).join('')+'</div>');
+   filters.insertAdjacentHTML('beforeend','<div class="anim-cats static-types">'+['',series,'竞赛编排','图文','陈列','流程','数据','关系'].map(v=>chip('data-case-filter',v,v||'全部',family===v)).join('')+'</div>');
    $$('[data-case-filter]',filters).forEach(b=>b.onclick=()=>{family=b.dataset.caseFilter;range=0;draw();});
   }
   if(mode==='part'){
@@ -147,7 +178,7 @@ export function staticView({filters,body,search,observer,pageIn,close,active}){
    if(mode==='part'&&family&&e.family!==family)return false;
    if(mode==='mix'&&family&&category(e)!==family)return false;
    const related=e.items?.map(([k])=>parts[k]?.name).join(' ')||'';
-   return [e.key,e.source,e.kind,e.name,e.usage,e.family,e.method,related,caseTopic(e),...(e.items||[]).flatMap(([,d])=>[d.title,d.line])].join(' ').toLowerCase().includes(q);
+   return [e.key,e.source,e.kind,e.name,e.usage,e.family,e.method,e.competition?'竞赛 答辩 开场 游线 竞赛编排':'',e.series?'古风 取景与题字 鹤归汀洲':'',related,caseTopic(e),...(e.items||[]).flatMap(([,d])=>[d.title,d.line])].join(' ').toLowerCase().includes(q);
   });
   const limit=24;
   if(range>=items.length)range=0;
@@ -168,6 +199,7 @@ export function staticView({filters,body,search,observer,pageIn,close,active}){
   if(!items.length)grid.innerHTML='<p class="dim">暂无匹配结果，试试换一个关键词。</p>';
   items.slice(range,range+limit).forEach((e,j)=>{
     const b=document.createElement('button');b.className='lib-card';b.dataset.part=range+j;
+   if(e.kind)b.dataset.recipe=e.kind;
     b.innerHTML=`<div class="lib-art"></div><div class="lib-cap"><b>${esc(e.name)}</b><span>${esc(e.method||(e.items?category(e):e.family))}</span><small>${esc(e.key||e.source)}</small></div>`;
     if(e.method==='仅底图')b.disabled=true;
     b.onclick=()=>{offset=body.scrollTop;details(e);};
@@ -179,7 +211,7 @@ export function staticView({filters,body,search,observer,pageIn,close,active}){
   const k=items.indexOf(entry),source=entry.key||entry.source;
   const unverified=!!entry.key;
   const studyRefs=entry.items?observations.flatMap(([page,name],j)=>entry.kind===name?[rowCode(j+1,page)]:[]):[];
-  let tone=0,full=unverified,opts={};
+  let tone=0,full=unverified,opts={},compare=false;
   const linked=entry.items?[...new Set(entry.items.map(([key])=>key))].map(key=>parts[key]).filter(Boolean):groups.filter(x=>x.items.some(([key])=>key===entry.kind));
   let desc=entry.usage||`${relation(entry)} 检出对象 ${entry.count} 个，图片 ${entry.pictures} 个，渐变填充 ${entry.gradients} 个，倒影 ${entry.reflections} 个。${entry.largest?'可读到的最大字号为 '+entry.largest+' 磅。':''}图像与文字均由简图代替。`;
   filters.innerHTML=`<button class="btn" data-home>‹　返回列表</button><b>${esc(entry.name)}</b><div class="anim-cats">${themes.map((name,i)=>chip('data-tone',i,name,i===0)).join('')}</div>
@@ -202,12 +234,119 @@ export function staticView({filters,body,search,observer,pageIn,close,active}){
   sizing=new ResizeObserver(size);sizing.observe(frame);size();
   const show=()=>{
     try{
-     const page=specimen(entry,'card',tone,full,opts);
-     mount(preview,page);$('[data-size]',body).textContent=page.elements.filter(e=>e.group!=='underlay').length+' 个对象';
-     $('[data-use-part]',body).disabled=!hasPage();$('[data-use-page]',body).disabled=false;
+     const page=specimen(entry,'card',tone,full,{...opts,compare});
+     mount(preview,page);
+     if(opts.animate&&!compare){
+       const items=new Map();
+       for(const group of schedule(page))for(const fx of group.items)for(const id of fx.members||[fx.id]){
+         const node=animationNode(preview,id,fx);
+         if(!node)continue;
+         if(!items.has(node))items.set(node,[]);
+         items.get(node).push(fx);
+       }
+       for(const [node,fx] of items)applyAnimation(node,fx);
+     }
+     $('[data-size]',body).textContent=page.elements.filter(e=>e.group!=='underlay').length+' 个对象';
+     $('[data-use-part]',body).disabled=compare||!hasPage();$('[data-use-page]',body).disabled=compare;
      const error=$('[data-error]',body);if(error)error.textContent='';
     }catch(e){const error=$('[data-error]',body);if(error)error.textContent=e.message;else toast(e.message,{kind:'err'});$('[data-use-part]',body).disabled=$('[data-use-page]',body).disabled=true;}
   };
+  if(entry.items&&!entry.competition){
+    const aside=$('.part-info aside',body);
+    const option=document.createElement('button');
+    option.className='btn';option.type='button';option.dataset.animate='';
+    const play=document.createElement('button');
+    play.className='btn';play.type='button';play.textContent='重播';play.hidden=true;
+    const label=()=>{
+      option.textContent=(opts.animate?'✓ 带动画 · ':'试播 · ')+movementName(entry.kind);
+      option.setAttribute('aria-pressed',String(!!opts.animate));play.hidden=!opts.animate;
+      $('[data-use-page]',body).textContent=opts.animate?'插入动画页':'插入示例页';
+    };
+    option.onclick=()=>{opts.animate=!opts.animate;label();show();};
+    play.onclick=show;aside.prepend(option,play);label();
+  }
+  if(entry.series&&entry.items){
+    const inputs=$('.part-input',body);
+    const field=(key,label,value,length)=>value?'<label>'+label+' <input class="landscape-field" data-edit="'+key+'" maxlength="'+length+'" value="'+esc(value)+'"></label>':'';
+    inputs.innerHTML=field('title','四字题名',entry.heading,4)+field('value','衬字',entry.word,entry.source==='G01'?18:14)+
+      '<button type="button" class="btn sm" data-contrast aria-pressed="false">对照 · '+esc(entry.compare)+'</button><span data-error></span>';
+    const toggle=$('[data-contrast]',inputs);
+    const setCompare=on=>{
+      compare=on;toggle.setAttribute('aria-pressed',String(on));
+      toggle.textContent=on?'返回成稿':'对照 · '+entry.compare;
+      show();
+    };
+    toggle.onclick=()=>setCompare(!compare);
+    inputs.oninput=e=>{
+      if(!e.target.dataset.edit||e.isComposing)return;
+      opts[e.target.dataset.edit]=e.target.value;
+      setCompare(false);
+    };
+    inputs.oncompositionend=e=>{opts[e.target.dataset.edit]=e.target.value;setCompare(false);};
+  }
+  if(entry.competition){
+    const row=$('.part-input',body);
+    const create=(key,label,max,value)=>{
+      const f=document.createElement('input'),wrapper=document.createElement('label');
+      f.className='landscape-field';f.maxLength=max;f.value=value;f.dataset.edit=key;
+      wrapper.append(label+' ',f);row.append(wrapper);
+      f.oninput=()=>{opts[key]=f.value;show();};
+    };
+    if(entry.items||entry.kind==='part-gold-inscription'){
+      create('title','题名',6,'湖山');create('keyword','落印',2,'江南');create('line','副题',15,'湖光山色入画来');
+    }
+    if(entry.items||entry.kind==='part-route-thread'){
+      const f=document.createElement('input');f.value='山门 / 湖心 / 古渡';f.className='landscape-field';f.setAttribute('aria-label','游线地名');
+      f.oninput=()=>{opts.labels=f.value.split(/[/／]/);show();};row.append('游线',f);
+    }
+    if(entry.items||entry.kind==='part-horizon'){
+      const frame=document.createElement('label');frame.innerHTML='<input type="checkbox">金线弧窗';
+      row.append(frame);frame.firstChild.onchange=()=>{opts.window=frame.firstChild.checked;show();};
+    }
+    const anim=document.createElement('label');anim.innerHTML='<input type="checkbox" checked>分层动画';
+    row.append(anim);opts.animate=true;
+    anim.firstChild.onchange=()=>{opts.animate=anim.firstChild.checked;show();};
+    const error=document.createElement('span');error.dataset.error='';row.append(error);
+  }
+  if(entry.pictures?.length){
+    const row=$('.part-input',body);
+    for(const key of entry.pictures){
+      const button=document.createElement('button'),input=document.createElement('input');
+      button.type='button';button.className='btn sm';button.textContent='换'+slots[key];
+      input.type='file';input.accept='image/png,image/jpeg';input.hidden=true;input.dataset.picture=key;
+      button.onclick=()=>input.click();
+      input.onchange=async()=>{
+        const file=input.files?.[0];
+        if(!file)return;
+        input.value='';
+        if(!['image/png','image/jpeg'].includes(file.type)||file.size>20*1024*1024)
+          return toast('请选择不超过 20 MB 的 PNG 或 JPG。',{kind:'err'});
+        const url=URL.createObjectURL(file);
+        try{
+          const img=new Image();img.src=url;await img.decode();
+          if(!button.isConnected){URL.revokeObjectURL(url);return;}
+        }catch{
+          URL.revokeObjectURL(url);toast('无法打开图片，请换一张。',{kind:'err'});return;
+        }
+        const src='assets/'+key+(file.type==='image/png'?'.png':'.jpg');
+        const old=local.get(opts[key]);
+        if(old){URL.revokeObjectURL(old.url);local.delete(opts[key]);}
+        local.set(src,{file,url});opts[key]=src;
+        button.textContent='重选'+slots[key];restore.hidden=false;show();
+      };
+      row.append(button,input);
+    }
+    const restore=document.createElement('button');
+    restore.className='btn sm';restore.textContent='还原配图';restore.hidden=true;
+    restore.onclick=()=>{
+      clearLocal();
+      for(const key of entry.pictures){
+        delete opts[key];row.querySelector('[data-picture="'+key+'"]').previousElementSibling.textContent='换'+slots[key];
+      }
+      restore.hidden=true;show();
+    };
+    row.append(restore);
+  }
   if(entry.kind==='part-pie'||entry.kind==='part-column'){
     const inputs=$('.part-input',body);
     inputs.innerHTML='数值　'+(entry.kind==='part-pie'?[48,32,20]:[28,54,41]).map((n,j)=>`<input type="number" min="1" aria-label="第${j+1}项数值" value="${n}">`).join('')+'<span data-error></span>';
@@ -224,7 +363,7 @@ export function staticView({filters,body,search,observer,pageIn,close,active}){
   if(unverified)$('[data-switch]',filters).onclick=e=>{full=!full;e.currentTarget.textContent=full?'查看局部组合':'查看原页布局';show();};
   for(const type of ['page','part'])$('[data-use-'+type+']',body).onclick=async event=>{
    const button=event.currentTarget;button.disabled=true;
-   try{await insert(specimen(entry,type,tone,type==='page'&&unverified,opts),type==='page',entry.name,close,button);}
+   try{await insert(specimen(entry,type,tone,type==='page'&&unverified,opts),type==='page',entry.name,close,button,new Map(local));}
    catch(e){toast(e.message,{kind:'err'});}finally{button.disabled=false;}
   };
   show();

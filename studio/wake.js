@@ -2,11 +2,12 @@
 // current project and asks the local server to open Codex Desktop on a new chat with
 // that sentence prefilled (codex://new). Codex never sends it by itself.
 import { S, $, api, esc, toast, invalidate } from './core.js';
+import { waitInstruction } from './agent-guidance.js';
 import { fixedTarget } from './actions.js';
 import { renderModels } from './codex-models.js';
 
 /** The sentence, always for the project that is open now. */
-export const wakePrompt = (projectId = S.projectId) => `等待 zuoyi-ppt 项目 ${projectId} 的 Studio 任务。持续监听直到我明确停止。空闲超时后立即续等，任务回执后返回同一项目和会话。CLI 用 wait --forever，仅保留一个等待进程。整份新稿先读任务里的 creation。优先用原生生图或联网取图并实际放入页面，按角色搭配字体，执行指定动画或应用动画库原理。没有明确静态要求不得用 --static，完成前检查 validate。`;
+export const wakePrompt = (projectId = S.projectId) => waitInstruction(projectId);
 
 /** Copy text; true only when the browser confirmed it. */
 export async function copyText(text) {

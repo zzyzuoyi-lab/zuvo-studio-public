@@ -1,4 +1,7 @@
 export const media={
+  crane:'m-8c16f15af345e4.png',
+  landscape:'m-a6fefc3977041f.png',
+  shore:'m-abb3c0b46ae65c.png',
   '071125':'m-07112571220a46.jpg',
   '0748c5':'m-0748c50c9ef68f.jpg',
   '092966':'m-092966e7065698.jpg',
@@ -43,3 +46,6 @@ export const media={
   'ff9eb7':'m-ff9eb75f4bca92.jpg'
 };
 export const imageFiles=new Set(Object.values(media));
+export function mediaLayers(elements){
+  return elements.flatMap(e=>[...(e.type==='image'?[e]:[]),...(e.textFill?.type==='picture'?[e.textFill]:[])]);
+}

@@ -97,6 +97,10 @@ The eight silent motion loops use original animated light, water and weather ele
 | m-5e7125d595cb72.mp4 | m-96859fd68ca3f9.jpg | City crossing, m-d4567475706224.jpg |
 | m-06a2a80503b98d.mp4 | m-88bf99eefc002d.jpg | City street, m-c3eaba0bb1c59b.jpg |
 
+### Original artwork for the framed landscape studies
+
+The crane (`m-8c16f15af345e4.png`), mountain lake (`m-a6fefc3977041f.png`) and foreground elements (`m-abb3c0b46ae65c.png`) were generated for the Studio illustration studies. The gallery uses the same source images for the static compositions and their animated examples.
+
 ## Windows desktop distribution
 
 The Windows x64 setup includes Node.js 24.18.0 with its license and bundled notices in `LICENSE-Node.txt`. Project dependencies retain their license files. The desktop client includes the Microsoft.Web.WebView2 1.0.4370.26 WinForms, Core and loader binaries under the terms in `LICENSE-WebView2.txt` and `NOTICE-WebView2.txt`. It uses the system WebView2 Runtime. NSIS builds the installer and its license is included in `LICENSE-NSIS.txt`. DeepSeek Harness and Codex are separate local applications and are not redistributed.

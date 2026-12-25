@@ -158,9 +158,19 @@ export function renderElement(el, theme, { assetUrl, background } = {}) {
     fillParagraphs(inner, el, theme);
     if (el.textFill && typeof el.textFill === 'object') {
       const f = el.textFill;
-      const stops = f.stops.map(st => '#' + st.color + Math.round(255*(st.opacity ?? 1)).toString(16).padStart(2,'0') + ' ' + st.pos*100 + '%').join(', ');
-      inner.style.backgroundImage = f.type === 'radial' ? 'radial-gradient(ellipse, '+stops+')'
-        : 'linear-gradient(' + ((f.angle ?? 90)+90) + 'deg, ' + stops + ')';
+      if (f.type==='picture') {
+        const {l=0,t=0,r=0,b=0}=f.crop||{};
+        inner.style.backgroundImage='url('+JSON.stringify(srcUrl(f.src,assetUrl))+')';
+        inner.style.backgroundSize=(100/(1-l-r))+'% '+(100/(1-t-b))+'%';
+        inner.style.backgroundPosition=(l?100*l/(l+r):0)+'% '+(t?100*t/(t+b):0)+'%';
+        if (f.duotone) inner.style.filter='url(#'+duotoneFilter(f.duotone)+')';
+      } else if (f.type==='stripes') {
+        inner.style.backgroundImage='repeating-linear-gradient(0deg,#'+f.color+' 0 2px,transparent 2px 4px)';
+      } else {
+        const stops = f.stops.map(st => '#' + st.color + Math.round(255*(st.opacity ?? 1)).toString(16).padStart(2,'0') + ' ' + st.pos*100 + '%').join(', ');
+        inner.style.backgroundImage = f.type === 'radial' ? 'radial-gradient(ellipse, '+stops+')'
+          : 'linear-gradient(' + ((f.angle ?? 90)+90) + 'deg, ' + stops + ')';
+      }
       inner.style.backgroundClip = 'text';
       inner.style.webkitTextFillColor = 'transparent';
     } else if (el.textFill) inner.style.webkitTextFillColor = el.textFill === 'none' ? 'transparent' : '#' + el.textFill;

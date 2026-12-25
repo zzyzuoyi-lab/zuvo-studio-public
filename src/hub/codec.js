@@ -143,6 +143,7 @@ export function assetRefs(scene) {
     if(s.background?.image) refs.add(s.background.image);
     for(const e of s.elements){
       if(e.src) refs.add(e.src);
+      if(e.textFill?.type==='picture')refs.add(e.textFill.src);
       if(e.poster)refs.add(e.poster);
     }
   }
@@ -257,6 +258,7 @@ export function validateTemplate(t){
     for(const e of s.elements){
       check(/^e\d{1,5}$/.test(e.id)&&!('provenance' in e)&&!('name' in e)&&!('alt' in e)&&!('rev' in e));
       check(!targets.has(e.id));
+      if(e.textFill?.type==='picture')check(/^assets\/[a-f0-9]{64}\.(jpg|png)$/.test(e.textFill.src));
       if(e.type==='video')check(e.muted===true&&e.src.endsWith('.mp4')&&(!e.poster||/\.(?:png|jpg)$/.test(e.poster)));
       else if(e.src)check(e.type==='image'&&/\.(?:png|jpg)$/.test(e.src));
       check(++objects<=1900 && ['x','y','w','h'].every(k=>Number.isFinite(e[k])&&Math.abs(e[k])<=100000),'对象几何超出限制');

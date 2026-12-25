@@ -135,6 +135,8 @@ test('direct session connects once, waits without a turn and enforces project, l
   assert.equal(opens.length, 1);
   const [rpc] = opens;
   assert.equal(rpc.settings.sandbox, 'read-only');
+  assert.match(rpc.settings.developerInstructions, /独立内容页[\s\S]*镜头感[\s\S]*高质量摄影实拍/);
+  assert.match(rpc.settings.developerInstructions, /zppt_search_images before zppt_fetch_image/);
   assert.equal(rpc.settings.config.mcp_servers.another.enabled, false);
   assert.equal(rpc.turns.length, 0);
   assert.equal(project.deck.seq, before);

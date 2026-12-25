@@ -62,6 +62,25 @@ test('save a verified Unicode copy, preserve a cancelled destination, recover de
   assert.deepEqual(fs.readFileSync(pptx.file),bytes);
 });
 
+test('audience copy excludes licensing and crop notices while retaining attribution and asset records',async t=>{
+  const {p,post}=await setup(t);
+  for(const text of ['《湖畔》 摄影甲 CC BY 2.0，画面已裁切','CC-BY-NC-SA 4.0','图片可商用','creativecommons.org/licenses/by/2.0/',
+    '画面已裁剪','照片已按版面裁切','需复查','待审','素材可公用','已裁切','photo cropped']){
+    assert.ok(copyProblem({...element,text,role:'attribution',y:300,fontSize:26}),text);
+  }
+  assert.ok(copyProblem({...element,runs:[{text:'ＣＣ '},{text:'BY 2.0'}]}));
+  assert.ok(copyProblem({...element,rows:[['图片已裁切']]}));
+  assert.ok(copyProblem({...element,categories:['图片已裁切']}));
+  for(const text of ['摄影 甲《断桥》','如何给 CC BY 2.0 作品署名','剪裁与构图','湖光山色','设备已授权'])
+    assert.equal(copyProblem({...element,text,provenance:{license:'CC BY 2.0',note:'画面已裁切'}}),null,text);
+  assert.throws(()=>p.apply({actor:agent,ops:[edit('《湖畔》　摄影 甲　CC BY 2.0，画面已裁切')]}),{code:'QUALITY_GATE'});
+  p.apply({actor,ops:[edit('《湖畔》　摄影　甲　CC BY 2.0')]});
+  assert.equal(p.validate().issues[0].element_id,'label');
+  for(const route of ['export?force=1','offline-show','powerpoint-show','pdf'])assert.equal((await post(route)).status,422);
+  p.apply({actor,ops:[edit('甲《湖畔》')]});
+  assert.equal(p.deliveryIssues().length,0);
+});
+
 test('pending claims are blocked for agents, in rich text and tables, and on forced delivery',async t=>{
   const {p,post}=await setup(t);
   for(const props of [{text:'具体情况待核实'},{text:'存在汇率波动风险'},{text:'分析披露：本页按情景估算',role:'reference'},

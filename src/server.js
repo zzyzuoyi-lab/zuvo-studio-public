@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import {chartWorkbook} from './runtime/extract.js';
 import {pdfPrinter} from './export/pdf.js';
 import {prepareExport} from './export/queue.js';
+import {qualityService} from './export/quality.js';
 import { commitStage } from './runtime/live.js';
 import { Store, parsePptxChecked, PREVIEW_MARK } from './runtime/store.js';
 import { importLimits } from './import/pptx.js';
@@ -224,11 +225,11 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
       return null;
     };
     const recipes = store.recipes.index().filter((r) => r.category !== 'base' && r.category !== 'community').map((r) => {
-      const tutorials = [...new Set((r.sources || []).map((s) => String(s).split('@')[0]).filter((s) => /^T\d{3}$/.test(s)))];
+      const tutorials = [...new Set((r.sources || []).map((s) => /^zuoyi-ppt@T\d{3}$/.test(s)?s.split('@')[1]:String(s).split('@')[0]).filter((s) => /^T\d{3}$/.test(s)))];
       const studies = tutorials.flatMap(t => examples.get(t) || []);
       return { id: r.id, title: r.title, category: r.category, summary: r.summary, page_types: r.page_types, status: r.status, tutorials, studies, preview: previewOf(tutorials) };
     });
-    return { recipes, previews: recipes.filter((r) => r.preview).length };
+    return { recipes, previews: recipes.filter((r) => r.preview || r.studies.length).length };
   };
   // The client went away (cancel button, closed tab) before we answered: stop long work.
   const abortOn = (req, res) => {
@@ -256,6 +257,7 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
     res.end(body);
   };
 
+  const quality=qualityService({home,workspaceFonts,token,port:()=>server.address().port});
   const server = http.createServer(async (req, res) => {
     try {
       // DNS-rebinding guard: only answer requests addressed to loopback.
@@ -350,7 +352,7 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
       if (parts[1] === 'templates') return await hub.handle(req,res,url,parts,transport);
       if (parts[1] === 'showcase' && req.method === 'GET' && parts.length === 3) {
         const name = parts[2];
-        if (/^(?:t\d{3}(?:-[a-z]+)?\.(?:json|jpg)|m-[0-9a-f]{14}\.(?:jpg|webp|mp4))$/.test(name)) {
+        if (/^(?:t\d{3}(?:-[a-z]+)?\.(?:json|jpg)|m-[0-9a-f]{14}\.(?:jpg|png|webp|mp4))$/.test(name)) {
           const file = gallery.file(name);
           if (fs.existsSync(file)) return sendFile(req, res, file, MIME[path.extname(file)]);
         }
@@ -414,8 +416,16 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
       // /api/projects
       if (parts[1] !== 'projects') return send(res, 404, { error: { code: 'NOT_FOUND', message: 'unknown endpoint' } });
       if (parts.length === 2) {
-        if (req.method === 'GET') return send(res, 200, { projects: store.list() });
+        if (req.method === 'GET') return send(res, 200, { projects: store.list(),
+          ...(transport==='studio' && url.searchParams.get('trash')==='1'?{trash:store.trashed()}:{}) });
         if (req.method === 'POST') { const b = await readJson(req); const p = store.create(b); return send(res, 201, p.snapshot()); }
+      }
+      if(parts.length===4 && ['trash','restore'].includes(parts[3]) && req.method==='POST'){
+        if(transport!=='studio'||!req.headers['x-zppt-token']||req.headers.origin!=='http://'+req.headers.host)
+          throw new RuntimeError('FORBIDDEN','请从本机 Studio 的项目菜单操作。');
+        const b=await readJson(req,1024);
+        if(b?.confirm!==parts[2])throw new RuntimeError('INVALID','请核对文稿。');
+        return send(res,200,parts[3]==='trash'?store.trash(parts[2],b.revision):store.restore(parts[2],b.key));
       }
       const project = store.get(parts[2]);
       const sub = parts[3];
@@ -423,6 +433,21 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
 
       if (!sub && m === 'GET') return send(res, 200, { ...project.snapshot(), codex: codexState(project), dsh: dshState(project), materials:project.materials.publicInfo(), practice: !!isPractice(project.dir), studio: { ...studio, attachments: { limits: project.attachments.limits, accept: ACCEPT } } });
 
+      if(sub==='quality'){
+        if(m==='GET' && parts.length===7 && ['office.png','studio.png','diff.png'].includes(parts[6]))
+          return sendFile(req,res,quality.file(project,parts[4],parts[5],parts[6]),'image/png',{'cache-control':'no-store'});
+        if(m!=='POST'||transport!=='studio'||!req.headers['x-zppt-token']||req.headers.origin!=='http://'+req.headers.host)
+          throw new RuntimeError('FORBIDDEN','请从本机 Studio 发起审查。');
+        if(parts.length===4){
+          const input=await readJson(req,2048);
+          return send(res,200,await quality.run(project,input,abortOn(req,res)));
+        }
+        if(parts.length===7 && parts[6]==='compare'){
+          const reference=await readBody(req,32*1024*1024);
+          return send(res,200,await quality.compare(project,parts[4],parts[5],reference));
+        }
+        throw new RuntimeError('NOT_FOUND','未找到审查记录。');
+      }
       if(sub==='resource-choice' && parts.length===4 && m==='POST'){
         const b=await readJson(req,32768);
         const field=k=>typeof b?.[k]==='string'?b[k].slice(0,3000):'';
@@ -542,6 +567,9 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
           session(); dshUpdate();
         }
         const ping = setInterval(() => res.write(`: ping\n\n`), 15000);
+        const trashed=()=>res.end('event: trashed\ndata: {}\n\n');
+        project.once('trashed',trashed);
+        res.once('close',()=>project.off('trashed',trashed));
         project.on('event', write);
         res.on('close', () => { disconnect(); clearInterval(ping); project.off('codex-session', session); project.off('dsh-session', dshUpdate); project.off('pulse', pulse); project.off('event', write); });
         return;
@@ -773,6 +801,7 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
   // are synchronous and atomic, so there is nothing left to flush.
   const close = () => (closing ||= new Promise((r) => {
     clearInterval(sweeper);
+    const cleaning=quality.close();
     hub.close();
     codex.close();
     dsh.close();
@@ -784,7 +813,7 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
           if (cur.instance === instance) fs.writeFileSync(serverInfoPath(home), JSON.stringify({ ...cur, pid: null, stopped_at: new Date().toISOString() }, null, 1), { mode: 0o600 });
         } catch { /* info file gone */ }
       }
-      r();
+      cleaning.then(r,r);
     });
     server.closeAllConnections?.();
   }));

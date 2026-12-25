@@ -787,6 +787,10 @@ html[lang=en] .composer-box textarea { min-width:0; }
 .lib-screen { flex: 1; display: grid; place-items: center; container-type: size; }
 .lib-screen .lib-art { width: min(100cqw, 177.777cqh); border-radius: 0; }
 .lib-meta { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.lib-actions:has(.study-score) { flex-wrap:wrap; justify-content:flex-end; max-width:50%; }
+.study-score { color:var(--dim); display:flex; gap:5px; align-items:center; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.study-score input { border:1px solid #696875; background:#1b1b20; color:#faf7ff; border-radius:6px; padding:5px; width:62px; font:inherit; }
+.study-score input:invalid { border-color:#ff957e; }
 .lib-meta h3 { margin: 0; font-size: 18px; }
 .lib-meta h3 small { font-size: 13px; color: var(--dim); font-weight: normal; margin-left: 16px; }
 .lib-meta p { margin: 5px 0 0; line-height: 1.6; max-width: 70em; color: #c6c6cc; }

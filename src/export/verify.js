@@ -3,6 +3,7 @@
 import { parsePptx } from '../import/pptx.js';
 import { presetOf } from './motion.js';
 import { motionClass, schedule } from '../../studio/motion.js';
+import { linkedMorphSlides } from '../../studio/office-transitions.js';
 
 function measures(slide) {
   const objects=slide.elements;
@@ -27,6 +28,7 @@ function timing(slide) {
 }
 export async function verifyPackage(bytes, deck, history) {
   const parsed=await parsePptx(bytes);
+  const expected=linkedMorphSlides(deck.slides);
   const originals=new Map(history.filter(r=>r.kind==='import').flatMap(r=>r.importPages||[]).map(m=>[m.id,m]));
   const pages=deck.slides.map((slide,index)=>{
     const actual=parsed.slides[index], current=measures(slide), exported=actual && measures(actual);
@@ -36,10 +38,11 @@ export async function verifyPackage(bytes, deck, history) {
       if (current.objects!==exported.objects) issues.push('对象数量变化');
       if (current.images!==exported.images) issues.push('图片数量变化');
       if (JSON.stringify(timing(slide))!==JSON.stringify(timing(actual))) issues.push('动画类型、时间或组合数量变化');
-      if (current.transition!==exported.transition) issues.push('切换方式变化');
+      if ((expected[index].transition?.kind || null)!==exported.transition) issues.push('切换方式变化');
       if (source && source.effects!==source.kept) issues.push('原稿有未导入动画');
     }
-    return {id:slide.id,page:index+1,source,current,exported,issues};
+    return {id:slide.id,page:index+1,source,current,exported,issues,
+      ...(expected[index]!==slide ? {effectiveTransition:expected[index].transition} : {})};
   });
   return {pages,revision:deck.revision,readback:parsed.slides.length,notes:parsed.report.notes.slice(0,25)};
 }

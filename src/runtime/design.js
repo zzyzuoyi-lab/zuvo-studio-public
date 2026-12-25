@@ -137,12 +137,18 @@ export class DesignPlans {
     return plan;
   }
   touch(plan, res) {
+    // Record only slides added through this plan. Existing and manually
+    // authored slides must never acquire a new default color requirement.
+    const created=plan.task==='new_deck' && !plan.job_id ? new Set(plan.created_slides) : null;
     const s = new Set(plan.touched.slides), e = new Set(plan.touched.elements);
     for (const ev of res.events) {
+      if (ev.op==='add_slide')created?.add(ev.slide_id);
+      if (ev.op==='delete_slide')created?.delete(ev.slide_id);
       if (ev.slide_id) s.add(ev.slide_id);
       if (ev.element_id) e.add(ev.element_id);
       if (ev.element?.id) e.add(ev.element.id);
     }
+    if(created)plan.created_slides=[...created];
     plan.touched = { slides: [...s].slice(-MAX_TOUCHED), elements: [...e].slice(-MAX_TOUCHED) };
     // A previous receipt is no longer proof about changed pages.
     const changed = new Set(res.events.map(e => e.slide_id).filter(Boolean));
@@ -202,7 +208,7 @@ export class DesignPlans {
         const animated = app.element_ids.some((id) => findElement(deck, id)?.element.motion) || [...slides].some((s) => findSlide(deck, s)?.elements.some((e) => e.motion) || findSlide(deck, s)?.transition);
         if (!animated) reasons.push('motion recipe but no motion or transition on the mapped slides/elements');
       }
-      if (((plan.job_id && plan.task === 'new_deck' && !plan.static) || rec?.id === 'motion.ocean-video-finale' ||
+      if (((plan.job_id && plan.task === 'new_deck' && !plan.static) || (!plan.static && ['motion.corner-converge','motion.cloud-shoulder','transition.lens-rail'].includes(rec?.id)) || rec?.id === 'motion.ocean-video-finale' ||
            (!plan.static && (plan.job_id || deck.theme?.motion_recipe===rec?.id) && ['transition.tab-list-expand-morph','transition.pull-tab-nav','transition.pill-strips-photo-nav','transition.stand-up-stage','transition.prism-carousel-3d'].includes(rec?.id))) &&
           ['motion','transition','interaction','effect'].includes(rec?.category) &&
           !demonstrates(rec.id, slides, deck.slides)) {

@@ -125,13 +125,17 @@ test('attachments: text extraction keeps pages, slides, sheets and tables', asyn
 
 // ---------------------------------------------------------------- unit: quick wake
 test('quick wake: prompt and link come from the project id; launch is a fixed argv, never a shell', async () => {
-  assert.equal(wakePrompt('app007-offline-probe'), '等待 zuoyi-ppt 项目 app007-offline-probe 的 Studio 任务。持续监听直到我明确停止。空闲超时后立即续等，任务回执后返回同一项目和会话。CLI 用 wait --forever，仅保留一个等待进程。整份新稿先读任务里的 creation。优先用原生生图或联网取图并实际放入页面，按角色搭配字体，执行指定动画或应用动画库原理。没有明确静态要求不得用 --static，完成前检查 validate。');
+  const prompt = wakePrompt('app007-offline-probe');
+  assert.match(prompt, /^等待 zuoyi-ppt 项目 app007-offline-probe 的 Studio 任务。持续监听直到我明确停止/);
+  assert.match(prompt, /同一项目和会话.*只保留一个 wait --forever/);
+  assert.match(prompt, /独立内容页.*连续切换只算一页.*优先联网.*实拍.*禁止以生成图代替实景/);
+  assert.match(prompt, /静态.*--static.*validate/);
   for (const bad of ['', 'A', 'x" & calc', 'a/../b', 'x\ny']) assert.throws(() => wakePrompt(bad));
   const link = wakeLink(wakePrompt('demo'));
   assert.match(link, /^codex:\/\/new\?prompt=%E7%AD%89/);
   const u = new URL(wakeLink(wakePrompt('demo'), '/tmp/中文 目录'));
   assert.equal(u.protocol, 'codex:');
-  assert.equal(u.searchParams.get('prompt'), '等待 zuoyi-ppt 项目 demo 的 Studio 任务。持续监听直到我明确停止。空闲超时后立即续等，任务回执后返回同一项目和会话。CLI 用 wait --forever，仅保留一个等待进程。整份新稿先读任务里的 creation。优先用原生生图或联网取图并实际放入页面，按角色搭配字体，执行指定动画或应用动画库原理。没有明确静态要求不得用 --static，完成前检查 validate。');
+  assert.equal(u.searchParams.get('prompt'), wakePrompt('demo'));
   assert.equal(u.searchParams.get('path'), '/tmp/中文 目录');
   const [cmd, args] = opener(link, 'win32');
   assert.match(cmd, /System32[\\/]rundll32\.exe$/);
@@ -234,7 +238,7 @@ test('attachments: upload limits, delete rules and the wake route (in-process se
 
     // wake route: prompt for this project, nothing launched when switched off
     const w = (await j('POST', '/projects/lim/codex-wake', {})).body;
-    assert.equal(w.prompt, '等待 zuoyi-ppt 项目 lim 的 Studio 任务。持续监听直到我明确停止。空闲超时后立即续等，任务回执后返回同一项目和会话。CLI 用 wait --forever，仅保留一个等待进程。整份新稿先读任务里的 creation。优先用原生生图或联网取图并实际放入页面，按角色搭配字体，执行指定动画或应用动画库原理。没有明确静态要求不得用 --static，完成前检查 validate。');
+    assert.equal(w.prompt, wakePrompt('lim'));
     assert.equal(w.launched, 'disabled');
     assert.equal(w.auto_send, false);
     assert.equal(new URL(w.link).searchParams.get('path'), home);
@@ -283,6 +287,7 @@ test('attachments over MCP stdio: Codex reads images, PDF pages, Word, Excel, Po
     const env = Object.fromEntries([...block.matchAll(/^(ZPPT_[A-Z_]+) = (".*")$/gm)].map((m) => [m[1], JSON.parse(m[2])]));
     mcp = new Client({ name: 'codex-sim', version: '0' });
     await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [path.join(L.REPO, 'src', 'mcp.js')], env: { ...process.env, ...env, ZPPT_PORT: String(port) }, stderr: 'ignore' }));
+    assert.match(mcp.getInstructions(), /独立内容页[\s\S]*高质量摄影实拍[\s\S]*区分获奖与入选/);
     const raw = (name, args) => mcp.callTool({ name, arguments: args });
     const call = async (name, args = {}) => { const r = await raw(name, args); const v = JSON.parse(r.content[0].text); return r.isError ? { error: v.error } : v; };
     const tools = (await mcp.listTools()).tools.map((t) => t.name);

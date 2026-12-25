@@ -1,6 +1,6 @@
 // HTML-first presenter: renders the live deck (same renderer as the Studio)
 // and plays element motion on the same schedule the PPTX exporter writes.
-import { transitionByKind } from './office-transitions.js';
+import { transitionByKind, linkedMorphSlides, isLinkedMorph, orbitOffsets } from './office-transitions.js';
 import { renderSlide, renderElement, paintBackground, transformOf } from './render.js';
 import { animationNode, schedule, applyAnimation, finalStyle, motionClass } from './motion.js';
 
@@ -97,7 +97,7 @@ function bindTriggers(node,slide) {
 // Draw the slide. Groups up to `step` have been triggered; `animateGroup`
 // plays now (after `offset` ms, the slide transition), earlier groups are
 // shown in the state they leave (exits hidden, emphasis held).
-function draw(animateGroup = -1, offset = 0) {
+function draw(animateGroup = -1, offset = 0, settleEntrances = false) {
   const slide = deck.slides[idx];
   if (!slide) return;
   const node = renderSlide(slide, deck.theme, { assetUrl });
@@ -140,6 +140,7 @@ function draw(animateGroup = -1, offset = 0) {
         continue;
       }
       if (gi > step) { if (motionClass(it.effect) === 'entr') el.classList.add('zm-wait'); continue; }
+      if (settleEntrances && !g.click && motionClass(it.effect) === 'entr') continue;
       const key = `${slide.id}|${it.id}|${it.effect}|${it.start}`;
       if (gi === animateGroup && !reduce) {
         el.classList.add('zm-run');
@@ -166,17 +167,18 @@ const GEOMETRY = new Set(['id', 'x', 'y', 'w', 'h', 'rot', 'morph', 'link', 'mot
 const lookOf = (e) => JSON.stringify(Object.keys(e).filter((k) => !GEOMETRY.has(k)).sort().map((k) => [k, e[k]]));
 const sameLook = (a, b) => lookOf(a) === lookOf(b);
 const translucent = (e) => (e.opacity ?? 1) < 1 || (typeof e.fill === 'object' && e.fill?.stops?.some((st) => (st.opacity ?? 1) < 1));
-function enter(i, { play = false } = {}) {
+function enter(i, { play = false, previous = false } = {}) {
   loopClock.clear();
   triggered.clear();
-  const before = deck.slides[idx], beforeNode = stage.firstElementChild;
+  const origin = idx, before = deck.slides[idx], beforeNode = stage.firstElementChild;
   idx = Math.max(0, Math.min(deck.slides.length - 1, i));
-  const groups = groupsOf(deck.slides[idx]);
+  const slide = deck.slides[idx], groups = groupsOf(slide);
+  const returning = origin > idx && isLinkedMorph(before, slide);
   // A tile has no presenter to click through a blank opening frame.
-  step = !preview && groups.length && groups[0].click ? -1 : 0;
-  const tr = play && !reduce && before && beforeNode && deck.slides[idx].transition?.kind !== 'cut' ? deck.slides[idx].transition : null;
-  draw(step, tr ? tr.duration : 0);
-  if (tr) playTransition(tr, before, beforeNode, stage.firstElementChild);
+  step = previous ? groups.length - 1 : !preview && groups.length && groups[0].click ? -1 : 0;
+  const tr = (play || (previous && returning)) && !reduce && before && beforeNode && slide.transition?.kind !== 'cut' ? slide.transition : null;
+  draw(previous ? -1 : step, tr ? tr.duration : 0, returning);
+  if (tr) playTransition(tr, before, beforeNode, stage.firstElementChild, returning);
   if (preview) autoplay(tr ? tr.duration : 0);
   else armAdvance(tr ? tr.duration : 0);
 }
@@ -203,7 +205,7 @@ function next() {
 // and recolour into their new state (PowerPoint 平滑).
 // both ends write the same transform functions (3D only when either end turns in 3D) so they interpolate
 const box = (e, o = e) => ({ left: `${e.x}px`, top: `${e.y}px`, width: `${e.w}px`, height: `${e.h}px`, transform: e.rot3d || o.rot3d ? transformOf(e, true) : (e.rot ? `rotate(${e.rot}deg)` : 'rotate(0deg)') });
-function playTransition(tr, before, oldNode, newNode) {
+function playTransition(tr, before, oldNode, newNode, returning = false) {
   // Outgoing layers are still visible, but their slide links are no longer active.
   oldNode.inert = true;
   const dur = tr.duration, easing = 'cubic-bezier(.45,.05,.25,1)';
@@ -268,9 +270,11 @@ function playTransition(tr, before, oldNode, newNode) {
   newNode.prepend(oldBg); done(oldBg);
   // A morph must not turn the next page's delayed entrances into a flash.
   // Keep title changes readable even if the agent didn't pair the text boxes.
-  const builds=new Set(groupsOf(slide).flatMap(g=>g.items.filter(m=>motionClass(m.effect)==='entr').map(m=>m.id)));
+  const builds=new Set(groupsOf(slide).flatMap((g, gi) => returning && gi <= step ? [] :
+    g.items.filter(m=>motionClass(m.effect)==='entr').flatMap(m=>m.members || [m.id])));
   const words=e=>e.type==='text'||(e.type==='shape'&&!!(e.text||e.runs?.length));
   const byKey = new Map(before.elements.filter((e) => e.morph).map((e) => [e.morph, e]));
+  const arcs = orbitOffsets(byKey, slide.elements);
   const lowest = new Map(); // old element id -> the lowest node standing for it on the new slide
   for (const el of slide.elements) {
     const n = newNode.querySelector(`[data-id="${CSS.escape(el.id)}"]`);
@@ -283,8 +287,19 @@ function playTransition(tr, before, oldNode, newNode) {
       n.animate(frames,{...opt,fill:'backwards'});
       continue;
     }
+    const arc = arcs.size && arcs.get(el.morph.split('-',3).join('-'));
+    // Add only position keyframes. Rotation, size and text opacity keep
+    // their original tracks on both the incoming and outgoing copies.
+    const travel = frames => {
+      if (!arc) return frames;
+      const positions = arc.map(({offset,dx,dy}) => ({
+        offset, left:(from.x+(el.x-from.x)*offset+dx)+'px', top:(from.y+(el.y-from.y)*offset+dy)+'px',
+      }));
+      return [{...frames[0],offset:0}, ...positions, ...frames.slice(1,-1), {...frames.at(-1),offset:1}]
+        .sort((a,b) => a.offset-b.offset);
+    };
     // the same look (only place / size / turn change): no old copy, or a translucent veil would darken twice
-    if (sameLook(from, el)) { n.animate([box(from, el), box(el, from)], opt); lowest.set(from.id, n); continue; }
+    if (sameLook(from, el)) { n.animate(travel([box(from, el), box(el, from)]), opt); lowest.set(from.id, n); continue; }
     // a translucent element cross-fades; an opaque one covers its fading old copy
     // Distinct words need separate reading time even when they share a morph key.
     const changeText=words(el) && words(from) &&
@@ -297,14 +312,14 @@ function playTransition(tr, before, oldNode, newNode) {
       outgoing.splice(1, 0, { offset: 0.44, opacity: 0 });
     }
     if(builds.has(el.id))for(const frame of incoming)frame.opacity=0;
-    n.animate(incoming, {...opt,fill:'backwards'});
+    n.animate(travel(incoming), {...opt,fill:'backwards'});
     // the old look (colour, text, picture) dissolves on the same path
     const ghost = renderElement(from, deck.theme, { assetUrl, background: before.background || deck.theme.colors.background });
     ghost.inert = true;
     Object.assign(ghost.style, box(from, el));
     n.before(ghost);
     lowest.set(from.id, ghost);
-    ghost.animate(outgoing, opt).finished.then(() => ghost.remove()).catch(() => {});
+    ghost.animate(travel(outgoing), opt).finished.then(() => ghost.remove()).catch(() => {});
   }
   // Old elements without a partner fade out where they stood in the old stack (PowerPoint 平滑),
   // not above everything: an unkeyed full-page photo must not wash over the new slide's shapes.
@@ -321,9 +336,10 @@ function playTransition(tr, before, oldNode, newNode) {
     }else done(ghost);
   });
 }
-function prev() { if (idx > 0) { enter(idx - 1); step = groupsOf(deck.slides[idx]).length - 1; draw(); } }
+function prev() { if (idx > 0) enter(idx - 1, { previous: true }); }
 
 async function startPresentation() {
+  deck = { ...deck, slides: linkedMorphSlides(deck.slides) };
   fit();
   const scene=study==='t041' ? Number(q.get('scene')) : 0;
   if (!library) { enter(Number.isInteger(scene) && scene>0 ? scene : idx); return; }
@@ -343,8 +359,9 @@ async function startPresentation() {
     }
     idx = page;
     step = group;
-    draw(group, tr ? tr.duration : 0);
-    if (tr && oldNode) playTransition(tr, deck.slides[previous], oldNode, stage.firstElementChild);
+    const returning = origin > page && isLinkedMorph(deck.slides[previous], deck.slides[page]);
+    draw(group, tr ? tr.duration : 0, returning);
+    if (tr && oldNode) playTransition(tr, deck.slides[previous], oldNode, stage.firstElementChild, returning);
     return oldNode;
   };
   window.libraryPlayer = libraryPlayer({ stage, slides:deck.slides, from:span.from, to, render,
@@ -427,7 +444,8 @@ async function load() {
     const e = JSON.parse(m.data);
     if (!['add_slide', 'delete_slide', 'move_slide', 'set_slide', 'add_element', 'update_element', 'delete_element', 'set_deck'].includes(e.op)) return;
     const r = await fetch(`/api/projects/${encodeURIComponent(project)}`, { headers: { 'x-zppt-token': TOKEN } });
-    deck = (await r.json()).deck;
+    const updated = (await r.json()).deck;
+    deck = { ...updated, slides: linkedMorphSlides(updated.slides) };
     idx = Math.min(idx, deck.slides.length - 1);
     draw();
   });

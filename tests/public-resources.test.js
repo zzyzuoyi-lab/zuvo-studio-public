@@ -24,15 +24,15 @@ const actor={kind:'human',id:'studio'};
 const mock={src:'assets/photo.jpg',width:2048,height:1152,detail:23,coverage:100,text_zones:[{zone:'左上',ink:'白字',clear:99}]};
 
 test('a public distribution covers every recipe and all referenced files, without a workspace',()=>{
-  assert.equal(publicStudies.length,44);
-  assert.equal(new Set(publicStudies.map(s=>s.id)).size,44);
+  assert.equal(publicStudies.length,60);
+  assert.equal(new Set(publicStudies.map(s=>s.id)).size,60);
   const entries=gallery.index().filter(r=>r.category!=='base');
-  assert.equal(entries.length,41);
+  assert.equal(entries.length,57);
   const slides=[];
   const root='previews/showcase/';
   const notices=read('THIRD_PARTY_NOTICES.md');
   for(const r of entries){
-    const matches=[...new Set(r.sources.map(s=>s.split('@')[0]))].flatMap(k=>manifest[k]||[]);
+    const matches=[...new Set(r.sources.map(s=>/^zuoyi-ppt@T\d{3}$/.test(s)?s.split('@')[1]:s.split('@')[0]))].flatMap(k=>manifest[k]||[]);
     assert.ok(matches.length,r.id);
     for(const entry of matches){
       const bytes=fs.readFileSync(root+entry.id+'.jpg');
@@ -43,8 +43,8 @@ test('a public distribution covers every recipe and all referenced files, withou
       assert.equal(d.slides.length,entry.count);
       slides.push(...d.slides);
       for(const s of d.slides){
-        for(const name of [s.background?.image,...s.elements.flatMap(e=>[e.src,e.poster])].filter(Boolean)){
-          assert.match(name,/^m-[a-f0-9]{14}\.(jpg|webp|mp4)$/);
+        for(const name of [s.background?.image,...s.elements.flatMap(e=>[e.src,e.poster,e.textFill?.type==='picture'?e.textFill.src:null])].filter(Boolean)){
+          assert.match(name,/^m-[a-f0-9]{14}\.(jpg|png|webp|mp4)$/);
           assert.ok(fs.statSync(root+name).size>256);
           if(!name.endsWith('webp'))assert.ok(notices.includes(name),name);
         }
@@ -54,7 +54,7 @@ test('a public distribution covers every recipe and all referenced files, withou
       }
     }
   }
-  assert.equal(slides.length,108);
+  assert.equal(slides.length,131);
 });
 
 test('every new font has a matching original license, pinned checksum and an embeddable face',()=>{

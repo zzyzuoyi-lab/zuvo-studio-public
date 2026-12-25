@@ -38,6 +38,7 @@ export function offlineHtml(source, resolve) {
     for (const el of elements) {
       delete el.provenance; delete el.model3d; delete el.rev; delete el.name;
       if (el.src) el.src=embed(el.src);
+      if (el.textFill?.type==='picture') el.textFill.src=embed(el.textFill.src);
       if (el.poster) el.poster=embed(el.poster);
     }
     return {id,background,transition,elements};

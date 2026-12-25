@@ -146,6 +146,15 @@ function travelMotion(tracks, filter, preset, size, exit) {
     return /^[+-](?:\d+(?:\.\d+)?|\.\d+)$/.test(rest) ? Number(rest) : NaN;
   };
   const dx = offset(x, 'ppt_x'), dy = offset(y, 'ppt_y');
+  const corner = { '2/9':'down-right','2/3':'down-left','2/12':'up-right','2/6':'up-left' }[preset];
+  if(corner){
+    const d=Math.round(Math.abs(dx*size.w));
+    require((dx<0)===corner.endsWith('right') && (dy<0)===corner.startsWith('down') &&
+      Math.abs(Math.abs(dx*size.w)-d)<=size.w/20000+1e-8 && Math.abs(Math.abs(dy*size.h)-d)<=size.h/20000+1e-8,
+      '斜向滑入的两轴位移不匹配');
+    const reverse={'down-left':'up-right','down-right':'up-left','up-left':'down-right','up-right':'down-left'};
+    return {effect:exit?'drift-out':'drift',direction:exit?reverse[corner]:corner,distance:d};
+  }
   const directions = { '42/0': 'up', '47/0': 'down', '2/2': 'left', '2/8': 'right' };
   const direction = directions[preset];
   require(direction && (direction === 'up' ? dx === 0 && dy > 0

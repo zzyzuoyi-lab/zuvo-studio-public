@@ -40,7 +40,7 @@ export async function previewChart(element) {
   }
 }
 
-export function screenshotSlide({ port, token, project, slide, width = 1280, height = 720 }) {
+export function screenshotSlide({ port, token, project, slide, width = 1280, height = 720, signal }) {
   const chrome = findChrome();
   if (!chrome) return Promise.reject(new Error('no Chrome/Edge/Chromium found; set ZPPT_CHROME'));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zppt-shot-'));
@@ -48,11 +48,11 @@ export function screenshotSlide({ port, token, project, slide, width = 1280, hei
   const url = `http://127.0.0.1:${port}/render?project=${encodeURIComponent(project)}&slide=${encodeURIComponent(slide)}&token=${encodeURIComponent(token)}`;
   const args = ['--headless=new', '--disable-gpu', '--no-sandbox', '--hide-scrollbars', `--user-data-dir=${path.join(dir, 'profile')}`, `--window-size=${width},${height}`, '--virtual-time-budget=3000', `--screenshot=${out}`, url];
   return new Promise((resolve, reject) => {
-    execFile(chrome, args, { timeout: 30000 }, (err) => {
+    execFile(chrome, args, { timeout: 30000, windowsHide:true, signal }, (err) => {
       try {
         if (!fs.existsSync(out)) return reject(err || new Error('screenshot failed'));
         resolve(fs.readFileSync(out));
-      } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+      } finally { fs.promises.rm(dir,{recursive:true,force:true,maxRetries:3}).catch(()=>{}); }
     });
   });
 }

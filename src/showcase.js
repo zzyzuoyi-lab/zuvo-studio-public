@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const mediaName = /^m-[0-9a-f]{14}\.(jpg|webp|mp4)$/;
+const mediaName = /^m-[0-9a-f]{14}\.(jpg|png|webp|mp4)$/;
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 function available(file) {
   const stat = fs.lstatSync(file, { throwIfNoEntry: false });
@@ -32,7 +32,7 @@ export function createShowcase(root, home) {
             const { slides } = read(json);
             if (!Array.isArray(slides) || !slides.length || slides.length !== entry.count) continue;
             const refs = new Set(slides.flatMap(s => [s.background?.image,
-              ...s.elements.flatMap(e => [e.src, e.poster])]).filter(Boolean));
+              ...s.elements.flatMap(e => [e.src, e.poster, e.textFill?.type==='picture'?e.textFill.src:null])]).filter(Boolean));
             const assets = new Map();
             for (const name of refs) {
               if (typeof name !== 'string' || !mediaName.test(name)) break;

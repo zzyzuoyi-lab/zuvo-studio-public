@@ -333,11 +333,13 @@ function elementPanel(id) {
       stylePicker('字效', lettering,
         props => set({ ...(e0.titleArt?{titleArt:null}:{}),textFill:null, textOutline:null, ...props }),
         () => set({ ...(e0.titleArt?{titleArt:null}:{}),textFill:null, textOutline:null })),
+      row(h('button','btn sm picture-lettering','图片填字…'), h('button','btn sm stripe-lettering','透底横纹')),
       e0.textOutline ? color('字边颜色', () => el().textOutline?.color || 'FFFFFF',
         v => set({textOutline:{...el().textOutline,color:v}})) : null,
       e0.textOutline ? num('字边宽度', () => el().textOutline?.width || 1,
         v => set({textOutline:{...el().textOutline,width:v}}), {min:.1,max:24,step:.1}) : null,
-      color('颜色', () => el().color || theme.colors.text, (v) => set({ color: v })),
+      color('颜色', () => el().color || theme.colors.text, (v) => set({ color: v,
+        ...(el().textFill?.type==='stripes'?{textFill:{type:'stripes',color:v}}:{}) })),
       row(
         seg([{ v: true, icon: '<b>B</b>', title: `加粗 ${MOD}+B`, toggle: true, off: false }], () => !!el().bold, (v) => set({ bold: v })),
         seg([{ v: true, icon: '<i>I</i>', title: '斜体', toggle: true, off: false }], () => !!el().italic, (v) => set({ italic: v })),
@@ -349,6 +351,9 @@ function elementPanel(id) {
       ),
       e0.runs ? h('p', 'insp-tip', '这段文字里有单独设置样式的部分，局部样式优先。双击画布上的文字可逐字修改。') : null,
     ));
+    out.at(-1).querySelector('.picture-lettering').onclick=()=>A.pictureLettering(id);
+    out.at(-1).querySelector('.stripe-lettering').onclick=()=>set({titleArt:null,textOutline:null,
+      textFill:{type:'stripes',color:el().color||theme.colors.text}});
     if(e0.type==='text'){
       const title=bgBtn('标题样式与字体',()=>$('[data-ins=cover]').click());
       out.at(-1).querySelector('.font-launcher')?.after(title);
@@ -525,6 +530,7 @@ function elementPanel(id) {
   if (cur0) {
     if (cur0.effect === 'drift' || cur0.effect === 'drift-out') {
       motionKids.push(seg([{ v: 'up', text: '↑ 上' }, { v: 'down', text: '↓ 下' }, { v: 'left', text: '← 左' }, { v: 'right', text: '→ 右' }], () => m()?.direction || 'up', (v) => setM({ direction: v }), { label: '方向' }));
+      motionKids.push(seg([{v:'up-left',text:'↖ 左上'},{v:'up-right',text:'↗ 右上'},{v:'down-left',text:'↙ 左下'},{v:'down-right',text:'↘ 右下'}],()=>m()?.direction,v=>setM({direction:v}),{label:'斜向'}));
       const distLabel = () => { const d = m()?.distance; return typeof d === 'number' ? 'custom' : (d || 'short'); };
       motionKids.push(seg([{ v: 'short', text: '短' }, { v: 'medium', text: '中' }, { v: 'long', text: '长' }, { v: 'custom', text: '自定义' }], distLabel, (v) => setM({ distance: v === 'custom' ? driftPx(m() || {}) : v }), { label: '距离' }));
       if (typeof cur0.distance === 'number') motionKids.push(row(num('位移', () => (typeof m()?.distance === 'number' ? m().distance : driftPx(m() || {})), (v) => setM({ distance: Math.round(Math.min(640, Math.max(8, v))) }), { step: 8, unit: 'px', min: 8, max: 640 }), h('span')));

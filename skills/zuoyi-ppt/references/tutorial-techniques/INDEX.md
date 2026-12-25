@@ -1,6 +1,6 @@
 # 教程技法索引（自动生成，勿手改）
 
-由 `node scripts/learning/build-recipe-index.mjs` 从各 recipe 文件生成。共 43 个 recipe。
+由 `node scripts/learning/build-recipe-index.mjs` 从各 recipe 文件生成。共 59 个 recipe。
 
 **这是路由表，不是技法本身。** 选中后必须用 `zppt_load_recipes` 读取完整步骤，拿到 `load_token` 才能写进设计计划。
 没有匹配项时用 `base.layered-page-foundation`，并在计划的 `gaps` 里写明缺的技法。
@@ -44,16 +44,31 @@
 
 | id | 技法 | 适用页 | 状态 | 来源 | 一句话 |
 |---|---|---|---|---|---|
+| `motion.book-spine` | 书脊对开 | content, process | implemented | zuoyi-ppt@T109 | 从书脊往两边展开两张画页，注解逐行跟进。先见近岸，再见远岸。 |
+| `motion.cloud-shoulder` | 云肩分题 | cover, chapter | implemented | zuoyi-ppt@T102 | 云肩自上而下打开。主体先立住，两组题字从左右往中轴收，尖角下的题注和两根细线由中间向外铺开。 |
+| `motion.corner-converge` | 四角入画 | cover, chapter | implemented | zuoyi-ppt@T101 | 保持画心稳定。梅枝、飞鸟和两岸芦苇从四个画外角落错时斜入，两侧题字从外向内显露，印章最后落下。 |
 | `motion.cutout-window-pan` | 几何镂空窗 + 窗后图片慢移（动态镂空） | cover, chapter, image-text | implemented | T011@0:10-0:41 | 固定几何镂空窗和标题，下层图片以约 100 px/s 向右平移。根据窗的可见区域计算出血。 |
 | `motion.dot-trail-path-timeline` | 光点串沿路流动的时间轴（自定义曲线路径 + 逐点微延迟） | timeline, process, cover | implemented | T016@0:08-1:31 | 背景图里的一条路 / 河就是时间轴；20–40 个白色小圆点叠在起点，沿同一条自定义曲线匀速走 8–12 s，每个比前一个晚 10–20 ms 出发形成拖尾光；节点文字在光点经过时依次出现。 |
+| `motion.flower-reveal` | 花窗破框 | cover, chapter | implemented | zuoyi-ppt@T103 | 花窗由近到远收定，枝梢斜入。前景越过上沿，四字按错落位置交替落笔。 |
+| `motion.frieze-reading` | 横窗展读 | cover, chapter | implemented | zuoyi-ppt@T104 | 先横向展景，再沿竖列落题。把主体、横窗和下方小题绑在一条局部中线上。 |
+| `motion.ink-lettering` | 字里生山 | cover, chapter | implemented | zuoyi-ppt@T106 | 沿字腔横扫连续山色，前景从底边升起，主体最后压住少量笔画。 |
+| `motion.light-strip` | 逐格追光 | content, process | implemented | zuoyi-ppt@T112 | 按时间从左至右显出四张摄影画面。节点与时刻跟随照片落定，收束到末行。 |
 | `motion.mask-hole-zoom-reveal` | 镂空遮罩放大旋转揭示（墨迹圆环开场） | cover, chapter | implemented | T001@0:15-1:22 | 墨迹孔与遮罩同心，以 3.5 s 线性放大到 8 倍并转一周，1.25 s 起遮罩和标题交叉淡变。 |
 | `motion.ocean-video-finale` | 海上收束 · 全幅视频与延迟题字 | ending, closing, chapter, cover | verified | T042@0:00-0:06.77; T042@0:06.77-0:13.40 | 让满版视频先行，角落小字先淡入，留出约两秒半再浮现题字。用主体的航向和波峰引导视线，最后留两秒读完。 |
+| `motion.orbit-relay` | 开环接力 | content, process | implemented | zuoyi-ppt@T108 | 开口弧从左到右接力，圆窗照片随后放大，站点名称停在圆的下沿。 |
 | `motion.parallax-glass-split` | 视差玻璃斜条分开揭示标题 | cover, chapter, ending | implemented | T006@0:10-1:48 | 三对背景填充斜板从外向内依次起动，各移动四分之一页宽。标题在板上方独立淡入，形成先开空间、再读标题的两拍。 |
 | `motion.phone-frame-zoom-through` | 手机样机穿屏开场（大白片挖屏幕孔 + 陀螺旋 90° + 放大穿过） | cover, chapter | implemented | T030@0:05-1:05 | 屏幕孔和手机框同心，先用 2 s 同转 90°，再用 4 s 同步线性放大至 4 倍，标题在第 4 秒起淡入。 |
+| `motion.photo-deal` | 相纸分展 | content, process | implemented | zuoyi-ppt@T113 | 中间相纸先落稳，两侧相纸由中心向外滑开。内层比外层早到，图与边框同速。 |
 | `motion.poem-wall-parallax` | 竖排诗句墙双层视差平移 | cover, chapter, ending | implemented | T015@0:09-0:57 | 两层竖排文字同向匀速移动，前景约 85 px/s。后景更淡、更宽，其速度为设计推断。 |
 | `motion.progress-bar-open` | 进度条开场（匀速角色 + 同步擦除文字） | cover, chapter | implemented | T009@0:07-0:56 | 一根浅色圆角进度条，角色沿直线路径匀速从左走到右，条里的副标题以相同时长向右擦除，像加载完成；下一页用平滑把形状和角色延续成内容页。 |
+| `motion.proof-index` | 局部接读 | content, process | implemented | zuoyi-ppt@T111 | 主图先定，三幅细节从上到下依次接入。对应的讲解与局部图配对出现。 |
+| `motion.ridge-climb` | 循坡登高 | content, process | implemented | zuoyi-ppt@T114 | 每张照片朝右上方前进一步，沿斜坡依次停住，站名随后向上擦出。 |
 | `motion.rotating-mask-window` | 动态遮罩窗口（同色带孔遮罩循环陀螺旋 + 图片呼吸缩放） | chapter, image-text, profile | implemented | T033@0:08-0:57 | 同色大圆内挖 45° 圆角方孔，20 s 一圈。下层照片用 1.6 s 缩到 90% 再自动反向，两层循环。 |
 | `motion.scroll-unroll-video` | 卷轴展开视频开场（背景填充遮盖 + 劈裂退出 + 两轴外移） | cover, chapter | implemented | T036@0:11-0:56 | 背景填充板 3.3 s 向两侧劈裂退出，左右卷轴同时匀速向外移动 552 px，用时 2.9 s。保留下层画面。 |
+| `motion.slice-territory` | 扇面与分区 | content, process | implemented | zuoyi-ppt@T110 | 左侧先揭开扇区再亮出比例，右侧分区按水平位置依次点亮，末尾再给出图例与结论。 |
+| `motion.stamp-platform` | 印落菱台 | content, process | implemented | zuoyi-ppt@T115 | 先铺菱台，再压下编号印章，画面沿印章中轴向下展开，三栏错时接力。 |
+| `motion.sundial-flight` | 日轮归鸟 | cover, chapter | implemented | zuoyi-ppt@T107 | 圆日从高处缓落，横纹大字随水岸升起，三只鸟沿弧线错时滑行。 |
+| `motion.terrace-couplet` | 立景展笺 | cover, chapter | implemented | zuoyi-ppt@T105 | 由下往上铺开透视台，主体保持直立。两边各三列竖文从内向外成对展开，避开主体轮廓。 |
 | `motion.text-stencil-cinema-open` | 年份字形镂空电影开场（字孔遮罩 + 视频推近 + 上下黑边） | cover | implemented | T029@0:26-1:49 | 字形孔先透出画面，0.47 s 起撤罩，0.65 s 起标题显现，0.84 s 起上下各 64 px 的黑边匀速入画。 |
 
 ## transition
@@ -65,6 +80,7 @@
 | `transition.diamond-stack-counter-rotate` | 三层同心菱形窗反向旋转（背景填充 + 平滑） | cover, chapter, image-text | implemented | T021@0:08-0:51 | 3 个同心正方形（大 / 中 / 小）转约 45° 成菱形，幻灯片背景填充 + 居中柔影；左侧黑色渐变放文字和主色胶囊标签；下一页换背景，最上与最下层朝一个方向转、中间层反向转，平滑切换。 |
 | `transition.digit-stencil-roll` | 数字镂空滚动（白板数字孔 + 底图 + 平滑） | cover, chapter, data | implemented | T025@0:08-1:30 | 4 列「白板挖出 1–9、0 数字孔」叠在一张照片上，只露中间一行；下一页各列上下移动到目标数字（如 0000 → 2026），平滑 = 机械计数器滚动，数字笔画里透出照片。 |
 | `transition.gear-window-morph` | 齿轮镂空窗 + 平滑转动（背景填充齿轮） | chapter, image-text, list | implemented | T017@0:07-0:44 | 3 个大小不一、咬合的齿轮用幻灯片背景填充 + 白色细边 + 柔和阴影，叠在整页照片上；左侧黑色渐变放文字；每页换背景并让齿轮各转不同角度，平滑切换。 |
+| `transition.lens-rail` | 移环换景 | gallery, chapter | implemented | zuoyi-ppt@T116 | 三幅小景固定在同一基线上，点任一景，描边圆环沿图窗滑动，大图和题注同步换景。首景也设置平滑，支持来回点选。 |
 | `transition.orbit-toc-rotate` | 圆周目录转盘（编号沿大圆转动 + 中心图微转） | toc, chapter | implemented | T023@0:05-1:05 | 页面底部中心放一个只露上半的主体图（花、产品、徽章），外套一个大的细线圆（线色取主体色）；目录项（渐变小圆编号 + 标题）沿圆周等角排列；每页整体向左转一格让当前项到顶部，主体图同时微转，平滑切换。 |
 | `transition.photo-ring-segment-rotate` | 七段图片圆环滚动目录（环形扇段裁图 + 平滑） | toc, chapter | implemented | T028@0:31-7:50 | 圆环切成 7 段，每段装一张照片；目录页居中，章节页圆环移到左侧半出页面并转到当前段朝右、当前段同心放大突出，背景和文字换成该章；平滑 1 s。 |
 | `transition.photo-stack-dot-nav` | 多图叠放 + 竖向圆点导航（平滑多图展示） | gallery, image-text | implemented | T032@0:07-1:52 | 背景 = 当前照片 + 黑色 60 % 透明罩；左侧细白竖线串 4 个白圆点，半透明大圆标出当前项；中间标题 + 介绍；右侧 4:5 圆角照片由大到小排开。每页指示圆下移一格、文字上移换段、首图落出画面、其余前移变大，平滑。 |

@@ -296,7 +296,16 @@ export function openMenu(items, at, { align = 'start', className = '' } = {}) {
     b.disabled = !!it.disabled;
     b.innerHTML = `<span class="mi-icon">${it.icon || ''}</span><span class="mi-label">${esc(it.label)}</span>${it.hint ? `<span class="mi-hint">${esc(it.hint)}</span>` : ''}${it.kbd ? `<kbd>${esc(it.kbd)}</kbd>` : ''}`;
     b.onclick = () => { closeMenu(); it.fn?.(); };
-    m.appendChild(b); buttons.push(b);
+    if(it.userText)b.querySelector('.mi-label').dataset.user='';
+    if(it.title)b.title=it.title;
+    buttons.push(b);
+    if(it.action){
+      const row=document.createElement('div'),a=document.createElement('button');
+      row.className='menu-row';a.className='menu-action';a.type='button';
+      a.title=it.action.label;a.setAttribute('aria-label',it.action.label);a.innerHTML=it.action.icon;
+      a.onclick=()=>{closeMenu();it.action.fn();};
+      row.append(b,a);m.appendChild(row);
+    }else m.appendChild(b);
   }
   m.style.left = '0px'; m.style.top = '0px';
   m.classList.add('on');

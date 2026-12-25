@@ -3,6 +3,38 @@ import { $, $$, S, api, esc, openSheet, toast, view } from './core.js';
 import { gotoSlide } from './actions.js';
 import { I } from './icons.js';
 
+const reviews=new Map();
+export async function reviewQuality({automatic=false,exportId,revision}={}){
+  const project=S.projectId;
+  if(!project || !view()?.slides.length)return;
+  await S.store.settle();
+  if(S.projectId!==project)return;
+  revision??=view().revision;
+  const open=async report=>{
+    const {showQuality}=await import('./quality.js');
+    if(project===S.projectId&&view().revision===report.revision)showQuality(report);
+    else toast('文稿已变更，请重新审查。');
+  };
+  const key=project+'@'+revision;
+  let running=reviews.get(key);
+  if(!running){
+    running=api('/projects/'+encodeURIComponent(project)+'/quality',{method:'POST',
+      headers:{'x-zppt-client':'studio'},body:JSON.stringify({revision,exportId})});
+    reviews.set(key,running);
+    running.finally(()=>reviews.delete(key)).catch(()=>{});
+  }
+  if(!automatic)toast('正在用 PowerPoint 逐页渲染并核对导出文件…',{ms:120000});
+  try{
+    const report=await running;
+    if(project!==S.projectId||view()?.revision!==revision)return;
+    const n=report.pages.filter(p=>p.issues.length).length;
+    const label=report.error?'实际渲染未完成':n?n+' 页需复核':'自动检查完成';
+    const busy=$('#sheet.on');
+    if(!automatic&&!busy){$('#toast').classList.remove('on');await open(report);}
+    else toast('PPT 质量审查 · '+label,{ms:10000,action:{label:'查看报告',fn:()=>open(report)}});
+  }catch(e){if(S.projectId===project)toast('审查未完成，'+e.message,{kind:'err'});}
+}
+
 function auditSheet(r,project,goTimeline) {
   const {pages,readback,revision,notes}=r.audit;
   const count=field=>pages.reduce((n,p)=>n+(p[field]?.effects||0),0);
@@ -33,6 +65,7 @@ export function deliverySheet({exportDeck,goTimeline}) {
   if (!view()?.slides.length) return toast('请先添加页面。');
   const project=S.projectId;
   const options=[
+    ['quality',I.check,'PPT 质量审查','实测','用 PowerPoint 渲染，比较页面和参考图，检查图表、边界及可编辑对象'],
     ['pptx',I.download,'可编辑文稿','PPTX','文字可改，保留图形和动画。跨设备展示题字建议选「保留标题字形」'],
     ['pdf',I.type.text,'导出 PDF','PDF','每页一张，保留字体与画面。视频使用封面或首帧'],
     ['outline',I.type.text,'保留标题字形','PPTX','将支持的内置短标题转为可缩放形状，标题改字请回 Studio'],
@@ -49,6 +82,7 @@ export function deliverySheet({exportDeck,goTimeline}) {
   const choices=$$('[data-delivery]',host);
   choices.forEach(b=>b.onclick=async()=>{
     const kind=b.dataset.delivery;
+    if(kind==='quality'){close();return reviewQuality();}
     if(kind==='pptx'){close();return exportDeck();}
     choices.forEach(x=>x.disabled=true);
     status.textContent=kind==='pdf'?'正在生成 PDF 并核对页数…':kind==='audit'?'正在重新打开并核对导出文件…':'正在打包本地媒体…';

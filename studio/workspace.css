@@ -13,7 +13,22 @@
 .top .proj #brand {color:var(--accent)}
 .top .proj #brand svg{color:inherit}
 .top .zuvo-brand {font-size:14px;font-weight:660;letter-spacing:-.25px}
-.top #projName {max-width:12vw;overflow:hidden;text-overflow:ellipsis}
+.top #projName {max-width:min(31vw,430px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top #projBtn {min-width:0}
+.top #renameDeck {color:var(--dim);padding:6px;display:grid;place-items:center;border-radius:6px}
+.top #renameDeck:hover {color:var(--text);background:var(--raise-2)}
+.top #deckTitle[hidden],.no-project #renameDeck,.top-l.renaming #renameDeck,.top-l.renaming #projName,.top-l.renaming #projChev{display:none}
+.proj-menu {max-height:calc(100vh - 78px);max-width:calc(100vw - 20px);width:338px;overflow-y:auto}
+.proj-menu .menu-row{display:flex;align-items:center;gap:2px}
+.proj-menu .menu-item {height:36px;min-width:0}
+.proj-menu .menu-row .mi-label {min-width:0;overflow:hidden;text-overflow:ellipsis}
+.proj-menu .menu-row .mi-hint{flex:none}
+.proj-menu .menu-action{width:32px;height:32px;display:grid;place-items:center;flex:none;color:var(--dim);border-radius:6px}
+.proj-menu .menu-action:hover,.proj-menu .menu-action:focus-visible,.btn.project-trash {color:#ffaaa8;background:#d5484924}
+.project-confirm-name{overflow-wrap:anywhere;margin:12px 0;font-weight:600}
+.trash-scroll{max-height:55vh;overflow:auto}
+.trash-item{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.trash-item b{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .top .title-input {color:#dce0ec;min-width:56px}
 #commands {font-size:11px;font-weight:500;letter-spacing:.05em;color:var(--dim);background:transparent}
 .top .btn,.lang-switch,.btn,.composer-box,.sheet-card,.thumb .frame {transition:background .14s,color .14s,box-shadow .14s}
@@ -161,7 +176,8 @@
   :lang(zh-CN) #insertBar [data-ins=bg]::after {content:'背景'}
 }
 @media(max-width:1180px) {
-  #commands,#projName,.top .slash {display:none}
+  #commands {display:none}
+  .top #projName{max-width:17vw}
   .top {padding:0 9px}
   #app {--panel:306px;--rail:145px}
 }

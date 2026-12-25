@@ -9,6 +9,21 @@ node bin/zppt.js component <project> <slide> <kind> --id p4_cmp --direction deep
 
 The result is one batch. Every element is named `<id>_<role><n>` and shares `group: <id>`, and its `role` says what it is (scene-graph.md). Adjust it afterwards with `update_element` on those ids. Do not rebuild a component just to change one value.
 
+## Framing a subject and setting type
+
+Search `zppt_list_components` for `取景与题字` or `古风`. Query a single kind to see its picture slots and member indices. Choose the spatial relationship first. The examples use a crane. Replace it and all example words with the subject and copy for this deck.
+
+| Need | Combination | Placement |
+|---|---|---|
+| A distinctive silhouette | `mix-landscape-flower` | Keep the base inside the window and let the top break its outline. |
+| A landscape with a caption | `mix-landscape-long` | Centre the caption under the window and let the four characters fill the other side. |
+| A short title with a natural two-word break | `mix-landscape-split` | Place the words behind the subject and preserve the identifying strokes. |
+| A freestanding object with a visible foot | `mix-landscape-stage` | Tilt only the ground plane. Use six short columns, ordered right to left, around the subject. |
+| A wide band of open sky | `mix-landscape-mask` | Fill a single line with one continuous image. Put the subject in front. |
+| A silhouette against a sunset | `mix-landscape-sun` | Centre the disc behind the subject. Keep the horizontal gaps in the letters transparent. |
+
+Use the slots shown for that combination. `data.subject` takes a transparent PNG. `data.landscape` and `data.foreground` take project PNG or JPEG assets. `data.title` takes four characters. Use `data.value` for Latin lettering and `data.items[index]` to override individual members. For a wider subject or a longer headline, insert only the relevant parts and rearrange them. Review the result at slide size and thumbnail size. Every text box stays editable.
+
 ## 1. Relationship → component
 
 | The content is… | Component | Not this |

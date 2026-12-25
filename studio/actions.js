@@ -460,6 +460,17 @@ export function findImage({ replace = null } = {}) {
     insertElement('image', { type: 'image', src: res.src, w, h, fit: 'cover', alt: item.title || '', provenance: res.provenance });
   });
 }
+export async function pictureLettering(id) {
+  const target=store();
+  const file=await pickFile('image/png,image/jpeg');
+  if(!file||target!==store())return;
+  try {
+    if(!['image/png','image/jpeg'].includes(file.type))throw Error('请选择 PNG 或 JPEG 图片。');
+    const {src}=await uploadImage(file);
+    if(target!==store()||!curSlide()?.elements.some(e=>e.id===id&&!e.locked))return;
+    target.commit([{op:'update_element',element_id:id,props:{titleArt:null,textFill:{type:'picture',src},textOutline:null}}],'图片填字');
+  }catch(e){toast(e.message,{kind:'err'});}
+}
 export async function replaceImage(id) {
   const file = await pickFile('image/*'); if (!file) return;
   try {

@@ -78,7 +78,7 @@ test('parts keep the inspected anchors and relocate the heading away from pins',
   assert.deepEqual(q.warnings,[]);
   assert.throws(()=>propose(fresh(),{purpose:'parts',parts:[parts[0],parts[0]],body:undefined}),{code:'LABEL_COLLISION'});
 });
-test('stable drawer geometry, timeline cues, metric units, and user-requested static slides',()=>{
+test('horizontal chapter progress, timeline cues, metric units, and user-requested static slides',()=>{
   let d=fresh();
   const tabs=['森林','山脊','日落'];
   const seq=(i,opts={})=>propose(d,{purpose:'sequence',slide_id:'s'+i,active:i,tabs,
@@ -87,8 +87,15 @@ test('stable drawer geometry, timeline cues, metric units, and user-requested st
   d=apply(d,first);
   assert.throws(()=>seq(2,{active:1}),{code:'INVALID'});
   assert.throws(()=>seq(2,{assets:[pictures[0].src]}),{code:'INVALID'});
-  d=apply(d,seq(2));
+  const second=seq(2);
+  assert.notEqual(first.recipe,second.recipe);
+  assert.ok([first,second].every(p=>['motion.cutout-window-pan','motion.parallax-glass-split'].includes(p.recipe)));
+  d=apply(d,second);
   d=apply(d,seq(3));
+  const marks=d.slides.map(s=>s.elements.find(e=>e.morph==='progressHead'));
+  assert(marks.every((m,i)=>m.y===marks[0].y && (!i||m.x>marks[i-1].x)));
+  assert(d.slides.every(s=>s.elements.every(e=>e.morph!=='drawer')));
+  assert.ok(demonstrates(second.recipe,new Set(['s2']),d.slides));
   assert.ok(demonstrates(first.recipe,new Set(['s1','s2','s3']),d.slides));
   const opts={purpose:'timeline',steps:tabs.map(label=>({label,detail:'下一处观景点'})),body:undefined};
   const roadmap=apply(d,propose(d,opts)).slides.at(-1);
