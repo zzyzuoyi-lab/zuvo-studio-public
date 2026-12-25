@@ -172,7 +172,9 @@ test('API visual brief stays local, cannot inject operations or substitute files
   const mock=async(_url,opts)=>{
     assert.ok(!opts.body.includes(photo.subarray(0,45).toString('base64')));
     assert.ok(!opts.body.includes('assets/mountain-'));
-    const msg={summary:'New title',ops:[{op:'compose_visual',brief:request}]};
+    const msg={summary:'New title',ops:[{op:'compose_visual',brief:request},
+      {op:'add_component',kind:'part-step',id:'lineA',slide_id:'a',data:{x:24,y:640,w:225}},
+      {op:'add_component',kind:'part-chevrons',id:'lineB',slide_id:'a',data:{x:253,y:646,w:64}}]};
     return Response.json({choices:[{message:{content:JSON.stringify(msg)}}]});
   };
   const a=new ApiAgent(mock,async(project,assets)=>{

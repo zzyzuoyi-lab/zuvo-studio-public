@@ -5,6 +5,7 @@ import {directionReview} from '../../studio/visual-review.js';
 import { compositionIssues, covered, designContract } from './delivery.js';
 import path from 'node:path';
 import { motionsOf, schedule } from '../../studio/motion.js';
+import { componentRule } from './component-evidence.js';
 import { resolveType } from '../../studio/fonts.js';
 import { imageSize } from '../export/effects.js';
 
@@ -24,7 +25,7 @@ const oneFace = text => /只用一种字体|统一(?:用|使用).{1,16}(?:字体
 export function creativeBrief(job, choice) {
   const text = briefFor(job);
   return {
-    requirements:designContract,
+    requirements:designContract,components:componentRule,
     cover:'首页 2–12 字短标题可用 title_art。gold 为鎏金榜书，snow 为白墨，ember 为赤金行草，ink 为深墨，silver 为银锋，horizon 为居中科技题名。让笔势与大幅主图共同构图，较长的解释单独放在副标题。',
     composition:'可用 zppt_compose_visual 将本项目的主图和文案排成可编辑页面。按题材选字体，标明主体位置，用实测留白构图。数据页给出已核实数值和单位，部件说明用实图引线，连续章节联动主图和左侧导航，里程碑按路程安排入场。逐步写入、看图、复查，保留用户选定的字体与动画。',
     visual_review:'先用 zppt_visual_review 比较候选主图的纹理与文字落点。完成构图后按页检查真实字体边界、局部对比度、景别重复及动画焦点，随后逐页看渲染。每批最多 8 项。',

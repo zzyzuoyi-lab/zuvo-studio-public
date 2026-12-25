@@ -167,12 +167,21 @@ server.registerTool('zppt_chart_design', {
 }));
 
 server.registerTool('zppt_list_components', {
-  description: 'List page components and art directions. Each component turns content into editable elements with stable ids (<id>_<role><n>), a shared group (select/move/scope as one) and choreographed motion. Read the zuoyi-ppt skill references/components.md to choose one.',
-  inputSchema: {},
-}, wrap(async () => { const r = await api().components(); return ok({ kinds: r.kinds, catalog: r.catalog, directions: Object.fromEntries(Object.entries(r.directions).map(([k, d]) => [k, { name: d.name, summary: d.summary }])) }); }));
+  description: 'List editable built-ins including part-* static motifs. Combine at least two different kinds on one page of each new deck via zppt_add_component. Each component turns content into editable elements with stable ids (<id>_<role><n>), a shared group (select/move/scope as one) and choreographed motion. Read the zuoyi-ppt skill references/components.md to choose one.',
+  inputSchema: {query:z.string().max(90).optional().describe('Filter by keyword, page code or a specific kind. Use a precise kind for full slots and composition members.')},
+}, wrap(async ({query=''}) => {
+ const r=await api().components(),key=query.trim().toLowerCase();
+ const kinds=r.kinds.filter(k=>!key||[k,r.catalog[k].name,r.catalog[k].usage,r.catalog[k].relation,r.catalog[k].source,...r.catalog[k].examples||[]].join(' ').toLowerCase().includes(key));
+ const catalog=Object.fromEntries(kinds.map(k=>{
+   const x=r.catalog[k];
+   if(kinds.length<=8||!k.startsWith('mix-')&&!k.startsWith('part-'))return [k,x];
+   return [k,{name:x.name,relation:x.relation,source:x.source,width:x.width,height:x.height}];
+ }));
+ return ok({kinds,catalog,directions:Object.fromEntries(Object.entries(r.directions).map(([k,d])=>[k,{name:d.name,summary:d.summary}]))});
+}));
 
 server.registerTool('zppt_add_component', {
-  description: 'Build a component from data and apply it to a slide in one batch. kind and data slots: see zppt_list_components. id = short instance id, e.g. "p3_kpi" '
+  description: 'Build a component with verified catalog origin. New decks require two distinct kinds visible on the same slide. Small part-* overlays support data.x/y/w, title, ink, accent and preserve the background by default. kind and data slots: see zppt_list_components. id = short instance id, e.g. "p3_kpi" '
     + '(elements become p3_kpi_title, p3_kpi_kpi_value1 …). Omit direction to follow the deck, or choose a direction id from the component catalog. add_slide:true creates the slide first. '
     + 'Sets the slide background from the direction unless background:false. Use as one stage, await the receipt before editing its ids. Do not bundle unrelated content.',
   inputSchema: {

@@ -1,4 +1,4 @@
-# Zuvo Studio 1.0
+# Zuvo Studio 1.3.0
 
 [![观看《四时之书》配乐版。实机演示选区改稿、动画编排和交互放映。](docs/media/zuvo-preview.webp)](https://zzyzuoyi-lab.github.io/zuvo-studio-public/)
 
@@ -6,9 +6,20 @@
 
 Zuvo Studio 是一款面向 Windows 的 PPT 创作工具。你可以直接在画布上编辑文字、图表和动画，也可以框选对象，把修改交给 Agent。每一步都能在同一份文稿里预览和撤销，导出后可在 PowerPoint 中继续编辑。
 
-**1.0 公开版** · [MIT 开源](LICENSE) · Windows x64 桌面版 / Lite 浏览器版 · zuoyi-ppt Skill 0.8.0
+**1.3.0 公开版** · [MIT 开源](LICENSE) · Windows x64 桌面版 / Lite 浏览器版 · zuoyi-ppt Skill 0.8.0
 
-[下载 1.0](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/tag/v1.0) · [启动和升级](#windows-客户端) · [原生图表](#charts-图表库) · [源码运行](#运行源码) · [MCP 接入](#mcp-接入) · [测试](#测试)
+[下载 1.3.0](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/tag/v1.3.0) · [启动和升级](#windows-客户端) · [原生图表](#charts-图表库) · [源码运行](#运行源码) · [MCP 接入](#mcp-接入) · [测试](#测试)
+
+## 1.3.0 新增静态技法
+
+在画布上方打开 **设计库 → 静态技法**。Windows 安装版、便携版和 Lite 版均内置完整案例和配图。
+
+- **组合技法**有 74 个图文案例。按图文、陈列、流程、数据或关系筛选，点开后查看组件如何对齐、叠放和连接。可以插入整组，也可以新建示例页。
+- **独立组件**有 59 项。可单独选用渐隐箭头、发光标题牌、错角文件、证书墙、分区地图等。试换配色后插入，文字、形状和照片仍可编辑。整次插入支持一步撤销。
+- **逐页索引**收录 121 份样本的 2,274 页匿名版式记录。每份稿件有一条观察，可跳到相近案例。草图只展示空间关系，复杂图形和整图页面会简化。
+- **Agent 新稿检查**要求至少一页同时保留两种不同的可见内置组件。可以自由搭配，也可以用内置组合。只写组名、重复同类或删除后都不能通过。主图与动画沿用各自的核验规则。普通手动编辑不受这项检查限制。
+
+案例中的数值用于演示。立体饼图在插入前按输入值重算，插入后是矢量图形。需要双击编辑数据时，请使用下方的原生图表库。
 
 ## 原生二维图表
 
@@ -60,9 +71,9 @@ Zuvo Studio 是一款面向 Windows 的 PPT 创作工具。你可以直接在画
 
 | 使用方式 | 启动入口 | 运行环境 |
 |---|---|---|
-| 安装版 | 双击 `Zuvo-Studio-1.0-Setup-x64.exe`，安装完成后从开始菜单或安装目录的快捷方式启动 | 自带 Node.js，需 .NET Framework 4.8 和 WebView2 |
-| Windows 便携版 | 完整解压 `Zuvo-Studio-1.0-Windows-x64.zip`，双击 `Start Zuvo Studio.cmd` | 与安装版相同，程序和工作区位于同一个根目录 |
-| Lite 版 | 完整解压 `Zuvo-Studio-1.0-Lite.zip`，双击 `Start Zuvo.cmd` | 需要 Node.js 20 或更高版本及现代浏览器 |
+| 安装版 | 双击 `Zuvo-Studio-1.3.0-Setup-x64.exe`，安装完成后从开始菜单或安装目录的快捷方式启动 | 自带 Node.js，需 .NET Framework 4.8 和 WebView2 |
+| Windows 便携版 | 完整解压 `Zuvo-Studio-1.3.0-Windows-x64.zip`，双击 `Start Zuvo Studio.cmd` | 与安装版相同，程序和工作区位于同一个根目录 |
+| Lite 版 | 完整解压 `Zuvo-Studio-1.3.0-Lite.zip`，双击 `Start Zuvo.cmd` | 需要 Node.js 20 或更高版本及现代浏览器 |
 
 **升级前先关闭 Studio，并备份原目录中的 `Workspace`。** 安装版可选择原安装目录。便携版请先解压到新目录，确认新版可以启动后，再沿用原来的 `Workspace`。不要把安装程序指向便携目录。切换版本前请退出已打开的窗口，否则再次启动会返回原工作区。[Windows 启动与迁移说明](desktop/windows/README.md#upgrade-checks)
 
@@ -176,7 +187,7 @@ node bin/zppt.js chart-design --type bar --theme consulting
 Zuvo Studio 的原创源代码和随附软件文档采用 [MIT 许可证](LICENSE)。允许使用、修改、分发及商用，分发软件副本或其实质部分时请保留版权声明和许可文本。第三方组件、字体、照片和其他素材沿用各自的许可，详见[第三方说明](THIRD_PARTY_NOTICES.md)。宣传片、配乐和预览画面不在软件的 MIT 授权范围内。
 
 
-- 1.0 提供 Windows 客户端和浏览器入口。模板社区参考服务默认使用本机回环网络。
+- 1.3.0 提供 Windows 客户端和浏览器入口。模板社区参考服务默认使用本机回环网络。
 - 完整验收以 Windows、Chromium 和桌面 PowerPoint 为主；macOS、WPS 及其他 Office 版本尚未完成同等级实机验收。
 - 未随稿使用的内置字体不会嵌入；外部字体仍依赖接收方设备。字体嵌入会增加 PPTX 体积。
 - 水印筛查采用元数据规则和 Windows OCR 辅助，可能漏检图形、低对比或细小水印，也可能误判画面中的合法文字；素材仍需人工核对来源、许可和内容。
@@ -203,4 +214,4 @@ node scripts/build_chart_samples.mjs ../zuvo-chart-samples
 - [动画技法索引](skills/zuoyi-ppt/references/tutorial-techniques/INDEX.md)
 - [第三方组件、字体及素材说明](THIRD_PARTY_NOTICES.md)
 
-> 1.0 的 Windows 安装程序和便携客户端尚未签名。请从可信渠道获取文件，使用随包提供的 `SHA256SUMS.txt` 核对文件完整性。
+> 1.3.0 的 Windows 安装程序和便携客户端尚未签名。请从可信渠道获取文件，使用随包提供的 `SHA256SUMS.txt` 核对文件完整性。

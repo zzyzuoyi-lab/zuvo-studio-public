@@ -116,6 +116,8 @@ test('completion gate: a whole-deck first draft needs a Motion Plan (recipe gate
         {effect:'scale',scale:1.06,duration:5000},{effect:'spin',angle:90,trigger:'with',duration:3000}
       ]}}]),
     ])});
+    for(const [j,kind] of ['part-step','part-chevrons'].entries())await c.addComponent('mp',{actor:bot,job_id:job.id,plan_id:plan.plan_id,
+      id:'pair'+j,slide_id:'p1',kind,data:{x:660+j*330,y:610},background:false});
     await c.recordRecipeUse('mp',{actor:bot,plan_id:plan.plan_id,recipe_id:'motion.mask-hole-zoom-reveal',slide_ids:['p1']});
     await c.verifyRecipeUse('mp',{actor:bot,plan_id:plan.plan_id});
     const r = await done();

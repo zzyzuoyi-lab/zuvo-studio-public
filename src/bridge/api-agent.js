@@ -10,6 +10,8 @@ import {directionReview} from '../../studio/visual-review.js';
 import { mediaEvidence, noPictures } from '../runtime/creative.js';
 import { Readable } from 'node:stream';
 import { proxyAgent } from '../assets/library-fetch.js';
+import { nativePart,visualCatalog,bindingsFor,materializePhotos } from '../components/parts.js';
+import { recordComponents,componentIssues } from '../runtime/component-evidence.js';
 import { randomUUID } from 'node:crypto';
 import { applyBatch, makeScope, RuntimeError } from '../runtime/deck.js';
 import { MOTION_EFFECTS } from '../../studio/motion.js';
@@ -21,8 +23,8 @@ const command = {
     name: 'propose_edits', description: 'Prepare one atomic, editable change for user review. Use an empty list to ask for clarification.',
     parameters: { type: 'object', properties: {
       summary: { type: 'string' }, ops: { type: 'array', items: { type: 'object',
-        properties: { op: { type: 'string', enum: [...allowed,'compose_visual'] }, slide_id:{type:'string'}, element_id:{type:'string'},
-          index:{type:'integer'}, brief:{type:'object'}, element:{type:'object'}, props:{type:'object'}, title:{type:'string'}, background:{type:'string'} },
+        properties: { op: { type: 'string', enum: [...allowed,'compose_visual','add_component'] }, slide_id:{type:'string'}, element_id:{type:'string'},
+          index:{type:'integer'}, brief:{type:'object'}, id:{type:'string'}, kind:{type:'string'}, data:{type:'object'}, element:{type:'object'}, props:{type:'object'}, title:{type:'string'}, background:{type:'string'} },
         required:['op'] } },
     }, required: ['summary','ops'] },
   },
@@ -35,6 +37,7 @@ const rules = [
   'Use add_element with slide_id and element {type:text|shape,x,y,w,h,text?,fontSize?,color?,fill?,shape?:rect|ellipse}. Hex colors without #.',
   'Use textRole heading/body/numeral/caption. For new content use resources.heading, resources.body, resources.numeral and resources.recipe_id when they fit. Omit style and title_art to use automatic typography in compose_visual. Avoid decorative faces in paragraphs and Chinese in Latin-only fonts. Preserve explicit choices. Plan the main visual change before adding smaller effects.',
   'For an illustrated new page, prefer a single operation {op:"compose_visual",brief:{slide_id,assets:[image attachment IDs],purpose:"cover"|"feature"|"closing"|"metric"|"timeline",title,body?,kicker?,style?,title_art?}}. Use short lines. For timeline, provide steps of exactly three {label,detail} entries. For metric supply value and unit as strings based on evidence. Styles include ink, folio, industrial, launch and editorial. For a bold cover choose title_art gold, snow, ember, ink, silver or horizon and 2-12 Chinese characters. Studio chooses placement locally. You cannot inspect image pixels. Do not invent a subject or its coordinates.',
+  'A new deck must include two different built-ins on one created slide. Add separate {op:"add_component",slide_id,id,kind,data:{x,y,w,accent,ink,title}} entries. These are allowed alongside a single compose_visual operation. Use 6-digit hex colors. Leave clear space for them. Available kinds (width × height): '+Object.entries(visualCatalog).filter(([k])=>k.startsWith('part-')&&k!=='part-study').map(([k,d])=>k+' '+d.name+' '+d.width+'x'+d.height).join(', '),
   chartContract,
   'For chart restyling use update_element and only the requested style keys. Existing values and categories are intentionally omitted here. Never replace them without user-supplied data.',
   'For 2D part labels, use separate line, marker and text objects. A line uses {type:line,x,y,w,h,flipV,color,width}, with x,y the top left and flipV for a rising diagonal. Use only known part positions.',
@@ -189,7 +192,7 @@ export class ApiAgent {
       this.pending.delete(input.id);
       if (action === 'discard') return { discarded:true };
       if (plan.revision !== project.deck.revision) fail('文稿已变化，请按最新内容重新生成。');
-      if(!plan.composed)check(project.deck,plan.scope,plan.ops,plan.approved);
+      if(!plan.expanded)check(project.deck,plan.scope,plan.ops,plan.approved);
       // Only an explicit Studio confirmation commits the exact reviewed batch.
       const result = project.apply({ actor:{kind:'human',id:'studio'}, base_revision:plan.revision, scope:plan.scope,
         ops:plan.ops, summary:'API · 已确认提案 · ' + plan.ops.length + ' 项修改' });
@@ -233,9 +236,10 @@ export class ApiAgent {
     messages.push({role:'user',content});
     for (let attempt = 0; attempt < 2; attempt++) {
       const {summary,ops:requested} = await request(input, messages, signal, this.fetcher);
-      const ops=structuredClone(requested);
+      const ops=structuredClone(requested.filter(o=>o?.op!=='add_component'));
+      const components=requested.filter(o=>o?.op==='add_component');
       if (signal.aborted || deck !== project.deck) fail('文稿已变化，请重新生成。');
-      if (!ops.length) {
+      if (!ops.length && !components.length) {
         if(input.animation_brief)fail('没有生成可应用的动画，请补充文案或选择其他技法。');
         return {summary,ops};
       }
@@ -266,8 +270,29 @@ export class ApiAgent {
           approved.set(asset.src,f.kind);
           op.element.src=asset.src;
         }
-        const {deck:next,events} = composed?
-          applyBatch(deck,{actor:{kind:'agent',id:'api-agent'},scope,ops},{maxOps:100}):check(deck,scope,ops,approved);
+        // Validate all model-authored operations before adding local,
+        // server-owned primitives. Neither supplied groups nor URLs are allowed.
+        const checked=!composed&&ops.length?check(deck,scope,ops,approved):null;
+        const bindings=[];
+        if(components.length){
+          if(scope.kind==='selection'||components.length>12)fail('组件超出当前选区或数量上限。');
+          for(const req of components){
+            if(!Object.hasOwn(visualCatalog,req.kind)||typeof req.id!=='string'||typeof req.slide_id!=='string')fail('请使用有效的内置组件。');
+            const elements=nativePart(req.kind,req.id,req.data||{});
+            materializePhotos(elements,project);
+            for(const element of elements)ops.push({op:'add_element',slide_id:req.slide_id,element});
+            bindings.push(...bindingsFor(req.kind,req.id,req.slide_id));
+          }
+        }
+        const expanded=composed||!!components.length;
+        const result=expanded?applyBatch(deck,{actor:{kind:'agent',id:'api-agent'},scope,ops},{maxOps:components.length?500:100}):checked;
+        const {deck:next,events}=result;
+        if(components.length)checkCopy(next,events,RuntimeError);
+        if(scope.kind==='deck'&&!deck.slides.length&&next.slides.length){
+          const evidence={};recordComponents(evidence,result,bindings);
+          const missing=componentIssues(next,evidence,events);
+          if(missing.length)throw new RuntimeError('QUALITY_GATE','请在同一页使用两种不同的 add_component 组件。',{issues:missing});
+        }
         const created=new Set(events.filter(e=>e.op==='add_slide').map(e=>e.slide_id));
         if(created.size && !noPictures(input.instruction)){
           const defects=compositionIssues(next,mediaEvidence(project)).filter(i=>created.has(i.slide_id));
@@ -284,7 +309,7 @@ export class ApiAgent {
         if(errors.length)throw new RuntimeError('QUALITY_GATE',errors[0].message,{issues:errors});
         const id = randomUUID();
         if (this.pending.size >= 32) this.pending.delete(this.pending.keys().next().value);
-        this.pending.set(id,{project,revision:deck.revision,scope,ops:structuredClone(ops),approved,composed,expires:Date.now()+300000});
+        this.pending.set(id,{project,revision:deck.revision,scope,ops:structuredClone(ops),approved,expanded,expires:Date.now()+300000});
         return {id,summary,ops,...(composed?{theme:next.theme}:{}),slides:next.slides.filter(s=>touched.has(s.id)),ids:[...touched],revision:deck.revision};
       } catch (error) {
         if (attempt && error.code==='QUALITY_GATE')throw error;

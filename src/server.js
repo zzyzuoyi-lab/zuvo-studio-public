@@ -21,7 +21,9 @@ import {composeVisual,visualInput} from './runtime/visual-composer.js';
 import { screenshotSlide, reviewVisuals } from './render/screenshot.js';
 import { serverInfoPath, defaultHome, homeId } from './config.js';
 import { PACKAGE_VERSION } from './identity.js';
-import { CATALOG, KINDS, componentOps, build } from './components/catalog.js';
+import { bindingsFor,catalogOps,visualCatalog,nativePart } from './components/parts.js';
+import { builtComponent } from './runtime/component-evidence.js';
+import { CATALOG, KINDS, build } from './components/catalog.js';
 import { samples, CATALOG_ZH } from './components/samples.js';
 import { DIRECTIONS, themeFor } from './components/directions.js';
 import { attachmentLimits, ACCEPT } from './runtime/attachments.js';
@@ -323,16 +325,21 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
       // in one direction, so the Studio can render real pages to choose from.
       if (parts[1] === 'components' && parts[2] === 'preview' && req.method === 'GET') {
         const dir = DIRECTIONS[url.searchParams.get('direction')] ? url.searchParams.get('direction') : 'deep-field';
-        const want = (url.searchParams.get('kinds') || '').split(',').filter((k) => KINDS.includes(k));
+        const want = (url.searchParams.get('kinds') || '').split(',').filter((k) => KINDS.includes(k) || Object.hasOwn(visualCatalog,k));
         const S = samples(dir);
         const pages = (want.length ? want : KINDS).map((kind) => {
+          if(Object.hasOwn(visualCatalog,kind)){
+            const item=visualCatalog[kind];
+            const elements=nativePart(kind,'pv',kind==='part-study'?{key:url.searchParams.get('key')||'063.02'}:{});
+            return {kind,name:item.name,relation:item.relation,background:item.background||'071D40',elements};
+          }
           const els = build(kind, { id: 'pv', direction: dir, data: S[kind] });
           return { kind, name: CATALOG[kind].name, relation: CATALOG[kind].relation, avoid: CATALOG[kind].avoid, use_zh: CATALOG_ZH[kind]?.[0], avoid_zh: CATALOG_ZH[kind]?.[1], background: DIRECTIONS[dir].c.bg, elements: els };
         });
         return send(res, 200, { direction: dir, theme: themeFor(dir), pages });
       }
       if (parts[1] === 'components' && req.method === 'GET') {
-        return send(res, 200, { kinds: KINDS, catalog: CATALOG, directions: Object.fromEntries(Object.entries(DIRECTIONS).map(([k, d]) => [k, { ...d, theme: themeFor(k) }])) });
+        return send(res, 200, { kinds: [...KINDS,...Object.keys(visualCatalog)], catalog:{...CATALOG,...visualCatalog}, directions: Object.fromEntries(Object.entries(DIRECTIONS).map(([k, d]) => [k, { ...d, theme: themeFor(k) }])) });
       }
       // Which agent-facing entry point made this call (observed, not declared).
       const transport = ['mcp', 'cli', 'bridge', 'studio'].includes(req.headers['x-zppt-client']) ? req.headers['x-zppt-client'] : 'http';
@@ -563,10 +570,24 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
         if (actor.kind === 'agent' && actor.id) registry.touch(actor.id, { transport });
         let ops;
         const direction = b.direction || (Object.hasOwn(DIRECTIONS, project.deck.theme.direction) ? project.deck.theme.direction : 'deep-field');
-        try { ops = componentOps(b.slide_id, b.kind, { id: b.id, direction, data: b.data || (b.sample ? samples(direction)[b.kind] : {}), background: b.background }); }
+        try { ops = catalogOps(b.slide_id, b.kind, { id: b.id, project, newSlide:b.add_slide, inherit:actor.kind==='agent', direction, data: b.data || (b.sample ? samples(direction)[b.kind] : {}), background: b.background }); }
         catch (e) { throw new RuntimeError('INVALID_OP', e.message); }
+        const gatePlan=actor.kind==='agent'&&project.design.get(b.plan_id||project.jobs.find(j=>j.id===b.job_id)?.design_plan_id);
+        if(gatePlan?.task==='new_deck' && Object.hasOwn(visualCatalog,b.kind) &&
+           (!b.job_id||project.jobs.some(j=>j.id===b.job_id&&j.scope.kind==='deck'))){
+          // Register the actual accent inks without replacing any chosen
+          // theme colour. Keep the change in the same undoable transaction.
+          const colors={...project.deck.theme.colors},known=new Set(Object.values(colors));
+          for(const {element:e}of ops){
+            if(e?.type==='text' && /^[A-F0-9]{6}$/i.test(e.color) && !known.has(e.color)&&!Object.hasOwn(colors,'ink'+e.color)){
+              colors['ink'+e.color]=e.color;
+            }
+          }
+          if(Object.keys(colors).length>Object.keys(project.deck.theme.colors).length)
+            ops.unshift({op:'set_deck',props:{theme:{colors}}});
+        }
         if (b.add_slide) ops.unshift({ op: 'add_slide', slide_id: b.slide_id, index: b.index });
-        const r = await commitStage(project, { actor, ops, base_revision: b.base_revision, job_id: b.job_id, plan_id: b.plan_id, summary: b.summary || `component ${b.kind}` }, b, abortOn(req, res));
+        const r = await commitStage(project, { [builtComponent]:bindingsFor(b.kind,b.id,b.slide_id), actor, ops, base_revision: b.base_revision, job_id: b.job_id, plan_id: b.plan_id, summary: b.summary || `component ${b.kind}` }, b, abortOn(req, res));
         return send(res, 200, { ...r, elements: ops.filter((o) => o.op === 'add_element').map((o) => ({ id: o.element.id, role: o.element.role, type: o.element.type })) });
       }
       if (sub === 'design') {
