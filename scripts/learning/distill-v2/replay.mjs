@@ -227,6 +227,13 @@ export async function build(c, home, project, numbers, make, { title, notes } = 
     await c.recordRecipeUse(project, { ...ctx, recipe_id: recipeFor(n), slide_ids: slides.map(s => s.id),
       note: original ? (notes ?? { 8: '向上展开的潮位标，底座遮住收起项', 9: '沿刻度带同步揭示', 10: '固定刻度，转动指针', 31: '比较同一组观测阶段，标题和读数区固定' })[n] : idOf(n) + ' 对照样例' });
   }
+  if(!imported){
+    const accent=project==='ridge'?'F4BE83':'A4E2F3';
+    for(const [i,kind] of ['part-step','part-chevrons'].entries()){
+      await c.addComponent(project,{...ctx,slide_id:pages[0].id,id:'edge'+i,kind,background:false,
+        data:{x:946+i*168,y:654,w:i?43:164,accent}});
+    }
+  }
   await c.verifyRecipeUse(project, ctx);
   const result = await c.closeDesignPlan(project, ctx);
   const validation = await c.validate(project);

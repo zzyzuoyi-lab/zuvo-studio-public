@@ -51,7 +51,7 @@ async function boot() {
   if (id) await openProject(id);
   else { $('#app').classList.add('no-project'); newProjectSheet(); }
   if (!S.store) return;
-  if (['motion', 'dirs'].includes(library)) openLibrary(library);
+  if (['motion', 'static', 'dirs'].includes(library)) openLibrary(library);
   else offerGuideOnce({ onShortcuts: shortcutsSheet });
 }
 const safeGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -882,7 +882,7 @@ function openCommands() {
     ['字体库',()=>openFonts(),'已导入 字体 试写'],['封面题字',()=>openCoverEditor(),'书法 字效 标题'],
     ['导入字体',()=>openFonts({pick:true})],['原生动画',()=>openOfficeLibrary(),'进入 强调 退出 路径 PowerPoint'],
     ['背景图片',A.setBackgroundImage],['找图',A.findImage,'图片 互联网 素材'],['关联素材目录',materialsSheet,'文件夹 工作区'],
-    ['风格方向',()=>openLibrary('dirs')],['导出 PDF',()=>{$('#deliverBtn').click();$('#sheet.on [data-delivery=pdf]')?.click();}],
+    ['静态技法',()=>openLibrary('static'),'组件 组合 排版 资料 图表 边框'],['风格方向',()=>openLibrary('dirs')],['导出 PDF',()=>{$('#deliverBtn').click();$('#sheet.on [data-delivery=pdf]')?.click();}],
     ['导入 PPTX', () => pickPptx()], ['新建项目', newProjectSheet], ['从本页放映', () => $('#presentBtn').click()],
     ['导出 PPTX', () => exportDeck()], ['交付核对 · 离线 HTML · PowerPoint PPSX', () => $('#deliverBtn').click()], ['编辑动画', () => setTab('motion',{open:true})],
     ['修改历史', () => setTab('log',{open:true})], ['复制当前页', () => A.duplicateSlide()],

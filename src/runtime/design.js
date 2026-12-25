@@ -235,6 +235,7 @@ export class DesignPlans {
         applied: plan.applications.some((a) => a.recipe_id === r.id),
         verified: plan.applications.some((a) => a.recipe_id === r.id && a.verified),
       })),
+      components:(plan.components||[]).map(({kind,group,slide_id})=>({kind,group,slide_id})),
       applications: plan.applications,
       unused: plan.recipes.filter((r) => !plan.applications.some((a) => a.recipe_id === r.id)).map((r) => r.id),
       gaps: plan.gaps,

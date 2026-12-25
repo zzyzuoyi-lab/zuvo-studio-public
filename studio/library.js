@@ -3,6 +3,7 @@
 import { S, $, $$, TOKEN, api, esc, view, toast, openSheet, reduceMotion, uid, slideIndex } from './core.js';
 import {presentInPlace} from './window.js';
 import { selectStudy, scopeCaption } from './story.js';
+import { staticView } from './static-parts/panel.js';
 import { gotoSlide } from './actions.js';
 import { translate } from './locale.js';
 import { renderSlide } from './render.js';
@@ -292,7 +293,7 @@ export function openLibrary(tab = 'motion', {draft, query:initialQuery=''} = {})
     <header class="lib-top">
       <h2>设计库</h2>
       <nav class="lib-tabs" aria-label="设计库分类">
-        <button data-tab="motion">动画技法</button><button data-tab="dirs">风格方向</button><button data-tab="hub">模板与社区</button>
+        <button data-tab="motion">动画技法</button><button data-tab="static">静态技法</button><button data-tab="dirs">风格方向</button><button data-tab="hub">模板与社区</button>
       </nav>
       <label class="lib-search">${icon('M16 16l5 5 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0')}
         <input type="search" aria-label="搜索设计库" placeholder="搜索作品、技法或编号"></label>
@@ -304,7 +305,7 @@ export function openLibrary(tab = 'motion', {draft, query:initialQuery=''} = {})
   </div>`, {
     onEscape: () => shortcut('Escape'),
     onClose() {
-      stop(); observer.disconnect(); host.replaceChildren();
+      stop(); collection.leave(); observer.disconnect(); host.replaceChildren();
       window.removeEventListener('message', receiveKey);
       opener?.focus({ preventScroll:true });
       if(draft&&!accepted)queueMicrotask(()=>story(draft));
@@ -324,6 +325,7 @@ export function openLibrary(tab = 'motion', {draft, query:initialQuery=''} = {})
     box.replaceChildren(node);
     observer.observe(box);
   }
+  const collection = staticView({filters,body,search,observer,pageIn,close,active:()=>tab==='static' && lib.isConnected});
   function stop() {
     clearTimeout(timer);
     hover?.parentElement?.classList.remove('loading');
@@ -372,6 +374,7 @@ export function openLibrary(tab = 'motion', {draft, query:initialQuery=''} = {})
       studyNotes[s.id]?.[0].includes(query)) ?? 0);
   }
   function shortcut(key) {
+    if(tab==='static')return collection.key(key);
     if (!selected) return false;
     if (key === 'Escape' && enlarged()) toggleSize();
     else if (key === 'Escape') back();
@@ -388,7 +391,7 @@ export function openLibrary(tab = 'motion', {draft, query:initialQuery=''} = {})
   }
   window.addEventListener('message', receiveKey);
   lib.onkeydown = e => {
-    if (e.target.matches('input[type=search],select') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target.matches('input[type=search],input[type=number],select') || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target.matches('input[type=range]') && e.key.startsWith('Arrow')) return;
     if (e.key === ' ' && e.target.matches('button:focus-visible')) return;
     if (shortcut(e.key)) e.preventDefault();
@@ -426,6 +429,7 @@ export function openLibrary(tab = 'motion', {draft, query:initialQuery=''} = {})
   }
   function draw() {
     stop(); observer.disconnect();
+    if(tab==='static'){collection.draw();return;}
     const motion = tab === 'motion', chosen = recipes.find(r => r.id === current().motion_recipe);
     const query = search.value.trim().toLowerCase();
     const hits = motion ? recipes.filter(r => (cat === 'all' || cat === r.category) &&
@@ -606,13 +610,14 @@ export function openLibrary(tab = 'motion', {draft, query:initialQuery=''} = {})
   function show(key) {
     if (key === 'hub') { accepted=true;close(); $('#hubBtn').click(); return; }
     if (selected) back();
+    if (tab==='static')collection.leave();
     tab = key; cat = 'all'; search.value = '';
     search.placeholder = key === 'dirs' ? '搜索风格或字体' : '搜索作品、技法或编号';
     $$('.lib-tabs button', lib).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === tab)));
     if (recipes && directions) draw();
   }
   $$('.lib-tabs button', lib).forEach(b => b.onclick = () => show(b.dataset.tab));
-  search.oninput = () => { if (recipes && directions) draw(); };
+  search.oninput = () => { if(tab==='static')collection.search();else if(recipes && directions)draw(); };
   search.onkeydown = e => {
     if (e.key === 'Enter' && !e.isComposing) $('.lib-card', body)?.click();
   };

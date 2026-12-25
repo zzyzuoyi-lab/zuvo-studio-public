@@ -1,0 +1,31 @@
+.lib .static-body{flex:1;min-height:0}
+.lib:has(.static-body) .lib-nav{margin-left:auto}
+.lib:has(.static-body) .lib-filters {row-gap:10px;column-gap:12px}
+.lib:has(.static-body) .lib-filters>b {font-weight:600;color:var(--text);font-size:16px}
+.lib:has(.static-body) .lib-tabs button{padding:0 12px}
+.lib:has(.static-body) .lib-art .zp-stage{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.source-reading{display:flex;justify-content:space-between;gap:20px;align-items:center;background:#29292f;color:#d5d6e0;font-size:14px;line-height:1.6;border-radius:8px;padding:13px 19px;margin:4px 3px 12px 0}
+.source-reading b{color:#d4c4ff;font-weight:600}
+.source-reading button{flex:none}
+.part-links{max-height:83px;overflow:auto}
+.lib .static-types{gap:3px;flex-wrap:wrap}
+.lib .static-types button,.part-pages button{font-size:12px;padding:5px 8px}
+.lib .part-pages button{color:var(--agent)}
+.lib .part-pages button:disabled{color:var(--dim);opacity:.48}
+.static-body .part-note{font-size:13px;color:#a5a6b2;margin:1px 0 14px}
+.lib select[data-decks]{background:#292932;color:var(--text);font:inherit;border:1px solid #4b4c56;border-radius:6px;padding:5px 8px}
+.static-detail{display:flex;flex-direction:column;min-height:100%;gap:16px}
+.part-view{flex:1;display:flex;align-items:center;justify-content:center;min-height:222px;max-height:62vh;background:#111115;border-radius:10px;overflow:hidden;container-type:size}
+.part-view>.lib-art{flex:none;border-radius:0}
+.static-body .part-info{display:flex;align-items:center;justify-content:space-between;gap:22px;padding-bottom:3px}
+.static-body .part-main{max-width:880px;flex:1}
+.part-info .part-kicker{font:13px 'Microsoft YaHei',sans-serif;color:#b4b5c1}
+.part-info p{font-size:14px;color:#f1f1f5;line-height:1.75;margin:6px 0}
+.part-info aside{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.part-links,.part-input{display:flex;gap:6px;flex-wrap:wrap;align-items:center;color:var(--dim);font-size:12px}
+.part-links button{font-size:12px;border-radius:5px;background:#31313b;color:#e4e2fa;padding:5px 8px}
+.part-links button:hover{background:#4b4964}
+.part-input:not(:empty){padding-top:10px}
+.part-input input{width:70px;padding:4px 5px;color:var(--text);border:1px solid #505160;background:#202128;border-radius:5px}
+.part-input [data-error]{color:#ffa596}
+@media(max-width:1080px){.lib .lib-top{flex-wrap:wrap;gap:10px}.lib .lib-tabs button{padding-inline:9px}.lib .lib-search input{width:155px}.static-body .part-info{display:block}.part-info aside{margin-top:10px;justify-content:flex-start}}

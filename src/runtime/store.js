@@ -22,11 +22,13 @@ import { resourcesForJob } from './resource-choice.js';
 import { agentBrief, referenceRecipe, referenceIssues } from './motion-brief.js';
 import { demonstrates, mediaEvidence, briefFor, creativeBrief, firstDraftIssues, noPictures, requestsStatic } from './creative.js';
 import { LiveCanvas, describeStage } from './live.js';
+import { staticInsertPrefix } from '../../studio/static-parts/draw.js';
 import { History, makeRecord, planRevert, historyView, canSplit, MAX_REVERT_OPS } from './history.js';
 import { RecipeLibrary, DEFAULT_RECIPE_DIR } from './recipes.js';
 import { imageSize as imageSizeOf } from '../export/effects.js';
 import { pickCandidate, searchImages, assetProvenance, recordAssetProvenance, ImageError } from '../assets/images.js';
 import { lineageDiff, inheritedRecords, inferredRecord, checkCompanion, memoryFromCompanion } from './lineage.js';
+import { builtComponent,recordComponents,componentIssues,mixture } from './component-evidence.js';
 import { DesignPlans, isDesignBatch } from './design.js';
 
 const PROJECT_ID_RE = /^[a-z0-9][a-z0-9-]{0,47}$/;
@@ -219,7 +221,10 @@ export class Project extends EventEmitter {
       if (this.undoStack.length > 200) this.undoStack.shift();
       if (!keepRedo) this.redoStack = [];
     }
-    if (plan) this.design.touch(plan, res);
+    if (plan) {
+      recordComponents(plan,res,batch[builtComponent]);
+      this.design.touch(plan,res);
+    }
     if (job) {
       // What the job created stays inside its scope for its later batches.
       if (res.created && job.scope.kind !== 'deck') {
@@ -319,7 +324,13 @@ export class Project extends EventEmitter {
     // The history panel can still undo any individual object within it.
     const gesture=source?.actor?.kind==='human' && ['nudge','move','delete',chartThemeAction].includes(source.summary)
       && source.inverse?.every(op=>op.op===(source.summary==='delete'?'_restore_element':'update_element'));
-    const granular=undo && single && canSplit(source) && !gesture;
+    // A library insertion is one user gesture, even for a whole example
+    // slide. Do not fold other bulk edits or an agent's stages into it.
+    const staticInsert=source?.actor?.kind==='human' && source.kind==='edit' &&
+      typeof source.summary==='string' && source.summary.startsWith(staticInsertPrefix) &&
+      source.slides?.length===1 && source.elements>0 &&
+      source.inverse?.every(op=>op.op==='delete_element'||op.op==='delete_slide');
+    const granular=undo && single && canSplit(source) && !gesture && !staticInsert;
     if(granular){
       const {active}=this.history.effective();
       const remaining=source.inverse.map((_,i)=>tx+'~'+i).filter(id=>active.get(id)!==false);
@@ -702,6 +713,7 @@ export class Project extends EventEmitter {
     const plan = job.design_plan_id ? this.design.get(job.design_plan_id) : null;
     const creating = job.scope.kind === 'deck' && (job.first_draft || plan?.task === 'new_deck');
     if (this.recipeGate && creating) {
+      issues.push(...componentIssues(this.deck,plan,this.events));
       issues.push(...firstDraftIssues(this, job, plan));
       if (!plan) issues.push({ level:'quality', code:'DESIGN_PLAN_REQUIRED', message:'新稿需通过设计计划创建。' });
     }
@@ -902,6 +914,8 @@ export class Project extends EventEmitter {
     const internal=review?this.deliveryIssues():copyIssues(this.deck);
     if(internal.length){result.issues.unshift(...internal);result.ok=false;}
     if (review) {
+      const ongoing=this.design.plans.filter(p=>p.status==='open'&&p.task==='new_deck');
+      if(ongoing.length)result.component_review=ongoing.map(p=>({plan_id:p.id,...mixture(this.deck,p,this.events)}));
       const creation = [];
       for (const job of this.jobs) {
         if (!['claimed','running'].includes(job.status) || job.scope?.kind !== 'deck') continue;
@@ -980,7 +994,7 @@ export class Project extends EventEmitter {
       if (job && JOB_ACTIVE.has(job.status)) throw new RuntimeError('INVALID', `plan ${plan.id} belongs to job ${job.id}; finish the job with zppt_update_job(completed)`);
     }
     if (plan?.task === 'new_deck' && !plan.job_id && plan.agent_id === actor?.id && this.deck.slides.length) {
-      const issues = [...typographyIssues(this.deck), ...this.validate().issues.filter(i => i.code === 'LOW_CONTRAST')];
+      const issues = [...(this.recipeGate?componentIssues(this.deck,plan,this.events):[]),...typographyIssues(this.deck), ...this.validate().issues.filter(i => i.code === 'LOW_CONTRAST')];
       if (issues.length) throw new RuntimeError('QUALITY_GATE', issues.map(i => i.message).join('\n'), { issues });
     }
     const r = this.design.close(body.plan_id, actor?.id);

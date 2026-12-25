@@ -136,8 +136,13 @@ test('Studio carries the exact library choice back to the draft, never inserts a
     await tab.waitFor('!!document.querySelector("#stage .zp-el")');
     await tab.clickSel('#storyStart');
     await tab.clickSel('#storyTheme');await tab.type('三个阶段');
-    await tab.waitFor('!!document.querySelector("[data-rec=t016]")');
+    // The asynchronous font suggestion adds a row above the recommendations.
+    // Wait for that layout before using a real pointer on the first study.
+    await tab.waitFor("document.querySelector('.story-style')?.hidden===false && !!document.querySelector('[data-rec=t016]')");
+    await tab.eval('document.fonts.ready.then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))))');
     await tab.clickSel('[data-rec=t016]');
+    await tab.waitFor("document.querySelector('[data-rec=t016]')?.getAttribute('aria-pressed')==='true' && !!document.querySelector('.story-play')");
+    await tab.eval('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))');
     await tab.clickSel('.story-play');
     await tab.waitFor("!!document.querySelector('.story-hero iframe')?.src.includes('study=t016')");
     await tab.clickSel('[data-browse]');

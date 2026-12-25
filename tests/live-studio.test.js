@@ -173,6 +173,9 @@ test('MCP builds a visible two-page deck, handles feedback, plays motion and sur
   }
   assert.ok(!await page.eval("document.getElementById('composerScope').textContent.includes('还没有页面')"));
   assert.deepEqual(timings.paints.map(x=>x.ids.length),[1,4,9,9,1,4,9,9]);
+  for(const [j,kind] of ['part-step','part-chevrons'].entries()){
+    await call('add_component',{...ctx,plan_id:plan.plan_id,slide_id:'s1',id:'pair'+j,kind,data:{x:700+j*330,y:620},stage:'末行指向标记',background:false});
+  }
   await call('record_recipe_use',{project,plan_id:plan.plan_id,recipe_id,slide_ids:['s1','s2'],note:'路线和文字同程同速'});
   await call('verify_recipe_use',{project,plan_id:plan.plan_id});
   const valid=await call('validate',{project});

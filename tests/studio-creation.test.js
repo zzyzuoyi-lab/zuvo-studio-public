@@ -77,6 +77,8 @@ test('Studio cannot waive motion on its own, including when a user picks a recip
   assert.equal(fake.recipes[0].verified,false);
   await assert.rejects(done(),e=>e.info.issues.some(i=>i.code==='MOTION_MECHANISM_MISSING'));
   await apply([{op:'update_element',element_id:'p2photo',props:{rot:30}}]);
+  for (const [index,kind] of ['part-step','part-chevrons'].entries())
+    await api.addComponent(project,{...ctx,id:'tested'+index,slide_id:'p1',kind,data:{x:700,y:480+index*65},background:false});
   const pass = await api.verifyRecipeUse(project,{actor,plan_id});
   assert.ok(pass.recipes[0].verified);
   assert.equal((await api.validate(project)).creation[0].ready,true);
@@ -87,9 +89,17 @@ test('a static, text-only brief is respected and other instructions remain dynam
   assert.equal(noPictures('不要纯文字，请配图'),false);
   assert.equal(requestsStatic('不要静态，做有动画的介绍'),false);
   assert.equal(requestsStatic('请不要添加动画'),true);
-  const {api,plan,apply,done}=await setup(t,'静态 PPT，只用文字，统一用黑体');
+  const {api,plan,ctx,apply,done}=await setup(t,'静态 PPT，只用文字，统一用黑体');
   const {plan_id}=await plan([base],{static:true});
   await apply(pages().map(o=>{if(o.element)delete o.element.motion;delete o.transition;return o;}));
+  await assert.rejects(done(),e=>e.info.issues.some(i=>i.code==='COMPONENT_COMBINATION_REQUIRED'));
+  for(const [index,kind] of ['chapter','statement'].entries()){
+    const batch=await api.addComponent(project,{...ctx,id:'type'+index,kind,slide_id:'p1',background:false,
+      data:index?{text:'静态展示',attribution:'参观须知'}:{title:'现场记录',number:'01'}});
+    await apply(batch.elements.map(({id,type},j)=>type!=='text'?{op:'delete_element',element_id:id}:
+      {op:'update_element',element_id:id,props:{motion:null,fontFace:null,textRole:'caption',fontSize:26,color:'FFFFFF',
+       x:560+index*340,y:140+j*95,w:290,h:84}}));
+  }
   await api.recordRecipeUse(project,{actor,plan_id,recipe_id:base,slide_ids:['p1','p2']});
   assert.equal((await done()).status,'completed');
 });

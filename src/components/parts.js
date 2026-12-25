@@ -1,0 +1,68 @@
+import fs from 'node:fs';
+import {observations} from '../../studio/static-parts/notes.js';
+import {imageFiles} from '../../studio/static-parts/media.js';
+import {fileURLToPath} from 'node:url';
+import {assemble,sets} from '../../studio/static-parts/sets.js';
+import {buildPart,parts} from '../../studio/static-parts/kit.js';
+import {fromPage,pageList} from '../../studio/static-parts/atlas.js';
+import {componentOps,KINDS} from './catalog.js';
+
+let pages;
+export const visualCatalog=Object.fromEntries(Object.values(parts).map(p=>[p.kind,{
+ name:p.name,relation:p.family,source:p.source,usage:p.usage,width:p.w,height:p.h,background:p.bg,
+ recommendedSets:Object.keys(sets).filter(k=>sets[k].items.some(([name])=>name===p.kind)),
+ slots:'x, y, w (px), accent, ink, title, value, unit, keyword, prefix'+
+  (['part-column','part-pie'].includes(p.kind)?', values[3], labels[3]':p.kind==='part-regions'?', labels[5], levels[36] (0–4)':'')
+}]));
+for(const spec of Object.values(sets)){
+ visualCatalog[spec.kind]={name:spec.name,relation:'组合技法',background:spec.bg,source:spec.source,usage:spec.usage,
+  examples:observations.flatMap(([page,key],j)=>spec.kind===key?[String(j+1).padStart(3,'0')+'.'+String(page).padStart(2,'0')]:[]),
+  members:spec.items.map(([k,d],index)=>({index,kind:parts[k]?k:'inline',fields:Object.keys(d).filter(x=>['title','value','line','keyword','prefix','unit','labels','values'].includes(x))})),slots:'可按成员顺序传入 items 数组替换标题、数字或单项位置，整组默认 1280 × 720。'};
+}
+visualCatalog['part-study']={name:'逐页提取的组合',relation:'结构参考',slots:'key* (e.g. 063.02), x, y, w, accent, ink, labels[], value'};
+export function nativePart(kind,id,data){
+ if(typeof id!=='string'||!/^[a-z][a-z0-9_-]{0,38}$/i.test(id))throw Error('需要有效的组件编号');
+ if(Object.hasOwn(sets,kind))return assemble(kind,id,data).elements;
+ if(kind!=='part-study'&&Object.hasOwn(parts,kind))return buildPart(kind,id,data);
+ if(kind!=='part-study')throw Error('该条目只供组合内部排版。');
+ pages??=new Map(pageList(JSON.parse(fs.readFileSync(new URL('../../studio/static-parts/atlas.json',import.meta.url),'utf8'))).map(s=>[s.key,s]));
+ const sample=pages.get(data.key);
+ if(!sample||!sample.piece.length)throw Error('找不到可用的组合，请在静态技法的逐页索引里核对编号。');
+ return fromPage(sample,id,data);
+}
+export function bindingsFor(kind,group,slide_id){
+ if(Object.hasOwn(sets,kind))return sets[kind].items.map(([key],j)=>({kind:key,group:group+'g'+j,slide_id})).filter(x=>Object.hasOwn(parts,x.kind));
+ return [{kind,group,slide_id}];
+}
+export function materializePhotos(elements,project){
+ const cache=new Map();
+ for(const e of elements)if(e.type==='image'){
+   if(!imageFiles.has(e.src))throw Error('只支持已登记的内置素材。');
+   if(!cache.has(e.src)){
+    const bytes=fs.readFileSync(fileURLToPath(new URL('../../previews/showcase/'+e.src,import.meta.url)));
+    cache.set(e.src,project.addAsset(e.src,bytes));
+   }
+   e.src=cache.get(e.src);
+ }
+}
+export function inheritPartText(els){
+ for(const e of els){
+  if(e.type!=='text')continue;
+  e.textRole=e.fontFace==='Arial'?'numeral':e.fontSize>=36?'heading':'caption';
+  delete e.fontFace;
+ }
+ return els;
+}
+export function catalogOps(slide,kind,opts){
+ if(Object.hasOwn(visualCatalog,kind)){
+  const elements=nativePart(kind,opts.id,opts.data||{});
+  if(opts.project)materializePhotos(elements,opts.project);
+  if(opts.inherit)inheritPartText(elements);
+  const ops=elements.map(element=>({op:'add_element',slide_id:slide,element}));
+  if(opts.background===true||opts.newSlide&&opts.background!==false)
+   ops.unshift({op:'set_slide',slide_id:slide,props:{background:visualCatalog[kind].background||'092043'}});
+  return ops;
+ }
+ if(!KINDS.includes(kind))throw Error('未知组件');
+ return componentOps(slide,kind,opts);
+}
