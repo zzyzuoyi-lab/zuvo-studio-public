@@ -1,0 +1,609 @@
+{
+ "title": "听形知瓷",
+ "size": [
+  1600,
+  900
+ ],
+ "description": "创新创业路演的原作视觉参考。按论证任务选页，观察主次、留白、图文对齐和材料组织。原页中的数据与图片只属于原项目。",
+ "pages": [
+  {
+   "page": 1,
+   "title": "听形知瓷",
+   "role": "听形知瓷",
+   "guide": "以主物轮廓决定短题名的落点，副标题只说明对象与任务。",
+   "image": "01.png",
+   "sha256": "c6279c28037de139967e41ed2b82d724c8040b572107de6771cec1cfedd5c3a0",
+   "credits": []
+  },
+  {
+   "page": 2,
+   "title": "博物馆里的触摸体验",
+   "role": "行业背景",
+   "guide": "用现场全景引出量级，辅以局部材料和各自的文字依据。",
+   "image": "02.png",
+   "sha256": "ed404253afa0a72bb27205e954c504949fc96d923538cf53377e8788ed4328a5",
+   "credits": [
+    {
+     "author": "上海博物馆",
+     "url": "https://sghexport.shobserver.com/html/baijiahao/2021/11/12/584550.html"
+    },
+    {
+     "author": "上海博物馆",
+     "url": "https://sghexport.shobserver.com/html/baijiahao/2021/11/12/584550.html"
+    },
+    {
+     "author": "故宫博物院",
+     "url": "https://www.dpm.org.cn/classify_detail/372292.html"
+    }
+   ]
+  },
+  {
+   "page": 3,
+   "title": "展柜前的三道难题",
+   "role": "现场难题",
+   "guide": "把三种障碍放回使用现场，分清问题、动作和后果。",
+   "image": "03.png",
+   "sha256": "cf60d432d11bd5b231db1cc5c931afcd76fa851ca190902dfe2cb9b9e605f067",
+   "credits": [
+    {
+     "author": "Peter Xie",
+     "url": "https://www.pexels.com/photo/assorted-ceramic-vases-displayed-on-shelves-37669671/",
+     "license": "Pexels License · https://www.pexels.com/license/"
+    },
+    {
+     "author": "Rabia Hanım",
+     "url": "https://www.pexels.com/photo/woman-examining-vases-in-exhibition-hall-4625191/",
+     "license": "Pexels License · https://www.pexels.com/license/"
+    },
+    {
+     "author": "Jakub Zerdzicki",
+     "url": "https://www.pexels.com/photo/professional-podcast-microphone-in-studio-37355068/",
+     "license": "Pexels License · https://www.pexels.com/license/"
+    }
+   ]
+  },
+  {
+   "page": 4,
+   "title": "从全国客流缩小到第一家试点馆",
+   "role": "客群定位",
+   "guide": "沿调查范围逐级收窄，说明每一次筛选的依据。",
+   "image": "04.png",
+   "sha256": "6c06336554aa5e38a19843c6339f571957da148b01fab46756248aa6b1f7436b",
+   "credits": [
+    {
+     "author": "SOO CHUL PARK",
+     "url": "https://www.pexels.com/photo/interior-of-an-archeological-museum-18161371/",
+     "license": "Pexels License · https://www.pexels.com/license/"
+    }
+   ]
+  },
+  {
+   "page": 5,
+   "title": "一节陶瓷课要回答的三个问题",
+   "role": "课堂任务",
+   "guide": "从一个真实任务拆出互不替代的三个问题。",
+   "image": "05.png",
+   "sha256": "cf35dd6ea404d7af415f2d20b83b5f924809c265e60957b10052aeb02ff795c3",
+   "credits": []
+  },
+  {
+   "page": 6,
+   "title": "一张桌子上完成听、摸、辨",
+   "role": "方案总览",
+   "guide": "让总览与操作特写配对，近景只放解释动作的细节。",
+   "image": "06.png",
+   "sha256": "b21979614651b48f6577b4dbcd8a64e5fd8994fa9b428cb045ab6159ba53d0f0",
+   "credits": []
+  },
+  {
+   "page": 7,
+   "title": "什么时候值得增加触听展台",
+   "role": "方案对照",
+   "guide": "对同一任务列清使用条件和不适用边界。",
+   "image": "07.png",
+   "sha256": "03bec7d41684b797d71c47c317f619450961457c860a56d3d506a787b143e585",
+   "credits": [
+    {
+     "author": "Cheng Shi Song",
+     "url": "https://www.pexels.com/photo/elegant-chinese-porcelain-vases-on-display-30329884/",
+     "license": "Pexels License · https://www.pexels.com/license/"
+    }
+   ]
+  },
+  {
+   "page": 8,
+   "title": "一台展具的四个部件",
+   "role": "产品结构",
+   "guide": "把部件编号、结构图和功能对应，检查标线落点。",
+   "image": "08.png",
+   "sha256": "0598cfc4d6e6804afbb1319b85e8b303136eadd06ea325c593f27a5dda14e9d9",
+   "credits": []
+  },
+  {
+   "page": 9,
+   "title": "从馆藏原图到可触轮廓",
+   "role": "触模设计",
+   "guide": "同一对象按原物、取样、输出依次变换，保留尺度。",
+   "image": "09.png",
+   "sha256": "bbfe9440118ef1b003e0477e6e857296e50e73378dc2e2c0ae939754b4f9ef51",
+   "credits": [
+    {
+     "author": "The Metropolitan Museum of Art",
+     "url": "https://www.metmuseum.org/art/collection/search/48462",
+     "license": "Public Domain · The Met Open Access"
+    }
+   ]
+  },
+  {
+   "page": 10,
+   "title": "六件馆藏的宽度对照",
+   "role": "器形量测",
+   "guide": "同尺度的小图阵列搭配可复算的对照数据。",
+   "image": "10.png",
+   "sha256": "4e0a6245b69cf045a7f4af295bc34f5340488b5db008fd1cc7d2eca78b7262b0",
+   "credits": [
+    {
+     "author": "The Metropolitan Museum of Art",
+     "url": "https://www.metmuseum.org/art/collection/search/42740",
+     "license": "Public Domain · The Met Open Access"
+    },
+    {
+     "author": "The Metropolitan Museum of Art",
+     "url": "https://www.metmuseum.org/art/collection/search/48156",
+     "license": "Public Domain · The Met Open Access"
+    },
+    {
+     "author": "The Metropolitan Museum of Art",
+     "url": "https://www.metmuseum.org/art/collection/search/48462",
+     "license": "Public Domain · The Met Open Access"
+    },
+    {
+     "author": "The Metropolitan Museum of Art",
+     "url": "https://www.metmuseum.org/art/collection/search/50230",
+     "license": "Public Domain · The Met Open Access"
+    },
+    {
+     "author": "Cleveland Museum of Art",
+     "url": "https://www.clevelandart.org/art/1942.727",
+     "license": "CC0 · Cleveland Museum of Art Open Access"
+    },
+    {
+     "author": "Cleveland Museum of Art",
+     "url": "https://www.clevelandart.org/art/1942.728",
+     "license": "CC0 · Cleveland Museum of Art Open Access"
+    }
+   ]
+  },
+  {
+   "page": 11,
+   "title": "从取样宽度推导触摸顺序",
+   "role": "轮廓判读",
+   "guide": "让局部图、测量值和由此得出的判断同屏。",
+   "image": "11.png",
+   "sha256": "ea34fa72942c62fff02858185276b90ab95f303aee1f5e2aa63aa061a47728ed",
+   "credits": [
+    {
+     "author": "The Metropolitan Museum of Art",
+     "url": "https://www.metmuseum.org/art/collection/search/42740",
+     "license": "Public Domain · The Met Open Access"
+    },
+    {
+     "author": "The Metropolitan Museum of Art",
+     "url": "https://www.metmuseum.org/art/collection/search/48156",
+     "license": "Public Domain · The Met Open Access"
+    }
+   ]
+  },
+  {
+   "page": 12,
+   "title": "三枚键与两条触摸路线",
+   "role": "触听演示",
+   "guide": "标明可操作对象和不同路径，检查每个落点。",
+   "image": "12.png",
+   "sha256": "2e5d8fa0413a81afbf8df337f58e0f6278a760e8b2e5c11718c22703f14c6878",
+   "credits": []
+  },
+  {
+   "page": 13,
+   "title": "底座如何避免讲错器物",
+   "role": "换展流程",
+   "guide": "并置正常与异常路径，标明如何回到主流程。",
+   "image": "13.png",
+   "sha256": "2b268e0c6f2e20b4a236be845ba1392b9ab5d817a046043ddb173685622cb2c0",
+   "credits": []
+  },
+  {
+   "page": 14,
+   "title": "一句指令只对应一个动作",
+   "role": "讲稿设计",
+   "guide": "少量文字配真实动作，图注放在对应手势旁。",
+   "image": "14.png",
+   "sha256": "01b274f7aea8f578d37b55cd7d5ef65825e7f5e144093cdc629fcbdd50b338b1",
+   "credits": [
+    {
+     "author": "Jakub Zerdzicki",
+     "url": "https://www.pexels.com/photo/professional-podcast-microphone-in-studio-37355068/",
+     "license": "Pexels License · https://www.pexels.com/license/"
+    }
+   ]
+  },
+  {
+   "page": 15,
+   "title": "触摸更久和学会辨形是两个问题",
+   "role": "研究依据",
+   "guide": "把过程指标与结果指标分列，明确各自定义。",
+   "image": "15.png",
+   "sha256": "a023d9b97b349344502b5e34c8693038963c993451852831f4be07ac6a449a93",
+   "credits": [
+    {
+     "author": "Yan Krukau",
+     "url": "https://www.pexels.com/photo/a-close-up-shot-of-a-person-s-hands-on-white-braille-paper-7695405/",
+     "license": "Pexels License · https://www.pexels.com/license/"
+    }
+   ]
+  },
+  {
+   "page": 16,
+   "title": "用陌生器物验证独立辨形",
+   "role": "试教方案",
+   "guide": "将试验条件、测量步骤和指标分开，突出对照关系。",
+   "image": "16.png",
+   "sha256": "3548d10c3c5ec5043142d24a86a5742d69fe0b5dad2021e7e063ccef826661d8",
+   "credits": []
+  },
+  {
+   "page": 17,
+   "title": "用同一张表保留两组的原始结果",
+   "role": "试教记录",
+   "guide": "原始记录用可编辑表格，留出填写宽度和清晰单位。",
+   "image": "17.png",
+   "sha256": "245e4fe0ba5a0a60170b9cc5a81e67e42f8ca8451ebb859eabebf978c838aa7c",
+   "credits": [
+    {
+     "author": "Gu Ko",
+     "url": "https://www.pexels.com/photo/artistic-workspace-with-sketching-tools-35376360/",
+     "license": "Pexels License · https://www.pexels.com/license/"
+    }
+   ]
+  },
+  {
+   "page": 18,
+   "title": "馆内三方如何决定引入一节课",
+   "role": "采购路径",
+   "guide": "按角色组织参与关系，区分提出需求、决策和使用。",
+   "image": "18.png",
+   "sha256": "3f46d3802481937db9a4d0168e1a92a7af0345666d9efcca0f2fa9240fa3479d",
+   "credits": [
+    {
+     "author": "Red Nguyen",
+     "url": "https://www.pexels.com/photo/a-display-case-with-many-different-types-of-china-27570244/",
+     "license": "Pexels License · https://www.pexels.com/license/"
+    },
+    {
+     "author": "Anna Shvets",
+     "url": "https://www.pexels.com/photo/set-of-various-tools-for-clay-in-workshop-5642002/",
+     "license": "Pexels License · https://www.pexels.com/license/"
+    },
+    {
+     "author": "Jose Vasquez",
+     "url": "https://www.pexels.com/photo/people-inside-a-museum-10674608/",
+     "license": "Pexels License · https://www.pexels.com/license/"
+    }
+   ]
+  },
+  {
+   "page": 19,
+   "title": "两台展具配一套可重复开的课程",
+   "role": "交付清单",
+   "guide": "主交付物居前，小件与名称共享对齐线。",
+   "image": "19.png",
+   "sha256": "4694b93c92f17f2c8d5d4e9a7a432b9d8593b64a7631ee11562b10d212cce80e",
+   "credits": []
+  },
+  {
+   "page": 20,
+   "title": "从第一次接洽到付费交付",
+   "role": "获客路径",
+   "guide": "获客流程按交付节点排列，材料与动作同步。",
+   "image": "20.png",
+   "sha256": "bd873f0f9bedb85db14e383da3994b9909f727b80c4671c1500a1e86f6413318",
+   "credits": [
+    {
+     "author": "SOO CHUL PARK",
+     "url": "https://www.pexels.com/photo/interior-of-an-archeological-museum-18161371/",
+     "license": "Pexels License · https://www.pexels.com/license/"
+    },
+    {
+     "author": "MESSALA CIULLA",
+     "url": "https://www.pexels.com/photo/sketch-book-on-gray-wooden-surface-914245/",
+     "license": "Pexels License · https://www.pexels.com/license/"
+    }
+   ]
+  },
+  {
+   "page": 21,
+   "title": "一套课程的收支测算",
+   "role": "收支核算",
+   "guide": "分开表示单价、变动成本和固定投入，留下换算过程。",
+   "image": "21.png",
+   "sha256": "95ecb43f0fb3633030188e6d5ffd2c466e15ba7b4a579d19aea0aa2f483869e8",
+   "credits": []
+  },
+  {
+   "page": 22,
+   "title": "不同交付量下的年度收支差额",
+   "role": "保本分析",
+   "guide": "按同一坐标对照多档情境，标出转折点。",
+   "image": "22.png",
+   "sha256": "2d9b830472bae11c8959552e4165a4ff2bd22526a0f0e0d74ce73a96aad50ba3",
+   "credits": []
+  },
+  {
+   "page": 23,
+   "title": "四份作品如何证明学生的贡献",
+   "role": "学生实践",
+   "guide": "按成果排布实物照片，分清每个人负责的部分。",
+   "image": "23.png",
+   "sha256": "ba6606d1acbf0f324a00f6d15e4bfc9f5d8371518d22e9d6ae8dd9dd16dfa52c",
+   "credits": [
+    {
+     "author": "Jakub Zerdzicki",
+     "url": "https://www.pexels.com/photo/professional-podcast-microphone-in-studio-37355068/",
+     "license": "Pexels License · https://www.pexels.com/license/"
+    },
+    {
+     "author": "Antoni Shkraba",
+     "url": "https://www.pexels.com/photo/craftswoman-working-with-drafts-at-table-with-stationery-in-workshop-4348194/",
+     "license": "Pexels License · https://www.pexels.com/license/"
+    }
+   ]
+  },
+  {
+   "page": 24,
+   "title": "一次体验如何变成持续服务",
+   "role": "社会价值",
+   "guide": "连接一次体验和后续跟踪，说明服务如何持续。",
+   "image": "24.png",
+   "sha256": "faeffb7e46184f83e3968745834122a31fb15bf018a584b16a58def56d9c4f12",
+   "credits": []
+  },
+  {
+   "page": 25,
+   "title": "展品增加后哪些成果可以复用",
+   "role": "持续运营",
+   "guide": "以变动部分和可保留部分组织材料。",
+   "image": "25.png",
+   "sha256": "d1bca4f58c231462bd3ed02c9a57ac85ca0ef13493514c95abc537e6a861a1c9",
+   "credits": []
+  },
+  {
+   "page": 26,
+   "title": "谁负责内容、硬件、试教和运营",
+   "role": "团队分工",
+   "guide": "用职责与可验收交付物对应，控制表格密度。",
+   "image": "26.png",
+   "sha256": "f8f2ca05b8f1d5ec91e0344e5d17220b897184474f0813d957f9b996271c513d",
+   "credits": [
+    {
+     "author": "Antoni Shkraba",
+     "url": "https://www.pexels.com/photo/craftswoman-working-with-drafts-at-table-with-stationery-in-workshop-4348194/",
+     "license": "Pexels License · https://www.pexels.com/license/"
+    }
+   ]
+  },
+  {
+   "page": 27,
+   "title": "用九十天决定是否复制到第二家馆",
+   "role": "行动计划",
+   "guide": "在同一时间轴写清每一段的里程碑和判断标准。",
+   "image": "27.png",
+   "sha256": "688f395a001c851f91838ca55a9ad2693be8c341c784326a0ab5194d910a606f",
+   "credits": [
+    {
+     "author": "Peter Xie",
+     "url": "https://www.pexels.com/photo/assorted-ceramic-vases-displayed-on-shelves-37669671/",
+     "license": "Pexels License · https://www.pexels.com/license/"
+    }
+   ]
+  },
+  {
+   "page": 28,
+   "title": "邀请博物馆共同开课",
+   "role": "共创邀请",
+   "guide": "将项目主体重新带回画面，写清对方可以参与的下一步。",
+   "image": "28.png",
+   "sha256": "498b84cd218b3dd1c142e06a3ae482792089a2fcfb801773b12a1497e9156244",
+   "credits": []
+  },
+  {
+   "page": 29,
+   "title": "十项答辩材料",
+   "role": "答辩索引",
+   "guide": "以问题分组做备查索引，保留一条明确返回路径。",
+   "image": "29.png",
+   "sha256": "957f02f4bd8f7f87ec6dde5f12d89cbe94a11632f13dbe46adbc09c3801514a9",
+   "credits": [
+    {
+     "author": "The Metropolitan Museum of Art",
+     "url": "https://www.metmuseum.org/art/collection/search/42368",
+     "license": "Public Domain · The Met Open Access"
+    },
+    {
+     "author": "The Metropolitan Museum of Art",
+     "url": "https://www.metmuseum.org/art/collection/search/42740",
+     "license": "Public Domain · The Met Open Access"
+    },
+    {
+     "author": "Eren Li",
+     "url": "https://www.pexels.com/photo/photo-of-person-pointing-on-braille-7188888/",
+     "license": "Pexels License · https://www.pexels.com/license/"
+    },
+    {
+     "author": "Anna Shvets",
+     "url": "https://www.pexels.com/photo/set-of-various-tools-for-clay-in-workshop-5642002/",
+     "license": "Pexels License · https://www.pexels.com/license/"
+    },
+    {
+     "author": "MESSALA CIULLA",
+     "url": "https://www.pexels.com/photo/sketch-book-on-gray-wooden-surface-914245/",
+     "license": "Pexels License · https://www.pexels.com/license/"
+    }
+   ]
+  },
+  {
+   "page": 30,
+   "title": "六件馆藏的图片与编号",
+   "role": "馆藏样本",
+   "guide": "用一致的取景尺度与编号组织实物档案。",
+   "image": "30.png",
+   "sha256": "65d9ab383fdc8fc8668090959d65630c104339353a056f01206dbb298f9fb53e",
+   "credits": [
+    {
+     "author": "The Metropolitan Museum of Art",
+     "url": "https://www.metmuseum.org/art/collection/search/42740",
+     "license": "Public Domain · The Met Open Access"
+    },
+    {
+     "author": "The Metropolitan Museum of Art",
+     "url": "https://www.metmuseum.org/art/collection/search/48156",
+     "license": "Public Domain · The Met Open Access"
+    },
+    {
+     "author": "The Metropolitan Museum of Art",
+     "url": "https://www.metmuseum.org/art/collection/search/48462",
+     "license": "Public Domain · The Met Open Access"
+    },
+    {
+     "author": "The Metropolitan Museum of Art",
+     "url": "https://www.metmuseum.org/art/collection/search/50230",
+     "license": "Public Domain · The Met Open Access"
+    },
+    {
+     "author": "Cleveland Museum of Art",
+     "url": "https://www.clevelandart.org/art/1942.727",
+     "license": "CC0 · Cleveland Museum of Art Open Access"
+    },
+    {
+     "author": "Cleveland Museum of Art",
+     "url": "https://www.clevelandart.org/art/1942.728",
+     "license": "CC0 · Cleveland Museum of Art Open Access"
+    }
+   ]
+  },
+  {
+   "page": 31,
+   "title": "从原始像素复算第一件样本",
+   "role": "量测过程",
+   "guide": "以特写引出原始量测和复算结果。",
+   "image": "31.png",
+   "sha256": "ad92d3fac935ffecb4ce93ddf8a6b2b32d9c2604dc8b4067278ba9685be43687",
+   "credits": [
+    {
+     "author": "The Metropolitan Museum of Art",
+     "url": "https://www.metmuseum.org/art/collection/search/42740",
+     "license": "Public Domain · The Met Open Access"
+    }
+   ]
+  },
+  {
+   "page": 32,
+   "title": "异常情形与恢复条件",
+   "role": "换展自检",
+   "guide": "按异常状态、处置方法和复验结果查漏。",
+   "image": "32.png",
+   "sha256": "7300851958081cd32074241670e3f94a83965ac2b3e9d59ea7a9a52065885c17",
+   "credits": []
+  },
+  {
+   "page": 33,
+   "title": "玉壶春瓶的三段讲解",
+   "role": "讲稿样例",
+   "guide": "将脚本拆成可执行的动作，配上观察点。",
+   "image": "33.png",
+   "sha256": "09e63438a1f721ea75789616dee12a7053d0b6bed6d14e748b4ee1c97d4c0af9",
+   "credits": []
+  },
+  {
+   "page": 34,
+   "title": "先听使用者如何找最宽处",
+   "role": "共创访谈",
+   "guide": "把访谈问题和可核对的原始记录分离。",
+   "image": "34.png",
+   "sha256": "757941f8f216fcc3d195a873d63d67b1f0e6ddaaac67c97fcd273931babd15f7",
+   "credits": [
+    {
+     "author": "Eren Li",
+     "url": "https://www.pexels.com/photo/photo-of-person-pointing-on-braille-7188888/",
+     "license": "Pexels License · https://www.pexels.com/license/"
+    }
+   ]
+  },
+  {
+   "page": 35,
+   "title": "从个人任务到可查的贡献记录",
+   "role": "成长档案",
+   "guide": "将任务、角色、成果和实际证明逐一连起来。",
+   "image": "35.png",
+   "sha256": "7c82cc913d8c3106da4d830eb2101b211cb025f78180183d1a2bc80d5ea2e078",
+   "credits": [
+    {
+     "author": "Willquezada",
+     "url": "https://www.pexels.com/photo/closeup-of-hands-composing-an-electronic-equipment-11679118/",
+     "license": "Pexels License · https://www.pexels.com/license/"
+    },
+    {
+     "author": "MESSALA CIULLA",
+     "url": "https://www.pexels.com/photo/sketch-book-on-gray-wooden-surface-914245/",
+     "license": "Pexels License · https://www.pexels.com/license/"
+    }
+   ]
+  },
+  {
+   "page": 36,
+   "title": "把图片、模型与录音分开管理",
+   "role": "权属核对",
+   "guide": "按材料种类单列来源与使用范围。",
+   "image": "36.png",
+   "sha256": "8f38daf602dad1d955876bf9032e918a6f077633c2004e80fe87190f33deab79",
+   "credits": [
+    {
+     "author": "The Metropolitan Museum of Art",
+     "url": "https://www.metmuseum.org/art/collection/search/42368",
+     "license": "Public Domain · The Met Open Access"
+    },
+    {
+     "author": "Jakub Zerdzicki",
+     "url": "https://www.pexels.com/photo/professional-podcast-microphone-in-studio-37355068/",
+     "license": "Pexels License · https://www.pexels.com/license/"
+    }
+   ]
+  },
+  {
+   "page": 37,
+   "title": "独立复课和故障恢复的验收表",
+   "role": "现场验收",
+   "guide": "把验收条件落实为可现场核对的记录。",
+   "image": "37.png",
+   "sha256": "56e618405120a669382230289fcb646d5a0a9fe6927ab6e03c9734aa6f16deb8",
+   "credits": []
+  },
+  {
+   "page": 38,
+   "title": "单套成本变化如何影响保本量",
+   "role": "成本敏感",
+   "guide": "只改变一个输入量，展示不同情境下的保本值。",
+   "image": "38.png",
+   "sha256": "d1336efd9fb2a344d7f382bd5674bc2507a46148afb9d620423254e5c6d35af5",
+   "credits": []
+  },
+  {
+   "page": 39,
+   "title": "把假设替换成供应商报价及订单",
+   "role": "报价核验",
+   "guide": "把供应商、金额和可追溯凭证放在同一行。",
+   "image": "39.png",
+   "sha256": "74b403955f5f872d937a241f1ea54e581e82462955babd4f81de8f158c8fdbbe",
+   "credits": []
+  }
+ ]
+}
