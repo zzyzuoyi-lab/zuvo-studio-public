@@ -2,7 +2,7 @@
 // private font directories or include example deck content in the suggestion.
 import {bundledFaces} from '../../studio/typefaces/catalog.js';
 import {displayWidth} from '../export/display-type.js';
-import {briefFor, requestsStatic, noPictures} from './creative.js';
+import {briefFor, requestsStatic, noPictures, competitionFocus} from './creative.js';
 import {requestedPalette} from './delivery.js';
 
 const stock=new Map(bundledFaces.map(f=>[f.face,f]));
@@ -117,7 +117,9 @@ export function resourceChoice(deck,{theme='',copy='',instruction='',title='',pu
   const selectedStudy=options[0]?.study_id || structures.find(([,id,r])=>r===selected)?.[1] ||
     (selected===tabs?'t013':selected===expand?'t008':selected===recipe?example:null);
   const bodySample=copy.slice(0,150);
+  const focus = !noPictures(instruction) && competitionFocus(instruction, subject);
   return {category,style:style||look,
+    ...(focus ? {competition:focus} : {}),
     palette:requestedPalette(instruction) || (deck.slides?.length?'preserve':'light'),
     heading,body:roles.body?.face||faceFor(bodySample,[body,standard,book].filter(face=>face!==heading))||'Microsoft YaHei',
     numeral:roles.numeral?.face||faceFor('0123456789',[numbers,'Bebas Neue'])||'Arial',

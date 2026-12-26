@@ -8,11 +8,11 @@ RequestExecutionLevel user
 Name "Zuvo Studio"
 OutFile "${OUTPUT}"
 InstallDir "$LOCALAPPDATA\Programs\Zuvo Studio"
-BrandingText "Zuvo Studio   /   1.3.1"
-VIProductVersion 1.3.1.0
+BrandingText "Zuvo Studio   /   1.3.2"
+VIProductVersion 1.3.2.0
 VIAddVersionKey "ProductName" "Zuvo Studio"
 VIAddVersionKey "FileDescription" "Zuvo Studio Setup"
-VIAddVersionKey "FileVersion" "1.3.1"
+VIAddVersionKey "FileVersion" "1.3.2"
 VIAddVersionKey "LegalCopyright" "Zuvo Studio"
 SetCompressor /SOLID lzma
 SetCompressorDictSize 32

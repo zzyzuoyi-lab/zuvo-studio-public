@@ -22,7 +22,7 @@
      ZPPT_AGENT_NAME = "Codex"
      ZPPT_CLIENT_KIND = "codex"
      ZPPT_AGENT_CAPS = "ppt_editing"
-     ZPPT_AGENT_SKILLS = "zuoyi-ppt@0.8.0"
+     ZPPT_AGENT_SKILLS = "zuoyi-ppt@0.8.1"
      ZPPT_HOME = "<checkout>"
      ```
 
@@ -32,7 +32,7 @@
    - **Claude Code:**
 
      ```
-     claude mcp add zuoyi-ppt -e ZPPT_AGENT_ID=claude-code -e ZPPT_AGENT_SKILLS=zuoyi-ppt@0.8.0 -- node <checkout>/src/mcp.js
+     claude mcp add zuoyi-ppt -e ZPPT_AGENT_ID=claude-code -e ZPPT_AGENT_SKILLS=zuoyi-ppt@0.8.1 -- node <checkout>/src/mcp.js
      ```
 
    - **CLI.** Any agent that can run a shell: `node <checkout>/bin/zppt.js help`.

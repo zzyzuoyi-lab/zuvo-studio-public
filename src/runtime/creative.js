@@ -22,13 +22,45 @@ export function requestsStatic(text) {
 export const noPictures = text => /纯文字|纯文本|纯排版|仅文字|只用文字|纯色块|只用(?:原生)?(?:形状|图形|图表)|(?:不要|不配|不需要|不用|禁止|不加|无须)(?:任何|使用|添加|加|\s)*(?:图片|配图|插图|插画|图像)|\b(?:text[- ]only|no (?:images?|pictures?)|without (?:images?|pictures?))\b/i.test(text.replace(/(?:不要|不用|拒绝|别做|非)\s*(?:纯文字|纯文本|纯排版|纯色块|只用文字|只用图形)/g, ''));
 const oneFace = text => /只用一种字体|统一(?:用|使用).{1,16}(?:字体|体)|单一字体|只用.{0,8}体|\bone font\b/i.test(text);
 
+// Select examples from the current brief, never from another project's score or artwork.
+const contest = /国赛|竞赛|创赛|双创|创新创业|创新大赛|挑战杯|大创|创业大赛|商业计划书|路演|\b(?:pitch deck|startup pitch|business plan competition|innovation competition)\b/i;
+const evidenceExamples = [
+  [/设备|工业|制造|机器人|硬件|新材料|机械|储能|电源|hardware|manufacturing|robotics/i,
+    '工程项目可把整机、局部、结构变化与同工况实测配对。让引线落到具体零件，注明基线、单位和改进值。'],
+  [/农业|助农|种植|乡村|农村|农户|田间|养殖|agricultur|farming/i,
+    '农业项目可沿种植、加工、收购定位损耗。用同季同面积的产量、投入和净收益对照，交代地块与样本差异。'],
+  [/非遗|文化|博物馆|文物|陶瓷|工艺美术|文旅|文创|heritage|museum|craft/i,
+    '文化项目可从器物的真实形态、工序或场景提取字形与边饰。把来源实物、改变的细节与观众体验放在一起。'],
+  [/公益|无障碍|助残|教育|社区|养老|服务对象|志愿|accessibility|community|education/i,
+    '服务项目可从受益人遇到的具体障碍切入，把现场、干预动作、可观察结果与跟踪记录对应起来，区分服务人次和独立人数。'],
+  [/软件|算法|平台|数字化|小程序|人工智能|software|algorithm|platform/i,
+    '数字产品可沿一次真实任务展示界面、输入、关键操作和输出。比较同一任务的时间、正确率或留存，说明样本与统计周期。'],
+];
+
+export function competitionFocus(instruction, subject = '') {
+  // A thesis defense or a travel brief alone should not activate pitch guidance.
+  if (/(?:不要|不用|拒绝|取消|去掉|不做|不按|不套用|非)\s*(?:套用|采用|使用)?\s*(?:国赛|双创|竞赛|创赛|路演)(?:风格|风|稿|模板|版式|排版)?/i.test(instruction)) return;
+  const task = instruction + ' ' + subject;
+  if (!contest.test(task)) return;
+  const examples = evidenceExamples.filter(([match]) => match.test(task)).slice(0, 2);
+  return examples.map(([, advice]) => advice).join('') ||
+    '先找到叙事中能被核对的变化。以同一对象的前后状态、用户任务或对照数据说明价值，区分交付、意向与预测。';
+}
+
 export function creativeBrief(job, choice) {
   const text = briefFor(job);
+  const focus = competitionFocus(text, job.animation_brief?.theme);
   return {
     requirements:designContract,components:componentRule,
-    ...(/竞赛|国赛|创赛|答辩|路演|大赛|文旅/.test(text)?{competition:'先按内容关系选构图。比较可用素材和可读空间后再确定主视觉和文字关系，内页延续合适的字体、版面节奏和强调色。陈列、关系、数据页可选 mix-stage、mix-ring、mix-compare。'+
-        (requestsStatic(text)?'保留静态。':'只在图文关系匹配时给相应组合传 animate:true。分清背景、主角和证据的先后，保持用户指定动画。')+
-        '用导出文件检查实际渲染、可编辑性、图表与边界，未经本人确认不要把示例当成审美基准。'}:{}),
+    ...(focus ? {competition:[
+      '先读赛道要求、已有证据和听众问题，区分主讲与备查。按问题组织页序，保留项目特有的叙事。选题变化时，从实际对象与材料重新构思，比较不同构图，不能只换色换字。用户指定的模板、字体和动效优先。',
+      '封面先确定最能说明价值的动作或关系，短题名有力度，副题说清为谁解决什么。试排真实字形，缩小看轮廓，放大查字距和主体遮挡。按题材搭配字重与数字，装饰用于标出归属、方向、层次或差值。避免固定书法、色板、栏位和图数。',
+      '内页先让评委读懂结论，再沿对齐关系核对证据。将原物和特写、步骤和结果、基线和差值或预算与算式就近排放。避免靠缩小字号、重复照片、堆字和分屏凑页。保持全稿的字阶与对齐，随论证任务变换画面。缺材料按用户要求留可编辑空位，绝不虚构试验、凭证、团队和订单。',
+      noPictures(text) ? '按纯文字或无图约束，用字阶与对齐呈现依据。' : focus,
+      '条件允许时可先用 SVG 试排复杂图文，再将文字、图表、表格、照片和路径分别转为原生可编辑对象。特殊题字可按需保留矢量轮廓并交代编辑边界。不可整页贴图。没有 SVG 工具可直接原生排版。',
+      requestsStatic(text) ? '按要求保留静态。' : '让动效跟随论证，按材料需要选择局部揭示、同尺度对比、过程推进等不同机制，停留画面也要完整可读。',
+      '用实际 PPTX 渲染核对缩略图、投屏字阶、证据对应、引线落点、边界与编辑性。有设计稿时逐页对照，复算关键数字，单独复查字体、装饰、重点和叙事。条件不足时说明未验证项。'
+    ].join('')} : {}),
     cover:'从内容提炼首页创意，先定镜头与主次，确认缩略图中标题清晰。2–12 字短标题可用 title_art。gold 为鎏金榜书，snow 为白墨，ember 为赤金行草，ink 为深墨，silver 为银锋，horizon 为居中科技题名。让笔势与大幅主图共同构图，较长的解释单独放在副标题。',
     composition:'可用 zppt_compose_visual 将本项目的主图和文案排成可编辑页面。按题材选字体，标明主体位置，用实测留白构图。数据页给出已核实数值和单位，部件说明用实图引线，连续章节可用横向进度或分层揭幕，只有明确指定时才采用抽拉侧栏，里程碑按路程安排入场。逐步写入、看图、复查，保留用户选定的字体与动画。',
     visual_review:'先用 zppt_visual_review 比较候选主图的纹理与文字落点。完成构图后按页检查真实字体边界、局部对比度、景别重复及动画焦点，随后逐页看渲染。每批最多 8 项。',

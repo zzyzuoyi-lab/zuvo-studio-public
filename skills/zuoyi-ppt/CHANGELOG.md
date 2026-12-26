@@ -1,5 +1,9 @@
 # zuoyi-ppt Skill — changelog
 
+## 0.8.1 — Competition presentations
+- Use the current judging questions and evidence to choose visual hierarchy, typography and motion.
+- Preserve user choices and verify editable objects against the rendered presentation.
+
 ## 0.8.0 — Design Hub
 - Add opt-in template distillation and scoped template reuse for Studio.
 
