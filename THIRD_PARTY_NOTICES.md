@@ -107,39 +107,6 @@ The three illustrations in the fictional rice inspection example were generated 
 
 The example title artwork in `studio/rice-lettering.js` uses the bundled [Ma Shan Zheng](studio/typefaces/mashanzheng/OFL.txt) and [Smiley Sans Oblique](studio/typefaces/smiley/OFL.txt) typefaces. Both distributions include the original font files and license notices. The separate visual reference collection is accessed on demand and is not part of this source distribution.
 
-## Demo credits
-
-[《一句话，十页 PPT》](https://zzyzuoyi-lab.github.io/zuvo-studio-public/) 的实机录屏经剪辑和加速。片中《一起上 B 站》的照片及选图界面中的缩略图来自 Wikimedia Commons。部分照片经过裁切、缩放、叠色和文字排版，照片及其改编沿用各自的许可。设计库中的示例配图见 [Design library studies](#design-library-studies)。
-
-| 画面 | 原作 | 作者 | 许可 |
-| --- | --- | --- | --- |
-| 第 1 页 | [CP22企业区 哔哩哔哩游戏 2](https://commons.wikimedia.org/wiki/File:CP22%E4%BC%81%E4%B8%9A%E5%8C%BA_%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9%E6%B8%B8%E6%88%8F_2.jpg) | Davidzdh | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| 第 2 页 | [018 Human looking at the stars during Perseids with the Milky Way in the background Photo by Giles Laurent](https://commons.wikimedia.org/wiki/File:018_Human_looking_at_the_stars_during_Perseids_with_the_Milky_Way_in_the_background_Photo_by_Giles_Laurent.jpg) | Giles Laurent | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| 第 3 页 | [Blackmagic - Wooden Camera Seidman Center GVSU (22533143316)](https://commons.wikimedia.org/wiki/File:Blackmagic_-_Wooden_Camera_Seidman_Center_GVSU_%2822533143316%29.jpg) | Steven Depolo | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
-| 第 4 页 | [Laser Towards Milky Ways Centre](https://commons.wikimedia.org/wiki/File:Laser_Towards_Milky_Ways_Centre.jpg) | ESO/Yuri Beletsky | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
-| 第 5 页 | [Zibo-style barbecue in Beijing (20240121174721)](https://commons.wikimedia.org/wiki/File:Zibo-style_barbecue_in_Beijing_%2820240121174721%29.jpg) | N509FZ | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| 第 6 页 | [T1 vs BLG 2024 Worlds Finals](https://commons.wikimedia.org/wiki/File:T1_vs_BLG_2024_Worlds_Finals.jpg) | fomos esports | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
-| 第 7 页 | [Middle-aged woman using a smartphone at home closeup](https://commons.wikimedia.org/wiki/File:Middle-aged_woman_using_a_smartphone_at_home_closeup.jpg) | Shixart1985 | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
-| 第 8 页 | [CP22企业区 哔哩哔哩 正摄](https://commons.wikimedia.org/wiki/File:CP22%E4%BC%81%E4%B8%9A%E5%8C%BA_%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9_%E6%AD%A3%E6%91%84.jpg) | Davidzdh | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| 第 9 页 | [Summer empty classroom, blackboard and flowers on tables, 2023](https://commons.wikimedia.org/wiki/File:Summer_empty_classroom,_blackboard_and_flowers_on_tables,_2023.jpg) | AKA MBG | [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.en) |
-| 第 10 页 | [Audience surrounded by lasers at The Gifting. LEEDS 2023](https://commons.wikimedia.org/wiki/File:Audience_surrounded_by_lasers_at_The_Gifting._LEEDS_2023.jpg) | LEEDS 2023 | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
-| 选图 | [CP22企业区 哔哩哔哩 远摄](https://commons.wikimedia.org/wiki/File:CP22%E4%BC%81%E4%B8%9A%E5%8C%BA_%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9_%E8%BF%9C%E6%91%84.jpg) | Davidzdh | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| 选图 | [CP22企业区 哔哩哔哩 侧摄](https://commons.wikimedia.org/wiki/File:CP22%E4%BC%81%E4%B8%9A%E5%8C%BA_%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9_%E4%BE%A7%E6%91%84.jpg) | Davidzdh | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| 选图 | [CP22企业区 哔哩哔哩游戏 1](https://commons.wikimedia.org/wiki/File:CP22%E4%BC%81%E4%B8%9A%E5%8C%BA_%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9%E6%B8%B8%E6%88%8F_1.jpg) | Davidzdh | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| 选图 | [Worlds 2023 Swiss T1 v BLG](https://commons.wikimedia.org/wiki/File:Worlds_2023_Swiss_T1_v_BLG.jpg) | 강서구청 공식 유튜브 채널 i강서TV (Gangseo-gu Office official YouTube channel iGangseo TV) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
-| 选图 | [薛之谦 哔哩哔哩永远22毕业歌会 20250602](https://commons.wikimedia.org/wiki/File:%E8%96%9B%E4%B9%8B%E8%B0%A6_%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9%E6%B0%B8%E8%BF%9C22%E6%AF%95%E4%B8%9A%E6%AD%8C%E4%BC%9A_20250602.jpg) | 想改名很久了xi | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| 选图 | [Screenshot of Bstation](https://commons.wikimedia.org/wiki/File:Screenshot_of_Bstation.png) | Bilibili | Public domain |
-| 选图 | [Zhujiang New Town Station Concourse 202007 Part1](https://commons.wikimedia.org/wiki/File:Zhujiang_New_Town_Station_Concourse_202007_Part1.jpg) | Nissangeniss | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| 选图 | [Zhujiang New Town Station Concourse 202007 Part2](https://commons.wikimedia.org/wiki/File:Zhujiang_New_Town_Station_Concourse_202007_Part2.jpg) | Nissangeniss | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| 选图 | [Lawson store at Huayuanlu (20210628211116)](https://commons.wikimedia.org/wiki/File:Lawson_store_at_Huayuanlu_%2820210628211116%29.jpg) | N509FZ | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| 选图 | [Entrance lobby of Donghuang Building (20220709104944)](https://commons.wikimedia.org/wiki/File:Entrance_lobby_of_Donghuang_Building_%2820220709104944%29.jpg) | N509FZ | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| 选图 | [0411345 at Xiyuan Hospital (20160224141616)](https://commons.wikimedia.org/wiki/File:0411345_at_Xiyuan_Hospital_%2820160224141616%29.jpg) | N509FZ | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| 选图 | [Comic Fiesta 2022 Exhibition](https://commons.wikimedia.org/wiki/File:Comic_Fiesta_2022_Exhibition.jpg) | PeaceSeekers | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| 选图 | [Filmmaker Using a dolly](https://commons.wikimedia.org/wiki/File:Filmmaker_Using_a_dolly.jpg) | Isaacayodele32 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| 选图 | [Zibo-style barbecue in Beijing (20240121174809)](https://commons.wikimedia.org/wiki/File:Zibo-style_barbecue_in_Beijing_%2820240121174809%29.jpg) | N509FZ | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| 选图 | [NärCon Sommar 2024 - audience at screen](https://commons.wikimedia.org/wiki/File:N%C3%A4rCon_Sommar_2024_-_audience_at_screen.jpg) | Rose Abrams | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
-| 选图 | [Audience taking photos with phones. The Gifting. LEEDS 2023](https://commons.wikimedia.org/wiki/File:Audience_taking_photos_with_phones._The_Gifting._LEEDS_2023.jpg) | LEEDS 2023 | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
-
 ## Windows desktop distribution
 
 The Windows x64 setup includes Node.js 24.18.0 with its license and bundled notices in `LICENSE-Node.txt`. Project dependencies retain their license files. The desktop client includes the Microsoft.Web.WebView2 1.0.4370.26 WinForms, Core and loader binaries under the terms in `LICENSE-WebView2.txt` and `NOTICE-WebView2.txt`. It uses the system WebView2 Runtime. NSIS builds the installer and its license is included in `LICENSE-NSIS.txt`. DeepSeek Harness and Codex are separate local applications and are not redistributed.

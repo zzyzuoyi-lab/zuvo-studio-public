@@ -1,29 +1,51 @@
 {
-  "name": "zuoyi-ppt",
+  "name": "dsh-plugin-zuvo-studio",
   "version": "1.3.3",
-  "private": true,
-  "description": "Agent-native live presentation workspace: shared deck runtime, live Studio, agent bridge, editable PPTX export.",
+  "description": "Create editable PowerPoint decks in DeepSeek Harness with a local Zuvo Studio canvas, native charts, motion and slide review.",
   "type": "module",
-  "bin": {
-    "zppt": "bin/zppt.js"
-  },
-  "scripts": {
-    "start": "node src/server.js",
-    "test": "node --test --test-concurrency=4 tests/*.test.js",
-    "mcp": "node src/mcp.js"
-  },
-  "engines": {
-    "node": ">=20"
-  },
   "license": "MIT",
-  "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
-    "jszip": "^3.10.2",
-    "pptxgenjs": "^4.0.1",
-    "unpdf": "3.0.0",
-    "zod": "^3.25.76"
+  "author": "zzyzuoyi-lab",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zzyzuoyi-lab/zuvo-studio-public.git"
   },
-  "devDependencies": {
-    "three": "^0.187.0"
+  "homepage": "https://github.com/zzyzuoyi-lab/zuvo-studio-public/tree/harness#readme",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "powerpoint",
+    "pptx",
+    "zuvo-studio"
+  ],
+  "main": "./index.js",
+  "files": [
+    "index.js",
+    "lib",
+    "locale",
+    "assets/icon.png",
+    "engine",
+    "cordis.patch.yml",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.2.2-rc.1 <0.3.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "icon": "./assets/icon.png",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "jszip": "3.10.2",
+    "pptxgenjs": "4.0.1",
+    "unpdf": "3.0.0",
+    "zod": "3.25.76"
   }
 }

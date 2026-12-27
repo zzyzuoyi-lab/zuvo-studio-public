@@ -1,18 +1,11 @@
 node_modules/
-projects/*
-!projects/.gitkeep
-.zppt/
+*.tgz
+.env*
+.DS_Store
 *.log
-/research/
-
-# Third-party reference originals: licence forbids redistribution; keep local only
-/references/inbox/
-/references/renders/
-__pycache__/
-
+*.pptx
+*.history.json
+.zppt/
 Workspace/
-.env
-.env.*
-*.pem
-*.key
-auth.json
+projects/
+.cache/

@@ -1,156 +1,80 @@
-<p align="center">
-  <img src="docs/media/zuvo-studio.svg" width="84" height="84" alt="Zuvo Studio">
-</p>
+<p align="center"><img src="assets/icon.png" width="68" alt="Zuvo Studio"></p>
 
-<h1 align="center">Zuvo Studio</h1>
+# Zuvo Studio for DeepSeek Harness
 
-<p align="center">
-  <strong>和 AI 在同一份 PPT 上创作</strong><br>
-  开源 PPT 编辑器，支持逐页排版、框选改稿和交互放映。导出的 PPTX 可在 PowerPoint 中继续编辑。
-</p>
+在 Harness 里描述演示需求，在本机画布上调整文字、图片和图表，再导出可编辑的 PowerPoint。插件自带 Zuvo Studio 1.3.3 的编辑器和制作引擎，无需另装 Zuvo Studio。桌面安装版和 Lite 版见[主分支](https://github.com/zzyzuoyi-lab/zuvo-studio-public)。
 
-<p align="center"><strong>简体中文</strong> &nbsp;|&nbsp; <a href="README.en.md">English</a></p>
+**[下载安装包](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/tag/harness-v1.3.3)** · [插件发现索引](https://raw.githubusercontent.com/zzyzuoyi-lab/zuvo-studio-public/harness/index.json) · [English](README.en.md)
 
-<p align="center">
-  <a href="#下载与安装">下载</a> ·
-  <a href="#快速上手">快速上手</a> ·
-  <a href="#核心功能">核心功能</a> ·
-  <a href="#作品预览">作品预览</a> ·
-  <a href="#接入-ai">接入 AI</a> ·
-  <a href="#放映与导出">放映与导出</a> ·
-  <a href="#开发与集成">开发与集成</a> ·
-  <a href="#许可与反馈">许可</a>
-</p>
+![PowerPoint 实际渲染的稻尺设备拆解页，主图四周展示与实物对应的局部特写](assets/example-03.png)
 
-<p align="center">
-  <a href="https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/latest"><img src="https://img.shields.io/github/v/release/zzyzuoyi-lab/zuvo-studio-public?label=release&amp;color=7357cf" alt="最新版本"></a>
-  <a href="#下载与安装"><img src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-2673c7" alt="Windows 10 / 11 x64"></a>
-  <a href="#下载与安装"><img src="https://img.shields.io/badge/Lite-Node.js%2020%2B-35866b" alt="Lite · Node.js 20+"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4963a7" alt="MIT"></a>
-  <a href="https://github.com/zzyzuoyi-lab/zuvo-studio-public/stargazers"><img src="https://img.shields.io/github/stars/zzyzuoyi-lab/zuvo-studio-public?style=flat&amp;color=b46b18" alt="GitHub 星标"></a>
-  <a href="https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases"><img src="https://img.shields.io/github/downloads/zzyzuoyi-lab/zuvo-studio-public/total?label=downloads&amp;color=137d84" alt="发布文件下载量"></a>
-</p>
+## 安装
 
-<p align="center">
-  <a href="https://zzyzuoyi-lab.github.io/zuvo-studio-public/"><img src="docs/media/zuvo-preview.webp" width="100%" alt="播放《一句话，十页 PPT》，看 Zuvo Studio 如何制作一份介绍 B 站的演示文稿"></a>
-</p>
+在 Windows x64 的 DeepSeek Harness 0.2.2-rc.1 上验证。需要能安装 npm 依赖。预览和画面检查需要 Chrome、Edge 或 Chromium。制作与导出 PPTX 无需 Microsoft Office。
 
-<p align="center">
-  <a href="https://zzyzuoyi-lab.github.io/zuvo-studio-public/"><strong>▶ 一句话，十页 PPT</strong></a> · 44 秒 · 1080p60 · 实机录屏，创作过程已加速<br>
-  <a href="https://raw.githubusercontent.com/zzyzuoyi-lab/zuvo-studio-public/gh-pages/Zuvo-Studio-10-Slides.mp4">下载视频</a> · <a href="THIRD_PARTY_NOTICES.md#demo-credits">画面署名</a>
-</p>
+**通过发现页安装**
 
-## 下载与安装
+在「插件」中启用实验性的「自定义插件索引」，打开「发现」，添加下列索引源，选择 Zuvo Studio 并确认安装。
 
-第一次在 Windows 上使用，推荐 **[下载安装版](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.3/Zuvo-Studio-1.3.3-Setup-x64.exe)**。想把项目和软件放在同一个文件夹，选便携版。习惯在浏览器里编辑，选 Lite 版。
-
-| [v1.3.3](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/tag/v1.3.3) | 运行环境 | 如何启动 |
-| --- | --- | --- |
-| [Windows 安装版 · EXE](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.3/Zuvo-Studio-1.3.3-Setup-x64.exe) | Windows 10 / 11 x64，内置 Node.js | 安装后从开始菜单打开 Zuvo Studio |
-| [Windows 便携版 · ZIP](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.3/Zuvo-Studio-1.3.3-Windows-x64.zip) | 同安装版，工作区随目录保存 | 完整解压，双击 `Start Zuvo Studio.cmd` |
-| [Lite 浏览器版 · ZIP](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.3/Zuvo-Studio-1.3.3-Lite.zip) | Node.js 20+ 和现代浏览器 | 完整解压，在 Windows 上双击 `Start Zuvo.cmd` |
-
-桌面版需要 .NET Framework 4.8 和 WebView2。Windows 程序尚未签名，请用 [SHA256SUMS.txt](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.3/SHA256SUMS.txt) 核对下载文件。升级前请退出 Studio，备份 `Workspace`，再按[迁移说明](desktop/windows/README.md#upgrade-checks)操作。
-
-[全部版本与更新记录](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases) · [从源码启动](#开发与集成)
-
-## 快速上手
-
-1. **打开一份文稿。** 新建项目，或导入已有的 PPTX。导入会创建独立项目。顶栏的「中文 / EN」可以切换界面语言。
-2. **做好第一页。** 在「设计库 → 静态技法」里插入一张示例页，双击改标题，换上自己的图片。这一步无需连接模型。
-3. **试一次局部改稿。** [连接 AI](#接入-ai) 后，框选标题和图片，把修改要求发到右侧。可以边看边补充要求，在「历史」里逐项撤销。
-4. **检查成品。** 按 `F5` 放映，按 `Esc` 回到画布。在「导出」里做 PPT 质量审查，再把 PPTX 交给同事继续编辑。
-
-例如，选中一张图表后可以这样改稿。
-
-> 把这张图改成横向条形图，给长标签留出空间。突出订单量最高的市场，保留原来的数据、单位、顺序和入场动画。
-
-## 核心功能
-
-| 在同一份文稿里 | 可以做什么 |
-| --- | --- |
-| **与 AI 协作** | 从主题、附件或现有页面开始，实时查看选图和排版。选中一个对象或一组对象，指定要改的范围。 |
-| **精修画布** | 直接修改文字、形状、表格和图片。锁定已定稿的元素，查看某一步影响了哪些对象，再决定是否撤销。 |
-| **复用设计** | 设计库内置 81 组版式和 76 个独立组件。可以插入整页，也可以只取一组图文。[设计社区](docs/design-hub/README.md)支持把自己的文稿做成可替换内容的模板。 |
-| **编排动画** | 从 57 项动画技法、60 个示例作品中找灵感。在时间线上调整顺序、延迟和触发对象，预览页面转场与点击导航。 |
-| **制作图表** | 粘贴 Excel 数据或导入 XLSX、CSV、TSV。12 种图表搭配 5 套主题，双击即可修改数据，全稿可统一换主题。 |
-
-### 同一组数据，两种讲法
-
-![六个市场的订单量。左图比较各市场与平均值的距离，右图突出前两名的差距。](docs/charts/market-orders.svg)
-
-左图用均值线回答「哪些市场高于平均水平」，右图标出「第一名领先多少」。修改示例数据后，标注会随之重算。导出 PPTX 后，可在 PowerPoint 的「图表设计 → 编辑数据」里打开内嵌工作簿。[图表操作与兼容说明](docs/guide.md#charts-图表库)
-
-## 作品预览
-
-这些页面来自随软件安装的设计库。搜索作品名即可预览动画，在「用我的内容编排」中换上自己的主题和素材。
-
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <img src="previews/showcase/t041.jpg" width="100%" alt="双城舞台"><br>
-      <strong>双城舞台</strong><br>用平滑切换衔接日落与夜景
-    </td>
-    <td width="50%" align="center">
-      <img src="previews/showcase/t105.jpg" width="100%" alt="山水之间"><br>
-      <strong>山水之间</strong><br>把题字、仙鹤与山景分层排版
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <img src="previews/showcase/t009-tide.jpg" width="100%" alt="潮汐观测站"><br>
-      <strong>潮汐观测站</strong><br>用刻度和读数展示潮位变化
-    </td>
-    <td width="50%" align="center">
-      <img src="previews/showcase/t116.jpg" width="100%" alt="循光入山"><br>
-      <strong>循光入山</strong><br>点击圆形缩略图切换三个场景
-    </td>
-  </tr>
-</table>
-
-## 接入 AI
-
-手动编辑、浏览内置案例和放映都可以在本机完成。要让 AI 参与制作，在右侧输入框上方选择连接方式。
-
-| 方式 | 准备工作 | 连接后 |
-| --- | --- | --- |
-| **Codex** | 安装并登录 Codex CLI | 点「连接 Codex」。连接测试会单独发出一次简短的模型请求，不附带文稿。 |
-| **DeepSeek Harness** | 登录本机 Harness 桌面账号 | 选择 DeepSeek Harness 并连接。账号不可用时会提示登录，不会自动切到密钥计费。 |
-| **API Key** | 提供兼容 Chat Completions 工具调用的服务地址、密钥和模型 | 先核对服务地址，再测试连接。查看模型给出的修改预览，确认后应用。 |
-
-**数据与费用。** Studio 服务默认只监听 `127.0.0.1`。文稿、素材和历史记录保存在本机。交给 AI 的任务会按需向所选服务发送内容，模型请求可能计费。请只关联允许模型读取的文件夹，提交问题时不要附上密钥、`.zppt` 或私人文稿。[连接与数据说明](docs/guide.md#模型与数据)
-
-## 放映与导出
-
-| 交付目标 | 推荐格式 | 注意事项 |
-| --- | --- | --- |
-| 交给同事改稿 | **PPTX** | 保留可编辑的文字、形状、表格、原生图表和支持的动画。导出后可回读核对对象及动画时序。 |
-| 打开即放映 | **PPSX** | 在目标电脑上用 PowerPoint 复核字体、转场和触发顺序。 |
-| 分享静态页面 | **PDF** | 使用本机 Chrome 或 Edge 渲染，视频显示封面或首帧。 |
-| 在浏览器离线演示 | **HTML** | 用现代浏览器打开，包含放映所需内容，不含工作区字体和编辑历史。 |
-| 提取正文 | **TXT** | 只取文字，方便校对和再利用。 |
-
-讲者备注不会随文稿导入或导出。不同播放环境可能改变字形、图表标注和复杂动画。Windows 上安装桌面版 PowerPoint 后，可在「PPT 质量审查」中对比实际渲染与 Studio 画布。
-
-## 开发与集成
-
-使用 Node.js 20 或更高版本，从源码启动本地工作区。
-
-```bash
-git clone https://github.com/zzyzuoyi-lab/zuvo-studio-public.git
-cd zuvo-studio-public
-npm ci --no-bin-links
-npm start
+```text
+https://raw.githubusercontent.com/zzyzuoyi-lab/zuvo-studio-public/harness/index.json
 ```
 
-打开 [本地编辑器](http://127.0.0.1:4317)。在仓库根目录另开终端运行 `npm test`。构建 Windows 客户端请参阅[打包说明](desktop/windows/README.md#rebuild)。
+**通过插件包安装**
 
-- [编辑器](studio/)与[本地服务](src/server.js)共用一份[文稿模型](src/runtime/deck.js)。手动编辑和 AI 操作都写入同一份历史。
-- 外部助手可以通过 [CLI](bin/zppt.js) 或 [MCP](src/mcp.js) 接入。仓库提供 [MCP 配置](.mcp.json)、[zuoyi-ppt Skill](skills/zuoyi-ppt/SKILL.md) 和 [Codex 配置示例](docs/guide.md#mcp-接入)。
-- 深入了解[使用指南](docs/guide.md)、[Windows 源码版快速开始](docs/windows/QUICK_START.md)、[动画技法索引](skills/zuoyi-ppt/references/tutorial-techniques/INDEX.md)和[图表设计](docs/charts/design.md)。
+从发布页下载 `dsh-plugin-zuvo-studio-1.3.3.tgz`，对照随附的 SHA256SUMS.txt。打开下载目录中的终端，向已初始化的桌面配置安装。
 
-## 许可与反馈
+```shell
+dsh plugin --profile desktop add ./dsh-plugin-zuvo-studio-1.3.3.tgz
+```
 
-原创源代码和随附软件文档采用 [MIT 许可证](LICENSE)。第三方组件、字体和图片保留各自的许可。宣传片、配乐与预览画面不在软件的 MIT 许可范围内。详见[第三方说明](THIRD_PARTY_NOTICES.md)。
+使用 Web 版时把 `desktop` 改为 `web`。也可以在 Harness 的插件安装入口指定下面这个带版本标签的 Git 源。此仓库的默认分支是桌面版源码，请保留井号与标签。
 
-欢迎在 [GitHub Issues](https://github.com/zzyzuoyi-lab/zuvo-studio-public/issues) 反馈问题或建议。报告问题时，请附上版本、运行环境、复现步骤和脱敏后的截图。
+```shell
+dsh plugin --profile desktop add "github:zzyzuoyi-lab/zuvo-studio-public#harness-v1.3.3"
+```
+
+按 Harness 提示重新加载插件，在新会话里试用。无需配置额外的模型服务或密钥。仅安装插件不会发起模型对话。Host 已选的模型和计费方式继续生效。
+
+## 先试一份四页稿
+
+> 用 Zuvo Studio 的 zuvo_deck 工具，action 选 demo，生成《稻尺》四页演示。把画布链接给我，逐页调用 zuvo_review 看预览，核对设备引线和保本点，最后用 zuvo_export 交付可编辑的 PPTX。
+
+示例包括封面、工单流程、设备拆解和经营测算。内页可点击顶部栏目跳转。图像为概念插图，数据用于演算。
+
+![稻尺示例封面，右侧为无人机与稻田](assets/example-01.png)
+
+## 再用自己的材料
+
+> 用 Zuvo Studio 为我的项目制作 8 页创新创业路演。请新建文稿，启用国赛模式，先按评委需要核对的事实安排各页。只从当前工作目录读取我指定的材料。关键数字缺失时标清假设，保留能修改的表格和图表。先给我看封面和技术页，等我确认再继续。
+
+在同一个会话里继续说「把第 3 页的标题改短，保留主图与动画」即可要求局部修改。打开工具返回的本机画布链接可以直接编辑。手工修改后需要让助手重读最新版本。请在 Harness 对话中继续下达制作要求，无需从画布重复连接模型。
+
+| 工具 | 用途 |
+| --- | --- |
+| `zuvo_deck` | 列出本会话文稿、新建、导入 PPTX、加载示例、读页、规划、撤销 |
+| `zuvo_library` | 查询组件、动画、图表和构图，用 `schema` 查看参数。国赛稿经允许可按页读取公开参考 |
+| `zuvo_asset` | 读取工作目录中的指定图片，或按需联网检索授权照片 |
+| `zuvo_edit` | 每次修改一页，用修订号检查并发冲突。支持组件、原生对象和排版阶段 |
+| `zuvo_review` | 返回预览、版面问题和配方核验结果。修改后请重新检查 |
+| `zuvo_export` | 检查后生成 PPTX，在返回值的 `file` 中给出具体保存路径 |
+
+### 文件与权限
+
+- 每次会话都有独立的插件数据目录，位于 `$DSH_HOME/plugins-data/dsh-plugin-zuvo-studio/decks/`，默认根目录为 `~/.dsh`。插件按需启动绑定到 127.0.0.1 的本机画布，不读取另装的 Studio 工作区。不要对外转发本机链接。
+- 宿主支持二进制文件写入时，成稿另存至当前工作目录。0.2.2-rc.1 会将成稿保存在插件会话的 `exports` 目录。按返回的路径打开，也可以在画布中点击导出。重名时请换名。长期保留的稿件建议另存至自己的文件夹。
+- 图片与 PPTX 导入走 Harness 的文件接口。相对路径使用正斜杠。工具返回的文字和预览可能交给当前模型，请只使用有权处理的资料。联网找图和竞赛参考需在调用时明确启用。参考页来自本仓库的 [public 分支](https://github.com/zzyzuoyi-lab/zuvo-studio-public/tree/public/tingxing)，插件包不含这套参考图。
+- 请只从信任的来源安装插件。插件在 Harness 宿主进程中运行，能够访问本机应用数据、启动本机预览浏览器和提供本机网页。桌面模型登录信息由 Harness 管理。
+- 一般 PPTX 导入对复杂对象与特效的保留程度取决于源文件。浏览器预览与放映可能存在字体和动画差异，请在 PowerPoint 中复核最终效果。
+
+### 卸载
+
+```shell
+dsh plugin --profile desktop remove dsh-plugin-zuvo-studio
+```
+
+卸载前请另存成稿。插件没有清除个人项目的卸载脚本。
+
+## 开发与来源
+
+`engine/` 是 [Zuvo Studio 公共版 v1.3.3](https://github.com/zzyzuoyi-lab/zuvo-studio-public/tree/v1.3.3) 运行所需的源码、技法、示例和字体。插件入口、工具和会话管理位于 `index.js` 与 `lib/`。可用 `npm ci --ignore-scripts`、`npm test`、`npm pack --ignore-scripts` 在独立目录测试和打包。主程序、示例与第三方素材的许可见 [LICENSE](LICENSE) 和 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
