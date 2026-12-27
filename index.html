@@ -3,32 +3,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="从《四时之书》到可编辑的 PPTX。观看 Zuvo Studio 的画布协作、选区修改、动画编排和导出。">
-<title>Zuvo Studio · 四时之书</title>
+<meta name="description" content="用一句话做一份介绍 B 站的十页 PPT。看 AI 在 Zuvo Studio 里逐页选图和排版，再看成品如何放映。44 秒实机录屏，创作过程已加速。">
+<meta property="og:image" content="https://zzyzuoyi-lab.github.io/zuvo-studio-public/ten-slides.jpg">
+<title>Zuvo Studio · 一句话，十页 PPT</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100svh;display:grid;align-items:center;background:#11121a;color:#f3f3ff;font:16px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
-main{margin:auto;width:min(94vw,1420px,calc((100svh - 183px)*1.778));min-width:min(94vw,700px);padding:20px 0}
+body{margin:0;min-height:100svh;display:grid;align-items:center;background:radial-gradient(ellipse at 50% 15%,#21183c,#0f0e18 75%);color:#f3f3ff;font:16px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+main{margin:auto;width:min(94vw,1420px,calc((100svh - 196px)*1.778));min-width:min(94vw,700px);padding:20px 0}
 header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-header{margin:0 0 18px}footer{margin-top:18px;gap:8px}
+header{margin:0 0 18px}footer{margin-top:16px;gap:8px;font-size:14px;color:#bdb8cf}
 a{color:#c3b7ff;text-decoration:none}a:hover{text-decoration:underline}a:focus-visible,button:focus-visible{outline:3px solid #cabfff;outline-offset:5px}
 h1{font-size:clamp(18px,2.25vw,30px);letter-spacing:-.04em;line-height:1.4;margin:0}h1 span{font-size:.74em;font-weight:400;color:#c8c5d8;letter-spacing:.04em;margin-left:12px}
 video{display:block;width:100%;aspect-ratio:16/9;background:#07080e;border-radius:12px}
-nav{justify-content:start;gap:12px 22px}button{font:inherit;font-size:14px;cursor:pointer;color:#dad9eb;border:none;padding:3px 0;background:none}b{font-weight:500;font-variant-numeric:tabular-nums;margin-right:6px;color:#b9aaff}
-aside{display:flex;gap:20px;font-size:14px}footer a{font-size:14px}
-@media(max-width:650px){aside{font-size:13px}header{gap:8px}nav{gap:6px 14px}main{width:94vw}}
+nav{width:100%;gap:4px 18px;padding-bottom:10px;border-bottom:1px solid #39344f;margin-bottom:4px}
+button{font:inherit;cursor:pointer;color:#efecff;border:none;padding:5px 0;background:none}
+b{font-weight:500;font-variant-numeric:tabular-nums;margin-right:6px;color:#b9aaff}
+button:hover,button:hover b{color:#84efd5}
+aside{display:flex;gap:20px;font-size:14px}
+@media(max-width:850px){nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 10px}button{text-align:left}}
+@media(max-width:650px){aside{font-size:13px}header{gap:8px}main{width:94vw}nav{grid-template-columns:repeat(2,1fr)}}
 </style>
 <main>
-<header><h1>Zuvo Studio<span>四时之书</span></h1><aside><a href="https://github.com/zzyzuoyi-lab/zuvo-studio-public">GitHub 仓库</a><a href="https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/latest">下载最新版 ↗</a></aside></header>
-<video controls playsinline preload="metadata" width="1920" style="height:auto" poster="poster.jpg" aria-label="Zuvo Studio 实机宣传片，含纯音乐和操作音效" src="Zuvo-Studio-1.0-Demo.mp4"></video>
+<header><h1>Zuvo Studio<span>一句话，十页 PPT</span></h1><aside><a href="https://github.com/zzyzuoyi-lab/zuvo-studio-public">GitHub 仓库</a><a href="https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/latest">下载最新版 ↗</a></aside></header>
+<video controls playsinline preload="metadata" poster="ten-slides.jpg" aria-label="一句话，十页 PPT。Zuvo Studio 实机演示，含配乐与操作音效" src="Zuvo-Studio-10-Slides.mp4"></video>
 <footer><nav aria-label="跳到章节">
-<button data-t="0"><b>00:00</b>四时之书</button>
-<button data-t="7.37"><b>00:07</b>AI 协作</button>
-<button data-t="18.05"><b>00:18</b>选区改稿</button>
-<button data-t="37.54"><b>00:38</b>动画编排</button>
-<button data-t="73.51"><b>01:14</b>成品放映</button>
-<button data-t="88.47"><b>01:28</b>导出</button>
-</nav><a href="Zuvo-Studio-1.0-Demo.mp4" download>下载视频 · 1080p</a></footer>
+<button data-t="0"><b>00:00</b>十页总览</button>
+<button data-t="4"><b>00:04</b>输入需求</button>
+<button data-t="8"><b>00:08</b>挑选开场</button>
+<button data-t="14"><b>00:14</b>逐页排版</button>
+<button data-t="24"><b>00:24</b>编辑与导出</button>
+<button data-t="30"><b>00:30</b>成品放映</button>
+</nav>
+<span>44 秒 · 实机录屏，创作过程已加速。设计库以录制时版本为准。</span>
+<aside><a href="https://github.com/zzyzuoyi-lab/zuvo-studio-public/blob/main/THIRD_PARTY_NOTICES.md#demo-credits">画面署名</a><a href="Zuvo-Studio-10-Slides.mp4" download>下载 MP4 · 1080p60</a></aside></footer>
 </main>
 <script>
 const film=document.querySelector('video');
