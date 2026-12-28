@@ -12,8 +12,8 @@
         "zh": "Zuvo Studio · 演示文稿"
       },
       "description": {
-        "en": "Create editable PowerPoint decks in chat, preview each slide and open the local Studio canvas.",
-        "zh": "在对话中制作和修改可编辑 PPTX，预览单页，使用图表、动效与国赛路演版式。"
+        "en": "Create editable presentations in chat, import static HTML on the canvas, export by title and review interactive covers.",
+        "zh": "在对话里制作可编辑 PPTX，支持在画布上导入静态 HTML、按名称导出、互动导航与封面审阅。"
       },
       "icon": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOAAAADgCAYAAAAaLWrhAAAE70lEQVR42u3aV26UWRSFUY+jewzMuEkdAZvkBBicSJ3TiE4/4rJQI6iwb527Hr73q//sJZVk73z91Y0dSZm28dEl/U8AgiYwtw+gkWg6kNBJEwJ0dIEYAOjIAjEA0FEFYgCgIwrEEECHE4QBgI4lEEMAHUgQhgA6jCAMAXQQQRgC6BCCMATQAaQQQB9eWhIhfFIQIXxSECF8UhAhfFIQIYDSFgD0QaU1IIRPCiIEUBoYoA8orREhgNKgAH04ac0IAZQGBOiDSRtACKA0GEAfStoQwjjAf9+XFAtAIxCAuZ+f/7wrKVb6ZyiAAhBACUAABWAQYOQxf78tKVb6zxEACkAAJQABFICzAfzrTUmxADQCAZj751Qj0KQAC0ABODvAP1+XFAtAIxCAAApAACUANwzwsqRY0wP847KkWAAagQAMArwoKRaARiAAc4/4/aKkWAAagQAMAjwvKRaARiAAc4/47bykWAAagQAMAjwrKRaARiAAc4/49aykWAAagQAMAjwtKRaARiAAc4/45bSkWNMD1LjBB6BS+F5V6wb5zgAKPgAF3lzwANRiP7+s1g363QEUfAAKvvnwAQgffAAq0vuTat2W3AFA8MADUPDNhw9A+OADUGvv3Ytq3RbfBkD44ANQ8M2HD0DwwANQK+3t82pds3sBCB98AAq++fABCB98AGqp3jyr1jW/H4DggQeg4JsPH4Bbie+4WjfZPQGEDz4A9cleH1frJr0rgPDBB6A+Du+oWufGAMIHH4Ba7PKoWufGAMIHH4C6hu+wWufGAMIHH4D60MVhtc6NAYQPPgB1Dd9Btc6NAYQPPgC12PlBtc6NAQQPPAB1Bd9+tc6NAYQPPgC12Nl+tc6NARwX39NqnRsDCB98AAo8AQgffADO2umTap0bAwgffAAKPgEIH3wAztqrx9U6NwYQPvgAFHwCED74AJy5l4+qdW4MIHzwASjwBCB88AE4aycPq3VuDCB88AlA+AQgfPABOCvAk71qnXEDOGwv9qp1hg0gfPAJwGv4dqt1Bg0gfPAJwMWe71brDBlA8MATgFfwPajWGS+A8MEnABd79qBaZ7QAwgefALyG7361zlgBBA88Afih4/vVOgMFED74BOA1fPeqdYYJIHzwCcDFju5V6wwSQPDAE4BX8P1UrTNCAHfgg08AwicAR+jwx2qd4WlIgOAJQPjg01wA4ROAoQ5+KCkWgEYgAAEUgABKAG62/e9LigWgEQhAAAUggBKAm+3pdyXFAtAIBCCAAhBACcDN9uTbkmIBaAQCEEABOCfAuyXFAtAIBGDuEY/vlhQLQCMQgEGAd0qKBaARCMDcIx7dKSkWgEYgAIMAb5cUaxSAOwAKwM3iGwLgw9slxQLQCARgEOCtkmIBaAQCMAdw71ZJsUYCuAOgANwcvjEA3iwpFoBGIABzAHdvlhRrNIAbR7j7TUmxkvgAFICzA5Qm65MAIZQ2gA9AaVCAEEprxgegNDBACKU14gNQGhwghNKa8AEobQFACKU14PscgBBKK8YHoLRFACGUVojvSwBCKK0I35cChFBaAb5lAEIoLYlvWYAQSkvgWwVACAVfGCCEgi8MEELBFwYIoeALA4RQ8IUBgijwBgAIoeALAwRR4A0AEESBNwBAEAXeAABB1NTwRgEIo6ZDNypAINUe3DYBBFNtoHUCKLXpP8QzlMdd4MF8AAAAAElFTkSuQmCC",
       "author": "zzyzuoyi-lab",
@@ -22,6 +22,18 @@
         "url": "https://github.com/zzyzuoyi-lab/zuvo-studio-public"
       },
       "versions": [
+        {
+          "version": "1.3.5",
+          "publishTimestamp": 1798447490,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/zzyzuoyi-lab/zuvo-studio-public",
+            "commit": "40e24d37c3c3c8767a8a3eb1bfb607989c35046c"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.1 <0.3.0"
+          }
+        },
         {
           "version": "1.3.3",
           "publishTimestamp": 1798350645,
