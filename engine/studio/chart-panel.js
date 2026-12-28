@@ -1,4 +1,5 @@
 import { S, api, esc, openSheet, toast, curSlide } from './core.js';
+import { stylesFor, removeStyle, stageStyle, browseStyles } from './kit-links.js';
 import { insertElement } from './actions.js';
 import {
   kinds,
@@ -40,6 +41,15 @@ const styleProps = (d) =>
   Object.fromEntries(styleFields.filter((k) => k !== 'highlight' && Object.hasOwn(d, k)).map((k) => [k, d[k]]));
 const variants = () => styles.map((t) => opt(t, themes[t].name)).join('');
 const types = () => order.map((k) => opt(k, kinds[k][0])).join('');
+// Show different use cases together. A category filter still compares all
+// five treatments side by side instead of hiding them behind pagination.
+function showcase(){
+  const templates=templateList();
+  const sequence=['column','line','doughnut','bar','radar','area','waterfall','grouped','bubble','stacked','pie','scatter'];
+  const first=[0,3,1,2,4,0,1,4,3,2,0,4];
+  return styles.flatMap((_,row)=>sequence.map((k,i)=>
+    templates.find(item=>item.chartType===k&&item.chartTheme===styles[(first[i]+row)%styles.length])));
+}
 export function openCharts(existing) {
   const project = S.projectId,
     slide = curSlide()?.id,
@@ -53,7 +63,7 @@ export function openCharts(existing) {
     kind = '',
     style = '',
     search = '',
-    mine = false;
+    mine = false, collection=false, communityItems=[];
   let rows = [],
     busy = false;
   const valid = () =>
@@ -69,13 +79,16 @@ export function openCharts(existing) {
   function gallery() {
     body.innerHTML =
       header('图表库') +
+      '<div class="chart-source"><button data-all>全部图表</button><button data-mine>个人模板</button><button data-collected>社区导入</button><span></span><button data-browse>从社区导入　↗</button></div>'+
       '<div class="chart-filters"><input type="search" placeholder="搜索图表或主题" aria-label="搜索图表" autofocus><select aria-label="图表类型">' +
       opt('', '全部类型') +
       types() +
       '</select><select aria-label="视觉风格">' +
       opt('', '全部风格') +
       variants() +
-      '</select><button class="btn" data-mine>个人模板</button><span class="dim" role="status"></span></div><div class="chart-gallery"></div>';
+      '</select><span class="dim" role="status"></span></div><div class="chart-palette-row">'+
+      styles.map(k=>'<button data-palette="'+k+'"><span>'+themes[k].colors.slice(0,4).map(color=>'<i style="background:#'+color+'"></i>').join('')+'</span>'+themes[k].name+'</button>').join('')+
+      '</div><div class="chart-gallery"></div>';
     q('.chart-close').onclick = close;
     const field = q('input'),
       filters = body.querySelectorAll('select'),
@@ -84,7 +97,7 @@ export function openCharts(existing) {
     filters[0].value = kind;
     filters[1].value = style;
     function redraw() {
-      const list = (mine ? saved() : templateList())
+      const list = (collection?communityItems.map(v=>({...v.style,id:v.id,name:v.name})):mine ? saved() : kind?templateList():showcase())
         .map((item, i) => ({ ...item, i }))
         .filter(
           (x) =>
@@ -96,33 +109,43 @@ export function openCharts(existing) {
               .includes(search.toLowerCase()),
         );
       q('[role=status]').textContent = list.length + ' 款';
-      q('[data-mine]').setAttribute('aria-pressed', String(mine));
+      q('[data-mine]').setAttribute('aria-pressed',String(mine));
+      q('[data-all]').setAttribute('aria-pressed',String(!mine&&!collection));
+      q('[data-collected]').setAttribute('aria-pressed',String(collection));
+      for(const b of body.querySelectorAll('[data-palette]'))b.setAttribute('aria-pressed',String(b.dataset.palette===style));
       grid.replaceChildren();
       for (const entry of list) {
         const item = document.createElement('div'),
           b = document.createElement('button');
         b.type = 'button';
         b.dataset.template = entry.id || 'personal-' + entry.i;
-        const obj = { ...example(entry.chartType, entry.chartTheme), ...styleProps(entry) };
+        const obj = { ...example(entry.chartType, entry.chartTheme), ...styleProps(entry),
+          ...(entry.w&&entry.h?{w:entry.w,h:entry.h}:{}) };
         if (chartProblem(obj)) continue;
         b.innerHTML =
-          chartSVG(obj, 'thumb' + entry.i) +
+          '<div class="chart-art">'+chartSVG(obj, 'thumb' + entry.i)+'</div>' +
           '<span><strong data-user>' +
-          esc(mine ? entry.name : kinds[entry.chartType][0]) +
+          esc(mine||collection ? entry.name : kinds[entry.chartType][0]) +
           '</strong><small>' +
           esc(themes[entry.chartTheme].name) +
           '</small></span>';
+        b.title=kinds[entry.chartType][1]+' · '+themes[entry.chartTheme].step;
         b.onclick = () => {
           data = obj;
           editor();
         };
         item.append(b);
-        if (mine) {
+        if (mine||collection) {
           const remove = document.createElement('button');
           remove.className = 'chart-delete';
           remove.textContent = '×';
           remove.title = '删除个人模板';
-          remove.onclick = () => {
+          remove.onclick = async () => {
+            if(collection){
+              try{await removeStyle('chart',entry.id);communityItems=communityItems.filter(x=>x.id!==entry.id);redraw();}
+              catch(e){toast(e.message,{kind:'err'});}
+              return;
+            }
             const before = saved();
             before.splice(entry.i, 1);
             localStorage.setItem(localKey, JSON.stringify(before));
@@ -132,7 +155,7 @@ export function openCharts(existing) {
         }
         grid.append(item);
       }
-      if (!list.length) grid.textContent = mine ? '编辑图表时可保存个人模板，模板只保留样式。' : '没有匹配的图表';
+      if (!list.length) grid.textContent = collection?'暂无匹配的社区图表。可从设计社区的图表详情导入。':mine ? '编辑图表时可保存个人模板，模板只保留样式。' : '没有匹配的图表';
     }
     filters[0].onchange = () => {
       kind = filters[0].value;
@@ -146,10 +169,24 @@ export function openCharts(existing) {
       search = field.value.trim();
       redraw();
     };
-    q('[data-mine]').onclick = () => {
-      mine = !mine;
-      redraw();
+    const source=(personal,imported)=>{
+      mine=personal;collection=imported;kind=style=search='';
+      filters[0].value=filters[1].value=field.value='';redraw();
     };
+    q('[data-mine]').onclick=()=>source(true,false);
+    q('[data-all]').onclick=()=>source(false,false);
+    q('[data-collected]').onclick=()=>source(false,true);
+    q('[data-browse]').onclick=()=>browseStyles('chart',close);
+    for(const b of body.querySelectorAll('[data-palette]'))b.onclick=()=>{
+      style=b.dataset.palette===style?'':b.dataset.palette;
+      filters[1].value=style;redraw();
+    };
+    stylesFor('chart').then(items=>{
+      if(!valid()||!grid.isConnected)return;
+      communityItems=items;
+      q('[data-collected]').textContent='社区导入'+(items.length?' · '+items.length:'');
+      if(collection)redraw();
+    }).catch(e=>{if(valid()&&grid.isConnected)q('[role=status]').textContent=e.message;});
     redraw();
   }
   function editor() {
@@ -160,6 +197,11 @@ export function openCharts(existing) {
       '<div class="chart-tools"><b>数据</b><button class="btn sm" data-row>＋ 行</button><button class="btn sm" data-series>＋ 系列</button>' +
       '<select data-sheet aria-label="工作表" hidden></select><button class="btn sm" data-import>导入 Excel / CSV</button><input hidden type="file" accept=".xlsx,.csv,.tsv"><small>可从 Excel 粘贴</small></div>' +
       '<div class="chart-scroll"><table data-user></table></div></div><aside class="chart-form">' +
+      '<div class="chart-dimensions"><div><b>图表尺寸</b><small>像素</small></div><div class="chart-dims">'+
+      '<label>宽度<input type="number" required data-dim="w" aria-label="图表宽度" min="1" max="1280"></label>'+
+      '<label>高度<input type="number" required data-dim="h" aria-label="图表高度" min="1" max="720"></label></div>'+
+      '<input type="range" aria-label="拖动改变高度" data-height min="70" max="720" step="1">'+
+      '<div class="chart-ratios"><button data-size="wide">宽幅</button><button data-size="regular">常规</button><button data-size="side">半屏</button></div></div>'+
       '<label>类型<select data-p="chartType">' +
       types() +
       '</select></label>' +
@@ -190,7 +232,7 @@ export function openCharts(existing) {
       '<p class="chart-guide"></p></aside></div>' +
       '<footer>' +
       (existing ? '' : '<button class="btn" data-back>返回图表库</button>') +
-      '<button class="btn" data-save>保存为个人模板</button><span role="status" aria-live="polite"></span><button class="btn primary" data-ok>' +
+      '<button class="btn" data-share>分享样式</button><button class="btn" data-save>保存为个人模板</button><span role="status" aria-live="polite"></span><button class="btn primary" data-ok>' +
       (existing ? '应用修改' : '插入图表') +
       '</button></footer>';
     q('.chart-close').onclick = close;
@@ -211,8 +253,28 @@ export function openCharts(existing) {
       status.classList.remove('error');
       status.textContent = msg;
     };
+    const widthInput=q('[data-dim=w]'),heightInput=q('[data-dim=h]'),heightSlider=q('[data-height]');
+    function dimensions(){
+      widthInput.value=+data.w.toFixed(2);heightInput.value=+data.h.toFixed(2);heightSlider.value=heightInput.value;
+    }
+    dimensions();
+    for(const el of [widthInput,heightInput]){
+      el.step='any';
+      if(existing)el.max=String(Math.max(Number(el.max),data[el.dataset.dim]));
+      el.oninput=()=>{
+        if(!el.checkValidity())return issue('请检查图表宽高');
+        data[el.dataset.dim]=Number(el.value);
+        heightSlider.value=data.h;preview();
+      };
+    }
+    heightSlider.oninput=()=>{data.h=Number(heightSlider.value);heightInput.value=data.h;preview();};
+    for(const b of body.querySelectorAll('[data-size]'))b.onclick=()=>{
+      [data.w,data.h]=({wide:[1120,345],regular:[900,520],side:[558,422]})[b.dataset.size];
+      dimensions();preview();
+    };
     function preview() {
       try {
+        if(!widthInput.checkValidity()||!heightInput.checkValidity())return issue('请检查图表宽高');
         const previous = data;
         data = dataFromGrid(rows, data);
         if (
@@ -534,6 +596,12 @@ export function openCharts(existing) {
       preview();
       q('tr').querySelector('td:last-child input')?.focus();
     };
+    q('[data-share]').onclick=()=>{
+      if(ok.disabled||!valid())return;
+      const name=prompt('分享图表样式到设计社区。只使用示例数据，当前数据表、标题和单位不会上传。请填写样式名。',kinds[data.chartType][0]+' · '+themes[data.chartTheme].name)?.trim();
+      if(!name)return;
+      stageStyle('chart',{chartType:data.chartType,w:data.w,h:data.h,...styleProps(data)},name,q('[data-share]'),close);
+    };
     q('[data-save]').onclick = () => {
       if (ok.disabled) return;
       const name = prompt(
@@ -547,7 +615,7 @@ export function openCharts(existing) {
         localStorage.setItem(
           localKey,
           JSON.stringify([
-            { name: name.slice(0, 60), chartType: data.chartType, ...styleProps(data) },
+            { name: name.slice(0, 60), chartType: data.chartType, w:data.w, h:data.h, ...styleProps(data) },
             ...savedItems,
           ]),
         );
@@ -573,7 +641,7 @@ export function openCharts(existing) {
       preview();
       if (ok.disabled) return;
       const m = field('motion').value;
-      const props = Object.fromEntries(chartFields.map((k) => [k, data[k] ?? null]));
+      const props = {w:data.w,h:data.h,...Object.fromEntries(chartFields.map((k) => [k, data[k] ?? null]))};
       if (m !== 'keep')
         props.motion =
           m === 'none'
@@ -585,12 +653,14 @@ export function openCharts(existing) {
         const target = curSlide().elements.find((e) => e.id === existing.id);
         if (!target || target.locked || target.rev !== existing.rev)
           return issue('图表已变化或已锁定，请重新打开');
+        if(data.w!==existing.w)props.x=Math.max(0,Math.min(target.x,1280-data.w));
+        if(data.h!==existing.h)props.y=Math.max(0,Math.min(target.y,720-data.h));
         store.commit([{ op: 'update_element', element_id: existing.id, props }], '编辑图表');
       } else
         insertElement('chart', {
           type: 'chart',
-          w: 900,
-          h: 520,
+          w: data.w,
+          h: data.h,
           ...Object.fromEntries(Object.entries(props).filter(([, v]) => v != null)),
         });
       close();

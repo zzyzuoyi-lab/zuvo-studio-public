@@ -2,12 +2,13 @@
 // otherwise each field syncs its value in place, so typing, scrubbing and the
 // agent's live edits never fight over the same input.
 import { tableStyles } from './table-style.js';
+import { scenarioEditor } from './live-insert.js';
 import { transitions } from './office-transitions.js';
 import { nativeWindow,saveDownload } from './save.js';
 import { officeByKey } from './office-presets.js';
 import { openOfficeLibrary, officeCategories } from './office-library.js';
 import { MAX_MOTIONS, MAX_DELAY, driftPx, driftDuration } from './motion.js';
-import { S, $, $$, openSheet, esc, uid, toast, view, curSlide, slideIndex, labelOf, typeLabel, onRender, invalidate, MOD } from './core.js';
+import { S, $, $$, api, openSheet, esc, uid, toast, view, curSlide, slideIndex, labelOf, typeLabel, onRender, invalidate, MOD } from './core.js';
 import { I } from './icons.js';
 import { FAMILIES, WEIGHT_NAMES, familyOf, cssWeight, TEXT_ROLES, ROLE_NAMES, TYPE_PRESETS, resolveType } from './fonts.js';
 import { fontStack } from './render.js';
@@ -301,6 +302,29 @@ function elementPanel(id) {
   head.appendChild(nameWrap);
   out.push(head);
 
+  if(e0.scenario){
+    const b=h('button','btn sm','编辑参数与试算');
+    b.disabled=!!e0.locked;b.onclick=()=>scenarioEditor(el());
+    const status=h('p','insp-tip');
+    const project=S.projectId;
+    let version=-1;
+    async function review(){
+      if(!status.isConnected || project!==S.projectId)return;
+      try{
+        const r=await api('/projects/'+encodeURIComponent(project)+'/interaction');
+        if(!status.isConnected || project!==S.projectId)return;
+        if(r.phase==='ready'&&r.revision===view().revision)
+          status.textContent='已比对网页与放映器的 '+r.report.samples+' 组结果，可直接导出交互包。';
+        else if(r.phase==='preparing'){
+          status.textContent='正在核对网页与 PowerPoint 试算结果…';
+          setTimeout(review,1200);
+        }else status.textContent=r.message||'放映时可拖动滑块，单击数值可精确输入。';
+      }catch{status.textContent='暂时无法确认交互审查状态。'}
+    }
+    syncers.push(()=>{if(version!==view().revision){version=view().revision;setTimeout(review,450)}});
+    out.push(section('交互演示',b,status));
+  }
+
   if(e0.type==='table'){
     const change = props => { if(!el().locked)set(props); };
     const cols = e0.rows[0].map((label,i)=>({v:String(i),text:(i+1)+' · '+label.slice(0,18)}));
@@ -315,7 +339,19 @@ function elementPanel(id) {
   if(e0.type==='chart'){
     const edit=bgBtn('编辑图表与数据',()=>openCharts(el()));
     syncers.push(()=>{edit.disabled=!!el().locked});
-    out.push(section('图表',edit,select('视觉主题',styles.map(v=>({v,text:themes[v].name})),()=>el().chartTheme||'',v=>{
+    const axis=h('label','ins-chart-height','<span>图表高度</span><output></output><input aria-label="图表高度" type="range" min="60" max="720" step="1">');
+    const slider=axis.querySelector('input'),output=axis.querySelector('output');
+    slider.oninput=()=>{
+      if(el().locked)return;
+      const height=Number(slider.value);
+      set({h:height});output.textContent=height+' px';
+    };
+    slider.onchange=()=>S.store.flush();
+    syncers.push(()=>{
+      slider.disabled=!!el().locked;
+      slider.value=el().h;output.textContent=Math.round(el().h)+' px';
+    });
+    out.push(section('图表',edit,axis,select('视觉主题',styles.map(v=>({v,text:themes[v].name})),()=>el().chartTheme||'',v=>{
       if(!el().locked)changeCharts(v,[el()]);
     }),bgBtn('将此主题应用至全稿图表',()=>{
       const charts=view().slides.flatMap(s=>s.elements).filter(e=>e.type==='chart'&&!e.locked);
@@ -325,8 +361,9 @@ function elementPanel(id) {
   out.push(section('位置和大小',
     row(num('X', () => el().x, (v) => set({ x: Math.round(v) })), num('Y', () => el().y, (v) => set({ y: Math.round(v) }))),
     row(num('宽', () => el().w, (v) => set({ w: Math.max(0, Math.round(v)) }), { min: 0 }), num('高', () => el().h, (v) => set({ h: Math.max(0, Math.round(v)) }), { min: 0 })),
-    row(num('旋转', () => el().rot || 0, (v) => set({ rot: v || null }), { unit: '°' }), h('span')),
+    e0.scenario?null:row(num('旋转', () => el().rot || 0, (v) => set({ rot: v || null }), { unit: '°' }), h('span')),
   ));
+  if(e0.scenario)return out;
 
   const hasText = e0.type === 'text' || (e0.type === 'shape' && (e0.text || e0.runs));
   if (hasText) {
@@ -372,7 +409,7 @@ function elementPanel(id) {
     }
     out.push(position);
   }
-  if (e0.type === 'text' || e0.type === 'shape') {
+  if (e0.type === 'text' || (e0.type === 'shape' && !e0.scenario)) {
     const plain = (f) => typeof f === 'string' && f !== 'slide-bg';
     const kids = [color('填充', () => (plain(el().fill) ? el().fill : undefined), (v) => set({ fill: v }), { allowNone: true })];
     if (e0.fill && !plain(e0.fill)) kids.push(h('p', 'insp-tip', e0.fill === 'slide-bg' ? '填充：幻灯片背景填充（形状里显示页面背景）。选颜色会换成纯色。' : `填充：${e0.fill.type === 'radial' ? '射线' : '线性'}渐变（${e0.fill.stops.length} 个光圈）。选颜色会换成纯色。`));

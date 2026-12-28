@@ -66,11 +66,50 @@ export function textContrast(pixels,rects,color){
 
 const visible=e=>(e.opacity??1)>0 && e.x<1280 && e.y<720 && e.x+e.w>0 && e.y+e.h>0;
 const area=e=>Math.max(0,Math.min(e.x+e.w,1280)-Math.max(0,e.x))*Math.max(0,Math.min(e.y+e.h,720)-Math.max(0,e.y));
+// Brief the author while the opening is being built. Geometry can flag a
+// review candidate, but cannot tell whether a photograph tells the story.
+export function openingWarnings(slide){
+  if(!slide)return [];
+  const els=slide.elements.filter(visible);
+  const links=els.filter(e=>e.link?.slide&&e.link.on!=='hover');
+  if(!links.length)return [];
+  const warnings=[];
+  const warn=(code,message,el)=>warnings.push({slide_id:slide.id,element_id:el?.id||null,code,message,level:'warning'});
+  const stage=1280*720;
+  const media=els.filter(e=>['image','video'].includes(e.type)&&(e.opacity??1)>.15);
+  const back=media.find(e=>area(e)>=stage*.8&&!e.clip);
+  const focus=media.some(e=>e!==back&&area(e)>=stage*.02&&e.role!=='paper')||
+    els.some(e=>e.scenario||e.type==='chart'||e.type==='table');
+  if((back||slide.background?.image)&&!focus){
+    const marks=els.filter(e=>!e.link&&!e.text&&!e.runs?.length&&area(e)<stage*.01&&
+      (e.type==='line'||e.type==='shape'&&['rect','ellipse','roundRect'].includes(e.shape||'rect')));
+    if(marks.length>=8&&marks.length>els.length/2){
+      warn('COVER_FOCUS','互动首页有 '+marks.length+' 个小图形，影像集中在底图。缩小并暂时忽略装饰和按钮，检查是否能认出主体和动作。若看不清，先调整取景或标题位置。主体清楚时可以保留原构图。',back);
+    }
+  }
+  // Transparent rectangles can be intentional hit areas. Compare distinct
+  // destinations only, excluding wedges, masks, rotated shapes and hover links.
+  const targets=links.filter(e=>e.type==='shape'&&(e.shape||'rect')==='rect'&&!e.rot&&!e.rot3d);
+  for(const [i,a] of targets.entries()){
+    const other=targets.find((b,j)=>{
+      if(j<=i||a.link.slide===b.link.slide)return false;
+      const w=Math.min(1280,a.x+a.w,b.x+b.w)-Math.max(0,a.x,b.x);
+      const h=Math.min(720,a.y+a.h,b.y+b.h)-Math.max(0,a.y,b.y);
+      return w>0&&h>0&&w*h>Math.min(area(a),area(b))*.5;
+    });
+    if(other){
+      warn('COVER_HIT_AREA','互动首页有两个通往不同页面的按钮，点击范围重叠过半。检查入场和停留时的实际点击目标，分开误触区域。',a);
+      break;
+    }
+  }
+  return warnings;
+}
+
 export function directionReview(deck){
   const reports=[];
   for(const [idx,slide] of deck.slides.entries()){
     const els=slide.elements.filter(visible);
-    const issues=[],types=new Set();
+    const issues=idx===0?openingWarnings(slide):[],types=new Set();
     const add=(code,message,e)=>issues.push({slide_id:slide.id,element_id:e?.id||null,code,message,level:'warning'});
     const text=els.filter(e=>e.text?.trim()||e.runs?.length).map(e=>resolveType(e,deck.theme));
     const heading=text.filter(t=>t.textRole==='heading').sort((a,b)=>b.fontSize-a.fontSize)[0];

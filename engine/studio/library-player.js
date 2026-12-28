@@ -32,7 +32,13 @@ export function libraryPlayer({ stage, slides, from, to, render, manual, reduce 
   const playVideo = video => video.play().catch(() => {});
   function arm() {
     clearTimeout(timer);
-    if (paused || manual) return;
+    if (paused) return;
+    if(manual){
+      const slide=slides[cue.page],auto=slide.transition?.advanceAfter;
+      if(auto>0 && slide.transition.advanceClick===false && cue.page<to)
+        timer=setTimeout(()=>jump(cue.page+1),Math.max(0,auto+cue.transition-(position()-cue.start))/rate);
+      return;
+    }
     timer = setTimeout(() => seek(cue.end >= duration ? 0 : cue.end), Math.max(0, cue.end - position()) / rate);
   }
   function setRate(value) {

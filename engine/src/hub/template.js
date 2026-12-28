@@ -1,9 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { applyBatch, newDeck, validateDeck } from '../runtime/deck.js';
+import { applyBatch, newDeck, validateDeck, sanitizeRuns } from '../runtime/deck.js';
 import { check,clean,unsafe,issue,addImage,blank,stepsFor,operations,user,MAX_OPS,digest,hash,validateTemplate,pack,sceneOf,assetRefs } from './codec.js';
 import { trace } from './workflow.js';
+import { phrases,sampleText,textLayers,fitHeading } from './examples.js';
+import { MOVIE_BYTES, IMAGE_BYTES } from '../../studio/template-limits.js';
+import { defaults as exampleScenario } from '../../studio/scenario.js';
 
 const size = text=>Array.from(text).length;
 const colors = /^[A-F0-9]{6}$/i;
@@ -51,10 +54,10 @@ function sourceBytes(p,src){
   check(/^assets\/[A-Za-z0-9_-]+\.(?:jpe?g|png|mp4)$/i.test(src),'仅支持已授权 PNG、JPEG 或 MP4');
   const f=p.resolveAsset(src);
   check(f && !fs.lstatSync(f).isSymbolicLink() && path.dirname(fs.realpathSync(f))===fs.realpathSync(p.assetsDir)
-    &&fs.statSync(f).size<=8*1024*1024,'本地图片缺失或超出限制');
+    &&fs.statSync(f).size<=(/\.mp4$/i.test(src)?MOVIE_BYTES:IMAGE_BYTES),'本地媒体缺失或超出模板限制');
   return fs.readFileSync(f);
 }
-function writeText(e,text){
+export function writeText(e,text){
   e.text=text;
   if(e.runs){
     const chars=[...text],total=e.runs.reduce((n,r)=>n+size(r.text),0)||1;
@@ -64,6 +67,7 @@ function writeText(e,text){
       const end=i===e.runs.length-1?chars.length:Math.round(chars.length*pos/total);
       const part=chars.slice(cursor,end).join('');cursor=end;return {...r,text:part};
     }).filter(r=>r.text);
+    e.runs=sanitizeRuns(e.runs);
     if(!e.runs.length)delete e.runs;
   }
 }
@@ -75,6 +79,7 @@ function maxLength(e){
   return Math.min(5000,Math.max(size(e.text),line*rows));
 }
 function sourceRole(e){
+  if(e.role==='interactiveNav' && e.type==='shape' && e.link?.slide)return 'interactiveNav';
   return /^(?:title|hero|eyebrow|image|number|note|label|body|heading|caption|subject|kpi|value|background|subtitle|decoration|chart|card|meta|rule)(?:[_-][a-z]{1,16})?\d*$/.test(e.role||'')?e.role:e.textRole||e.layer||e.type;
 }
 function denied(e){return e.opacity===0||e.w===0||e.h===0||e.x+e.w<=0||e.y+e.h<=0||e.x>=1280||e.y>=720;}
@@ -100,6 +105,13 @@ export function extract(p,o) {
   fonts.add(theme.fontFace);
   for(const r of Object.values(theme.type||{}))fonts.add(r.face);
   const imageMap=new Map();
+  // Repeated references share one consent decision. A draft never fetches
+  // an unapproved bitmap from disk just to discover its dimensions.
+  const approvedBytes=(raw,license)=>{
+    if(!license?.optimized)return sourceBytes(p,raw);
+    check(typeof license.optimized==='string'&&/^data:image\/(?:png|jpeg);base64,/.test(license.optimized),'精简图片格式无效');
+    return sourceBytes(p,license.optimized);
+  };
   const image=(raw,id,element,role,videoKey)=>{
     // A video placeholder must never renumber the photos the author approved.
     let ref=imageMap.get(raw);
@@ -111,18 +123,26 @@ export function extract(p,o) {
       const permitted=licenses[key], supported=/^(?:assets\/[A-Za-z0-9_-]+\.(?:jpg|png|jpeg)|data:image\/(?:png|jpeg);base64,)/i.test(raw);
       const approved=permitted?.confirmed===true&&supported;
       if(!approved)scan.unlicensed++;
-      const src=approved?addImage(assets,sourceBytes(p,raw),permitted):addImage(assets,blank,{license:'CC0',credit:'Zuvo 占位图'});
+      const src=approved?addImage(assets,approvedBytes(raw,permitted),permitted):addImage(assets,blank,{license:'CC0',credit:'Zuvo 占位图'});
       ref={key,src,approved};imageMap.set(raw,ref);
-      images.push({key,supported,approved,preview:supported&&raw.startsWith('assets/')?raw:null});
+      images.push({key,supported,approved,first:id,preview:supported&&raw.startsWith('assets/')?raw:null});
     }
     // The text remains the editable variable. Embedded ink still needs a licence.
-    if(role==='textFill'&&!element)return ref.approved?ref.src:null;
+    if(role==='textFill'&&!element){
+      const media=images.find(item=>item.key===ref.key);
+      if(media)(media.textFills??=[]).push(id);
+      return ref.approved?ref.src:null;
+    }
     const a=assets.find(a=>a.src===ref.src),v={id:'v'+id,target:id,kind:'image',label:'图片 '+(images.findIndex(im=>im.key===ref.key)+1),role,aspect:ref.approved?a.w/a.h:(element?.w||1280)/(element?.h||720),fit:element?.fit||'cover',fixed:!!fieldsById[id]?.fixed&&ref.approved};
     fields.push({...v,imageKey:ref.key});
     variables.push(v);
     return ref.src;
   };
-  const slides=pages.map(s=>{
+  const slides=pages.map((s,pageIndex)=>{
+    const layers=textLayers(s.elements.filter(e=>!denied(e)));
+    const lines=phrases(s.elements.filter(e=>!layers.has(e.id)),pageIndex);
+    const samples=new Map();
+    let wordIndex=0;
     const slide={id:map.get(s.id),elements:[]};
     if(s.notes)scan.notes++;
     if(s.title)scan.metadata++;
@@ -134,6 +154,7 @@ export function extract(p,o) {
     for(const original of s.elements){
       const id=map.get(original.id);
       const e=structuredClone(original);
+      if(e.scenario){e.scenario={...exampleScenario};scan.metadata++;}
       for(const k of ['name','alt','provenance','rev']){if(k!=='rev'&&e[k])scan.metadata++;delete e[k];}
       e.id=id;
       if(e.group)e.group=anon(e.group,'g');
@@ -144,6 +165,7 @@ export function extract(p,o) {
       for(const r of (e.runs||[]))if(r.fontFace)fonts.add(r.fontFace);
       const hidden=denied(e);
       if(hidden)scan.hidden++;
+      const firstField=fields.length;
       if(e.textFill?.type==='picture'){
         const src=!hidden&&image(e.textFill.src,id,null,'textFill');
         if(src)e.textFill.src=src;else delete e.textFill;
@@ -153,7 +175,11 @@ export function extract(p,o) {
         const key='video'+scan.video,permit=licenses[key];
         const supported=!hidden&&/^assets\/[A-Za-z0-9_-]+\.mp4$/i.test(e.src);
         const approved=permit?.confirmed===true&&supported;
-        images.push({key,supported,approved,video:true,preview:supported?e.poster:null});
+        const videoFile=supported && p.resolveAsset(e.src);
+        const posterFile=supported && e.poster && p.resolveAsset(e.poster);
+        const length=file=>file && fs.existsSync(file) && fs.lstatSync(file).isFile()?fs.statSync(file).size:0;
+        images.push({key,supported,approved,video:true,preview:supported?e.poster:null,target:id,
+          mediaBytes:length(videoFile)+length(posterFile)});
         if(approved){
           e.src=addImage(assets,sourceBytes(p,e.src),permit,true);
           e.muted=true;
@@ -170,13 +196,22 @@ export function extract(p,o) {
         scan.metadata++;
       }
       if(e.type==='chart'){
-        e.categories=e.categories.map((_,i)=>'类别 '+(i+1));
-        e.series=e.series.map((ser,i)=>({name:'系列 '+(i+1),values:ser.values.map((_,j)=>(i+1)*(j+1))}));
-        delete e.unit;delete e.title;delete e.yMin;delete e.yMax;scan.metadata++;
+        const xy=['scatter','bubble'].includes(e.chartType);
+        e.categories=e.categories.map((_,i)=>xy?String(10*(i+1)):'类别 '+(i+1));
+        e.series=e.series.map((ser,i)=>({name:'系列 '+(i+1),
+          values:ser.values.map((_,j)=>e.chartType==='waterfall'?(j?j%2?16:-8:85):28+(j*19+i*23)%61),
+          ...(e.chartType==='bubble'?{sizes:ser.values.map((_,j)=>10+(j*17+i*11)%42)}:{})}));
+        delete e.unit;delete e.title;delete e.sizeTitle;delete e.yMin;delete e.yMax;scan.metadata++;
       }
       if(e.runs)e.text=e.runs.map(r=>r.text).join('');
       if(typeof e.text==='string'&&e.text.trim()){
-        const spec=fieldsById[id]||{}, sensitivity=unsafe.test(e.text);
+        const master=layers.get(original.id)||original.id;
+        const linked=map.get(master);
+        const spec=fieldsById[linked]||fieldsById[id]||{}, sensitivity=unsafe.test(e.text);
+        const phrase=lines.get(master);
+        if(o.fitDisplay&&fitHeading(e,phrase))scan.fitted=(scan.fitted||0)+1;
+        if(!samples.has(master))samples.set(master,wordIndex++);
+        const sample=samples.get(master);
         if(sensitivity)scan.sensitive++;
         if(/(?:[A-Z]:[\\/]|https?:|\/home\/)/i.test(e.text))scan.paths++;
         const kind=/^[-+%\d,.，：:。%％￥$ ]+$/.test(e.text)?'number':'text';
@@ -184,18 +219,20 @@ export function extract(p,o) {
         const label=clean(spec.label||((kind==='number'?'数字':e.textRole==='heading'||e.fontSize>=42?'标题':'正文')+' '+n),64);
         const max=maxLength(e),fixed=!!spec.fixed&&!sensitivity&&!hidden;
         const v={id:'v'+id,target:id,kind,label,role,max,fixed};
-        fields.push({...v,sensitive:sensitivity,hidden,source:original.id});
+        fields.push({...v,sensitive:sensitivity,hidden,source:original.id,linked});
         variables.push(v);
         if(!fixed){
-          const example=clean(spec.example||'',max);
+          const example=clean(spec.example||'',max,'第 '+(pageIndex+1)+' 页 · '+label+' 的替换文案');
           if(example&&kind==='number')check(/^[-+%\d,.，：:。%％￥$ ]+$/.test(example),'数字示例须为数字');
-          writeText(e,example||(kind==='number'?'0':[...label].slice(0,Math.min(max,size(e.text),12)).join('')));
+          const keep=spec.keep===true&&!sensitivity&&!hidden;
+          if(!keep||example)writeText(e,example||(e.titleArt?'山河万里'.slice(0,Math.max(2,max)):sampleText(e,phrase,sample,pageIndex,kind,max)));
         }
       }
       if(e.type==='image'&&hidden){
         e.src=addImage(assets,blank,{license:'CC0',credit:'Zuvo 占位图'});
         variables.at(-1).fixed=false;
       }
+      for(let i=firstField;i<fields.length;i++)fields[i].page=pageIndex;
       slide.elements.push(e);
     }
     return slide;
@@ -203,12 +240,21 @@ export function extract(p,o) {
   const scene={theme,slides};
   const used=assetRefs(scene);
   const workflow=trace(p,scene,map);
-  const manifest={name:clean(o.name||'未命名模板',80),category:clean(o.category||'通用',30),version:1,
-    compatibility:'zuoyi-ppt.deck/1',scope,revision:o.revision,source:clean(o.source||'作者自制',120),
+  const titleCount=fields.filter(f=>f.kind==='text'&&!f.hidden).length;
+  const motions=slides.flatMap(s=>s.elements).filter(e=>e.motion).length;
+  const transitions=slides.filter(s=>s.transition).length;
+  const structure=slides.map(s=>s.elements);
+  const cover=structure[0]||[];
+  const lead=cover.filter(e=>e.text&&!denied(e)).sort((a,b)=>(b.fontSize||0)-(a.fontSize||0))[0];
+  const anchor=lead?(lead.x+lead.w/2<440?'左侧':lead.x+lead.w/2>840?'右侧':'中部'):'画面主体';
+  const manifest={name:clean(o.name||'未命名模板',80,'模板名称'),category:clean(o.category||'通用',30,'模板分类'),version:1,
+    compatibility:'zuoyi-ppt.deck/1',scope,revision:o.revision,source:clean(o.source||'作者自制',120,'模板来源'),
     fonts:[...fonts].filter(Boolean),palette:paletteOf(scene)};
   const recipe={title:manifest.name,origin:'structure',applicable:scope==='component'?'单页选区':'同类版面',
-    avoid:'文字超过容量时请调整变量；替换图片需检查裁切。',principle:'保留层级、内容框、动画目标和跨页配对。',variation:'替换内容和色板，不改变对象关系。',
-    author:clean(o.authorNote||'',450),inferences:[],variables:variables.map(v=>v.id),
+    avoid:'换图后检查裁切与遮挡，长文案请先检查换行。',
+    principle:`首屏以${anchor}为视觉起点。保留 ${slides.length} 页中的 ${titleCount} 个文字框、${motions} 个动效对象和 ${transitions} 处转场。`,
+    variation:images.length?'可替换图片和文字，保留原有裁切框与版式。':'可替换文字和主题色，保留原有版式。',
+    author:clean(o.authorNote||'',450,'设计说明'),inferences:[],variables:variables.map(v=>v.id),
     steps:workflow.steps.map(s=>s.action),depends:relies(p,map)};
   const t={format:'zuvo.template',version:2,manifest,scene,workflow,variables,recipe,assets:assets.filter(a=>used.has(a.src)),
     preview:{engine:'studio',pages:slides.map(s=>s.id),digest:digest(scene)}};
@@ -258,7 +304,20 @@ export function instantiate(t,{values={},palette={},theme:custom,into,index,temp
   const prefix='t'+crypto.randomBytes(7).toString('hex')+'_';
   const node=new Map(scene.slides.flatMap(s=>[[s.id,s],...s.elements.map(e=>[e.id,e])]));
   const assets=structuredClone(t.assets);
-  for(const [id,value]of entries(values)){
+  const effective={...values};
+  const slots=new Map(t.variables.map(v=>[v.id,v]));
+  for(const s of scene.slides){
+    for(const [second,first] of textLayers(s.elements)){
+      const a='v'+first,b='v'+second;
+      if(slots.get(a)?.fixed!==false||slots.get(b)?.fixed!==false)continue;
+      if(Object.hasOwn(values,a)||Object.hasOwn(values,b)){
+        const value=values[a]??values[b];
+        check(!Object.hasOwn(values,a)||!Object.hasOwn(values,b)||values[a]===values[b],'描边和正文必须使用相同的文字');
+        effective[a]=effective[b]=value;
+      }
+    }
+  }
+  for(const [id,value]of entries(effective)){
     const v=t.variables.find(v=>v.id===id);
     check(v&&!v.fixed,'未知或不可替换的字段');
     const e=node.get(v.target);

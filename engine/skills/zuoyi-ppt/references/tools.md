@@ -36,6 +36,7 @@ The MCP server (`src/mcp.js`) and the CLI (`bin/zppt.js`) both talk to the same 
 | `zppt_distill_submit` | `zppt distill-submit <result.json>` | Reply once with ticket, nonce and analysis. No automatic installation or publication. |
 | `zppt_list_recipes` | `zppt recipes` | Tutorial technique INDEX: ids, page types, sources, status. Routing only: it gives no load_token |
 | `zppt_load_recipes` | `zppt recipe-load <id,…>` | Full recipe bodies plus a `load_token` each, the proof the server asks for in a design plan |
+| `zppt_creation_questions` | `zppt creation-questions` | Collect missing answers in Agent chat only for a direct new deck. Pass them to the plan as `brief` or `--brief @answers.json`. Skip all Studio jobs, imports and edits. |
 | `zppt_design_plan` | `zppt plan <project> --task T --recipes id:token,…` | Open a design plan with ≥ 1 loaded recipe; returns `plan_id`. Required before any design change (see [tutorial-techniques/INDEX.md](tutorial-techniques/INDEX.md)) |
 | `zppt_record_recipe_use` | `zppt recipe-use <project> <plan> <recipe> [--slides] [--elements]` | Record where a planned recipe was applied (only slides/elements this plan wrote) |
 | `zppt_verify_recipe_use` | `zppt recipe-verify <project> <plan>` | Re-check every recorded use: verified or unverified, with reasons |

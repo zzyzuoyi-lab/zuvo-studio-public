@@ -18,12 +18,20 @@ export function members(raw){
 }
 export async function bodyBytes(req,limit=MAX_BYTES){
   if(Number(req.headers['content-length'])>limit){req.resume();deny(413,'请求体过大');}
+  const length=Number(req.headers['content-length']);
+  // When the transport declares its size, avoid holding two full copies.
+  const target=Number.isSafeInteger(length)&&length>0 ? Buffer.alloc(length) : null;
   const data=[];let bytes=0;
   for await(const chunk of req.iterator({destroyOnReturn:false})){
-    if((bytes+=chunk.length)>limit){req.resume();deny(413,'请求体过大');}
-    data.push(chunk);
+    if(bytes+chunk.length>limit){req.resume();deny(413,'请求体过大');}
+    if(target){
+      if(bytes+chunk.length>length)deny(400,'请求长度不符');
+      target.set(chunk,bytes);
+    }else data.push(chunk);
+    bytes+=chunk.length;
   }
-  return Buffer.concat(data);
+  if(target&&bytes!==length)deny(400,'请求未完整接收');
+  return target||Buffer.concat(data,bytes);
 }
 const exists=(dir,name)=>fs.existsSync(path.join(dir,name));
 function page(rows,q){

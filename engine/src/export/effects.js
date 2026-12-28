@@ -62,7 +62,13 @@ export function custGeomXml(d) {
     if (cmd === 'Q') return `<a:quadBezTo>${P(a[0], a[1])}${P(a[2], a[3])}</a:quadBezTo>`;
     return '<a:close/>';
   }).join('');
-  return `<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="l" t="t" r="r" b="b"/><a:pathLst><a:path w="${PATH_BOX}" h="${PATH_BOX}">${body}</a:path></a:pathLst></a:custGeom>`;
+  // PowerPoint maps a picture onto the ink bounds of its custom path.
+  // Two closed, zero-length segments keep the source rectangle intact even
+  // when a cutout uses only the centre of the image. A move alone is ignored.
+  const anchor = v => `<a:moveTo>${P(v,v)}</a:moveTo><a:lnTo>${P(v,v)}</a:lnTo><a:close/>`;
+  const bounds = anchor(0)+anchor(PATH_BOX);
+  const geometry = body.endsWith(bounds) ? body : body + bounds;
+  return `<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="l" t="t" r="r" b="b"/><a:pathLst><a:path w="${PATH_BOX}" h="${PATH_BOX}">${geometry}</a:path></a:pathLst></a:custGeom>`;
 }
 /** Geometry for 裁剪为形状 (image clip). */
 export function clipGeomXml(el) {

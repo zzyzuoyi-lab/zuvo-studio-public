@@ -1,4 +1,5 @@
 // zuoyi-ppt Runtime — deck model and the one mutation path.
+import {scenarioConfig} from '../../studio/scenario.js';
 //
 // The deck JSON is the single source of truth. Humans (Studio) and agents
 // (CLI / MCP) both mutate it only through applyBatch(), which:
@@ -47,7 +48,7 @@ export const LAYERS = ['background', 'structure', 'subject', 'foreground', 'emph
 const TEXT_STYLE = ['letterSpacing', 'textFill', 'textOutline', 'text', 'runs', 'fontSize', 'fontFace', 'fontWeight', 'textRole', 'bold', 'italic', 'underline', 'color', 'align', 'valign', 'lineHeight', 'fill', 'padding', 'bullets', 'vertical'];
 const FIELDS = {
   text: [...COMMON, ...TEXT_STYLE, 'titleArt'],
-  shape: [...COMMON, 'pattern', 'depth', 'shape', 'fill', 'lineColor', 'lineWidth', 'radius', 'opacity', 'path', 'shadow', 'softEdge', ...TEXT_STYLE],
+  shape: [...COMMON, 'scenario', 'pattern', 'depth', 'shape', 'fill', 'lineColor', 'lineWidth', 'radius', 'opacity', 'path', 'shadow', 'softEdge', ...TEXT_STYLE],
   image: [...COMMON, 'model3d', 'flipH', 'flipV', 'blur', 'src', 'fit', 'alt', 'opacity', 'shadow', 'clip', 'radius', 'path', 'brightness', 'softEdge', 'crop', 'contrast', 'grayscale', 'duotone', 'transparentColor'],
   // 插入 → 视频: plays muted with the slide (PowerPoint 开始: 自动), `loop` = 循环播放，直到停止
   video: [...COMMON, 'clickToggle', 'bookmarks', 'src', 'poster', 'videoAspect', 'fit', 'alt', 'opacity', 'loop', 'muted'],
@@ -389,6 +390,9 @@ function sanitizeProps(type, props, { partial }) {
     if (!allowed.includes(k)) fail('INVALID_OP', `field "${k}" is not allowed on ${type}`, { field: k, allowed });
     if (v === null) { out[k] = null; continue; } // null = remove field
     switch (k) {
+      case 'scenario':
+        try { out.scenario=scenarioConfig(v); } catch(error) { fail('INVALID_OP',error.message); }
+        break;
       case 'x': case 'y': case 'w': case 'h': case 'rot': case 'fontSize': case 'lineWidth':
       case 'radius': case 'opacity': case 'lineHeight': case 'padding': case 'width': case 'yMin': case 'yMax':
         if (!isNum(v)) fail('INVALID_OP', `${k} must be a finite number`, { value: v });
@@ -502,8 +506,10 @@ function sanitizeProps(type, props, { partial }) {
         if (!TEXT_ROLES.includes(v)) fail('INVALID_OP', `textRole must be ${TEXT_ROLES.join('|')}`);
         out[k] = v; break;
       case 'link': // jumps to a slide while presenting (PowerPoint 动作 → 超链接到 幻灯片: 单击鼠标 / 鼠标悬停)
-        if (!v || typeof v !== 'object' || Array.isArray(v) || typeof v.slide !== 'string' || !v.slide || Object.keys(v).some((x) => x !== 'slide' && x !== 'on') || (v.on !== undefined && !['click', 'hover'].includes(v.on))) fail('INVALID_OP', 'link must be {slide: "<slide id>", on?: "click"|"hover"}');
-        out[k] = v.on === 'hover' ? { slide: v.slide, on: 'hover' } : { slide: v.slide }; break;
+        if (!v || typeof v !== 'object' || Array.isArray(v) || typeof v.slide !== 'string' || !v.slide || Object.keys(v).some((x) => !['slide','on','key'].includes(x)) || (v.on !== undefined && !['click', 'hover'].includes(v.on))) fail('INVALID_OP', 'link must be {slide: "<slide id>", on?: "click"|"hover"}');
+        if(v.key!==undefined && (v.on==='hover' || typeof v.key!=='string' || !/^(?:Arrow(?:Up|Down|Left|Right)|[AB]|[1-9])$/.test(v.key)))
+          fail('INVALID_OP','link.key must be an arrow, A, B or 1–9 on a click link');
+        out[k] = v.on === 'hover' ? { slide: v.slide, on: 'hover' } : { slide: v.slide, ...(v.key?{key:v.key}:{}) }; break;
       case 'rot3d': { // 三维旋转 with 透视: x = X 旋转 (turn about the vertical axis), y = Y 旋转 (tilt), perspective = 透视 视角
         if (!v || typeof v !== 'object' || Array.isArray(v) || Object.keys(v).some((x) => !['x', 'y', 'perspective'].includes(x))) fail('INVALID_OP', 'rot3d must be {x?, y?, perspective?} in degrees');
         const r = {};
@@ -872,6 +878,13 @@ export function applyBatch(deck, batch, { maxOps = 500 } = {}) { // maxOps: serv
       const issue=chartProblem(el);
       if(issue)fail('INVALID_OP',issue,{element_id:id});
     }
+  }
+  for (const slide of next.slides) for (const e of slide.elements) {
+    if (!e.scenario) continue;
+    if (e.link || e.text || e.runs || e.rot || e.rot3d || e.motion || e.shape && e.shape!=='rect')
+      fail('INVALID_OP','试算组件需保持水平，文字、跳转和入场动画请放在其他对象上。');
+    if(e.w<420 || e.h<300 || e.x<0 || e.y<0 || e.x+e.w>1280.01 || e.y+e.h>720.01)
+      fail('INVALID_OP','请将试算组件放在画布内，至少保留 420 × 300 像素。');
   }
   next.revision = rev;
   const events = changes.map((c) => {

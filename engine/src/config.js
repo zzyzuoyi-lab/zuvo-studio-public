@@ -1,12 +1,13 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import {pinnedWorkspace} from './app/workspace.js';
 import crypto from 'node:crypto';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 // ZPPT_HOME holds projects/ and .zppt/server.json. Defaults to the repo checkout.
-export const defaultHome = () => path.resolve(process.env.ZPPT_HOME || REPO);
+export const defaultHome = () => path.resolve(process.env.ZPPT_HOME || pinnedWorkspace() || REPO);
 export const serverInfoPath = (home = defaultHome()) => path.join(home, '.zppt', 'server.json');
 
 export function readServerInfo(home = defaultHome()) {

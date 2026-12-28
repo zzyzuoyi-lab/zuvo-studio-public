@@ -11,6 +11,7 @@ import { importMeasurements } from '../export/verify.js';
 import { EventEmitter } from 'node:events';
 import { chartThemeAction } from '../../studio/chart-model.js';
 import { TYPE_PRESETS } from '../../studio/fonts.js';
+import { loadHtml } from './html-import.js';
 import { applyBatch, typographyIssues, newDeck, RuntimeError, validateDeck, findElement, findSlide, clone, makeScope, qualityIssues, sanitizeProvenance } from './deck.js';
 import { AgentRegistry, TASK_TYPES } from './agents.js';
 import { Materials } from './materials.js';
@@ -18,6 +19,7 @@ import { Attachments, jobRef } from './attachments.js';
 import { parsePptx, ImportError } from '../import/pptx.js';
 import { animationSummary } from '../import/motion.js';
 import { motionsOf } from '../../studio/motion.js';
+import { openingWarnings } from '../../studio/visual-review.js';
 import { resourcesForJob } from './resource-choice.js';
 import { agentBrief, referenceRecipe, referenceIssues } from './motion-brief.js';
 import { demonstrates, mediaEvidence, briefFor, creativeBrief, firstDraftIssues, noPictures, requestsStatic } from './creative.js';
@@ -193,6 +195,9 @@ export class Project extends EventEmitter {
         batch.ops.some(op => op.op === 'add_slide') && !batch.ops.some(op => op.props?.theme?.type)) {
       batch = { ...batch, ops: [{ op: 'set_deck', props: { theme: { type: TYPE_PRESETS[0].type } } }, ...batch.ops] };
     }
+    if (plan?.brief?.competition===true && !this.deck.slides.length && !job && batch.ops.some(op=>op.op==='add_slide')) {
+      batch={...batch,ops:[{op:'set_deck',props:{theme:{competition:true}}},...batch.ops]};
+    }
     if (plan?.job_id && plan.job_id !== job?.id) throw new RuntimeError('JOB_NOT_YOURS', 'Use the design plan with its original job_id');
     const before = this.deck;
     const res = applyBatch(this.deck, { ...batch, scope, own_revisions: job ? job.revisions || [] : [] }, maxOps ? { maxOps } : undefined);
@@ -250,7 +255,13 @@ export class Project extends EventEmitter {
       this._persistJobs();
       if (started) this._meta('job', { job: this.publicJob(job) });
     }
-    return { revision: res.revision, events: res.events.length, seq: this.deck.seq, ...(stage ? { stage } : {}) };
+    const receipt={ revision: res.revision, events: res.events.length, seq: this.deck.seq, ...(stage ? { stage } : {}) };
+    const opening=this.deck.slides[0];
+    if(plan&&opening&&job?.scope.kind!=='selection'&&res.events.some(e=>e.slide_id===opening.id)){
+      const warnings=openingWarnings(opening);
+      if(warnings.length)receipt.cover_warnings=warnings;
+    }
+    return receipt;
   }
 
   // ------------------------------------------------------------ operation history (ADR-009)
@@ -933,6 +944,8 @@ export class Project extends EventEmitter {
     const internal=review?this.deliveryIssues():copyIssues(this.deck);
     if(internal.length){result.issues.unshift(...internal);result.ok=false;}
     if (review) {
+      // Aesthetic prompts are advisory. Never block an export or a manual edit.
+      result.issues.push(...openingWarnings(this.deck.slides[0]));
       const ongoing=this.design.plans.filter(p=>p.status==='open'&&p.task==='new_deck');
       if(ongoing.length)result.component_review=ongoing.map(p=>({plan_id:p.id,...mixture(this.deck,p,this.events)}));
       const creation = [];
@@ -1377,7 +1390,21 @@ export class Store {
     fs.unlinkSync(path.join(dir,TRASH_MARK));
     return {id};
   }
-  purge(id,key) {
+  emptyTrash(records){
+    const current=this.trashed();
+    const pairs=new Map(current.map(r=>[r.id,r.key]));
+    if(!Array.isArray(records)||!records.length||current.length!==records.length||
+        !records.every(r=>r && typeof r.key==='string' && pairs.get(r.id)===r.key && pairs.delete(r.id)))
+      throw new RuntimeError('STALE_REVISION','最近删除的内容已变化，请重新核对。');
+    for(const {id,key} of records)this.purge(id,key,true);
+    let deleted=0;
+    for(const {id,key} of records){
+      try{this.purge(id,key);deleted++;}
+      catch(e){if(!deleted)throw e;return {deleted,failed:records.length-deleted};}
+    }
+    return {deleted,failed:0};
+  }
+  purge(id,key,validateOnly=false) {
     // This server owns the only writer. Keep validation and the move synchronous
     // so a concurrent restore or a new deck using the same id can never be purged.
     const stale=()=>new RuntimeError('NOT_FOUND','删除记录已失效，请刷新。');
@@ -1412,6 +1439,7 @@ export class Store {
           else if(!child.isFile())throw new RuntimeError('FORBIDDEN','文稿目录包含链接或特殊文件，已停止删除。');
         }
       }
+      if(validateOnly)return;
       fs.renameSync(dir,staged);
       moved=true;
       const actual=stat(staged);
@@ -1443,6 +1471,16 @@ export class Store {
   }
   // New project from a PPTX file. The file is parsed before anything is written, so a
   // file that cannot be read leaves no half-made project behind.
+  importHtml(body){
+    if(typeof body?.title!=='string'||!body.title.trim()||body.title.length>200)throw new RuntimeError('INVALID','请输入项目名称。');
+    const id=this.freeId(slugFromName(body.title)),p=this.create({id,title:body.title.trim()});
+    try{return loadHtml(p,body);}
+    catch(err){
+      this.projects.delete(id);
+      fs.rmSync(path.join(this.root,id),{recursive:true,force:true});
+      throw err;
+    }
+  }
   async importPptx(buf, { id, title, filename = '', limits, companion, signal = null } = {}) {
     const parsed = await parsePptxChecked(buf, { filename, limits, signal });
     if (signal?.aborted) throw new RuntimeError('CANCELLED', '导入已取消'); // nothing was created

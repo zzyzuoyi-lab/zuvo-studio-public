@@ -1,62 +1,128 @@
 import crypto from 'node:crypto';
-import {check,clean,hash,json,issue,MAX_BYTES,sourceId,unpack} from './codec.js';
+import path from 'node:path';
+import fs from 'node:fs';
+import {check,clean,hash,json,issue,MAX_BYTES,sourceId,unpack,pack,raster} from './codec.js';
 
 // A Studio account is scoped to a browser tab. HTTP origins are operator-configured,
 // never read from third-party packages, request bodies, or community responses.
 export class CommunityClient {
-  constructor(lib,origin='http://127.0.0.1:4718'){
+  constructor(lib,origin){
     this.lib=lib;
-    this.origin=origin;
+    this.origin=origin||null;
+    this.pilotRoot=path.join(lib.root,'../hub-pilot');
     this.accounts=new Map();
     this.prepared=new Map();
   }
-  async request(token,endpoint,{method='GET',headers={},body,download=false,retry=true}={}){
-    const url=new URL(this.origin);
+  async local(){
+    if(!this.localServer){
+      this.localServer=import('./pilot.js').then(m=>m.startPilot({root:this.pilotRoot})).catch(e=>{
+        this.localServer=null;
+        if(e.code==='ERR_UNKNOWN_BUILTIN_MODULE')issue('本机试用请使用 Node.js 22.13+ 或新版桌面包');
+        issue('无法打开试用数据库，请检查工作区写入权限和磁盘空间');
+      });
+    }
+    return this.localServer;
+  }
+  async close(){
+    this.accounts.clear();this.prepared.clear();
+    if(this.localServer)await (await this.localServer).close();
+  }
+  async request(origin,token,endpoint,{method='GET',headers={},body,download=false,cover=false,retry=method==='GET'}={}){
+    check(URL.canParse(origin),'社区地址无效');
+    const url=new URL(origin);
     check(!url.username&&!url.password&&url.pathname==='/'&&!url.search&&!url.hash&&
       (url.protocol==='https:'||url.protocol==='http:'&&['127.0.0.1','localhost','[::1]'].includes(url.hostname)),'社区地址无效，远程服务必须使用 HTTPS');
-    check(/^[a-zA-Z0-9._-]{24,180}$/.test(token),'请填写有效的社区密钥');
-    let r;
-    try{r=await fetch(url.origin+'/v1/'+endpoint,{method,headers:{authorization:'Bearer '+token,...headers},body,
-      redirect:'error',signal:AbortSignal.timeout(14000)});}
-    catch{
-      if(retry)return this.request(token,endpoint,{method,headers,body,download,retry:false});
-      issue('社区服务不可用，已重试。本地模板仍可使用。');
+    if(token!==null)check(/^[a-zA-Z0-9._-]{24,180}$/.test(token),'请填写有效的社区密钥');
+    const again=()=>this.request(origin,token,endpoint,{method,headers,body,download,cover,retry:false});
+    const max=download?MAX_BYTES:cover?65536:2*1024*1024;
+    let r,data;
+    try{
+      r=await fetch(url.origin+'/v1/'+endpoint,{method,headers:{...(token?{authorization:'Bearer '+token}:{}),...headers},body,
+        redirect:'error',signal:AbortSignal.timeout(download||headers['x-template-sha256']?360000:16000)});
+      if(Number(r.headers.get('content-length'))>max){await r.body?.cancel();issue('响应超过限制');}
+      let n=0;const pieces=[];
+      for await(const chunk of r.body){
+        if((n+=chunk.length)>max)issue('响应超过限制');
+        pieces.push(chunk);
+      }
+      data=Buffer.concat(pieces,n);
+    }catch(e){
+      if(e.code==='INVALID')throw e;
+      if(retry)return again();
+      issue('社区服务不可用，请稍后重试。本地模板仍可使用。');
     }
-    const max=download?MAX_BYTES:2*1024*1024;
-    if(Number(r.headers.get('content-length'))>max){await r.body?.cancel();issue('响应超过限制');}
-    let n=0;const pieces=[];
-    for await(const chunk of r.body){
-      if((n+=chunk.length)>max) issue('响应超过限制');
-      pieces.push(chunk);
-    }
-    const data=Buffer.concat(pieces);
     if(!r.ok){
-      if(retry&&[502,503,504].includes(r.status))return this.request(token,endpoint,{method,headers,body,download,retry:false});
-      const desc={401:'社区登录已失效',403:'没有该操作的权限',404:'模板或版本不可用',409:'版本或文件校验冲突，请刷新重试',413:'超过社区文件限制',429:'请求太频繁，请稍后再试'};
-      issue(desc[r.status]||'社区拒绝了请求，请检查模板及配置。');
+      if(retry&&[502,503,504].includes(r.status))return again();
+      if(r.status===401&&token!==null&&endpoint!=='me')issue('社区登录已失效，请重新登录','HUB_AUTH');
+      let message;
+      try{message=JSON.parse(data.toString()).error;}catch{}
+      if(r.status===413&&(!message||message==='请求体过大'))
+        issue('上传被社区或代理拦截，请管理员核对模板包上限和代理请求体限制。');
+      if(r.status===500&&headers['x-template-sha256'])
+        issue('社区未能保存模板。请管理员检查服务端版本、模板兼容性与存储空间。本地模板仍在。');
+      issue(typeof message==='string'&&message.length<160?message:'社区拒绝了请求，请检查模板及配置。');
     }
     if(download){
       check(hash(data)===r.headers.get('x-template-sha256'),'社区响应摘要错误');
       return data;
     }
+    if(cover){
+      const img=raster(data);
+      check(img.w===512&&img.h===288&&img.type==='jpg'&&img.bytes.equals(data),'无效封面');
+      return {sha:r.headers.get('x-template-sha256'),image:'data:image/jpeg;base64,'+data.toString('base64')};
+    }
     try{return JSON.parse(data.toString('utf8'));}catch{issue('社区响应不完整');}
+  }
+  forget(key){
+    this.accounts.delete(key);
+    for(const [id,r] of this.prepared)if(r.key===key)this.prepared.delete(id);
+    // Full previews are workspace-local, not part of a saved template library.
+    this.lib.transient.clear();
   }
   async handle(action,b,key) {
     const now=Date.now();
-    for(const [id,session] of this.accounts)if(session.expires<now)this.accounts.delete(id);
+    for(const [id,session] of this.accounts)if(session.expires<now)this.forget(id);
     for(const [id,r]of this.prepared)if(r.expires<now)this.prepared.delete(id);
-    if(action==='login'){
-      const me=await this.request(b.token,'me');
-      check(typeof me.id==='string');
-      check(this.accounts.size<100,'登录会话过多');
-      const session=crypto.randomBytes(32).toString('hex');
-      this.accounts.set(session,{token:b.token,expires:now+8*3600*1000});
-      return {session,user:me.id,admin:!!me.admin};
+    if(action==='status'){
+      const configured=!!this.origin;
+      return {local:!configured,host:configured&&URL.canParse(this.origin)?new URL(this.origin).host:'',initialized:configured||fs.existsSync(path.join(this.pilotRoot,'hub.sqlite'))&&!(await this.local()).needsOwner()};
     }
-    if(action==='logout'){this.accounts.delete(key);return {ok:true};}
+    if(['login','register','setup'].includes(action)){
+      const legacy=action==='login'&&typeof b.token==='string';
+      check(action!=='setup'||!this.origin,'远端社区需管理员邀请码');
+      check(this.accounts.size<100,'登录会话过多');
+      const local=!legacy&&!this.origin?await this.local():null;
+      const origin=this.origin||local?.url||'http://127.0.0.1:4718';
+      if(action==='setup')check(local.needsOwner(),'已创建管理员，请登录');
+      const me=legacy?await this.request(origin,b.token,'me'):
+        await this.request(origin,null,action==='login'?'login':'register',{method:'POST',
+          body:json({name:b.name,password:b.password,invite:action==='setup'?local.ownerCode():b.invite})});
+      const token=legacy?b.token:me.token;
+      check(typeof me.id==='string'&&typeof token==='string');
+      const session=crypto.randomBytes(32).toString('hex');
+      this.accounts.set(session,{token,origin,pilot:!!me.pilot,expires:now+8*3600*1000});
+      return {session,user:me.id,admin:!!me.admin,pilot:!!me.pilot,local:!!local};
+    }
     const credential=this.accounts.get(key);
-    check(!!credential,'请先登录社区');
-    const call=(...args)=>this.request(credential.token,...args);
+    if(action==='logout'){
+      this.forget(key);
+      if(credential?.pilot)await this.request(credential.origin,credential.token,'logout',{method:'POST'});
+      return {ok:true};
+    }
+    if(!credential)issue('请先登录社区','HUB_AUTH');
+    const call=async(...args)=>{
+      try{
+        const result=await this.request(credential.origin,credential.token,...args);
+        if(!this.accounts.has(key))issue('请重新登录','HUB_AUTH');
+        return result;
+      }catch(e){
+        if(e.code==='HUB_AUTH')this.forget(key);
+        throw e;
+      }
+    };
+    if(action==='admin')return call('admin');
+    if(action==='invite')return call('invites',{method:'POST'});
+    if(action==='member')return call('members',{method:'POST',body:json({name:b.name,disabled:b.disabled})});
     if(action==='list'||action==='reports'){
       const q=new URLSearchParams();
       for(const k of ['q','category','tab','page','limit'])if(b[k]!==undefined)q.set(k,String(b[k]).slice(0,128));
@@ -74,8 +140,19 @@ export class CommunityClient {
       const review=this.prepared.get(b.challenge);
       check(review&&review.key===key&&review.sha===b.confirm&&b.rights===true&&b.privacy===true,'须核对本次上传文件、隐私和授权');
       const bytes=this.lib.bytes(review.sha);
-      const result=await call('templates'+(review.parent?'/'+review.parent:''),{method:'POST',body:bytes,
-        headers:{'content-type':'application/octet-stream','idempotency-key':b.challenge,'x-base-version':String(review.version),
+      let cover=Buffer.alloc(0);
+      const extra={};
+      if(credential.pilot){
+        check(b.grant===true&&typeof b.ai==='boolean','请确认复用许可和 AI 声明');
+        if(b.cover){
+          check(typeof b.cover==='string'&&b.cover.startsWith('data:image/jpeg;base64,'),'封面格式错误');
+          cover=Buffer.from(b.cover.slice(23),'base64');
+          check(cover.length<=65536,'封面过大');
+        }
+        Object.assign(extra,{'x-cover-length':String(cover.length),'x-ai-origin':b.ai?'yes':'no','x-license-confirmed':'community-use'});
+      }
+      const result=await call('templates'+(review.parent?'/'+review.parent:''),{method:'POST',retry:true,body:cover.length?Buffer.concat([cover,bytes]):bytes,
+        headers:{...extra,'content-type':'application/octet-stream','idempotency-key':b.challenge,'x-base-version':String(review.version),
           'x-template-sha256':review.sha,'x-review-confirmed':review.sha}});
       check(result.sha===review.sha,'上传回执与待发布包不符');
       this.prepared.delete(b.challenge);
@@ -83,15 +160,30 @@ export class CommunityClient {
     }
     check(typeof b.id==='string'&&/^[a-f0-9]{24}$/.test(b.id),'模板编号无效');
     const endpoint='templates/'+b.id;
-    if(action==='detail')return call(endpoint);
+    if(action==='detail')return call(endpoint+(Number.isInteger(b.version)?'?version='+b.version:''));
+    if(action==='like')return call(endpoint+'/like',{method:b.on?'PUT':'DELETE'});
     if(action==='star')return call(endpoint+'/star',{method:b.on?'PUT':'DELETE'});
     if(action==='withdraw'){check(b.confirm===b.id);return call(endpoint,{method:'DELETE'});}
-    if(action==='report')return call(endpoint+'/report',{method:'POST',body:json({reason:clean(b.reason,300)})});
-    if(action==='moderate')return call(endpoint+'/moderate',{method:'POST',body:json({action:b.operation})});
+    if(action==='report')return call(endpoint+'/report',{method:'POST',body:json({reason:clean(b.reason,300),version:b.version})});
+    if(action==='moderate')return call(endpoint+'/moderate',{method:'POST',body:json({action:b.operation,reason:b.reason,version:b.version,ticket:b.ticket})});
     if(['preview','download','cover'].includes(action)){
       check(Number.isInteger(b.version)&&b.version>=1);
       const expected=sourceId(b.sha);
-      const bytes=await call(endpoint+'/download?version='+b.version,{download:true});
+      if(action==='cover'&&credential.pilot){
+        const result=await call(endpoint+'/cover?version='+b.version,{cover:true});
+        check(result.sha===expected,'封面与版本不符');
+        return result;
+      }
+      let bytes;
+      if(credential.pilot&&this.lib.transient.has(expected)){
+        // Reauthorize cached previews against the current account and version
+        // before importing. No second transfer of a large package.
+        const detail=await call(endpoint);
+        check(!detail.hidden&&detail.versions.some(v=>v.sha===expected&&v.version===b.version&&v.status!=='rejected'),'该版本已不可用');
+        const cached=pack(this.lib.transient.get(expected));
+        if(hash(cached)===expected)bytes=cached;
+      }
+      bytes??=await call(endpoint+'/download?version='+b.version,{download:true});
       check(hash(bytes)===expected,'下载版本和详情页不匹配');
       if(action==='download')return this.lib.import(bytes,'community');
       const t=unpack(bytes);

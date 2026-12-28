@@ -4,6 +4,7 @@ import { DSH, Acp, catalog, findHarness, harnessOptions, isAccountModel, useAcco
 import { serveDshTools } from './dsh-tools.js';
 import { pitchInstructions, reviewStatus } from './dsh-pitch.js';
 import { prompt } from './studio-codex.js';
+import { jobImages } from './image-generation.js';
 import { followDefault, supports } from './codex-models.js';
 import { RuntimeError } from '../runtime/deck.js';
 
@@ -207,6 +208,8 @@ class Session {
       a.thread=this.rpc.sessionId;
       p.recordDshModel(job.id,this.session,{requested,configured:{model:c.model,effort:c.effort},actual:null});
       this.slow=setTimeout(()=>{if(this.step==='waiting')this.progress('slow')},15000);
+      const images=jobImages(p,job,this.session);
+      if(images)context.image_generation={model:images.model};
       const data={project:p.id,job_id:job.id,instruction:job.instruction,scope:job.scope,base_revision:job.base_revision,attachments:job.attachments,context};
       const reply=await this.rpc.prompt(prompt+(pitch?'\n'+pitchInstructions:'')+'\nThe session tools have the prefix mcp__zuvo__. Use them to perform the edit and check zppt_live_status before finishing. Never change a different project or use other tools.\n'+JSON.stringify(data));
       if(!a.cancelled&&owns(this,job)){

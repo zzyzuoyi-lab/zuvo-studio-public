@@ -1,11 +1,13 @@
-import {api,S,openSheet,esc,toast} from './core.js';
+import {exportName} from './export-names.js';
+import {api,S,openSheet,esc,toast,view} from './core.js';
 
 export const nativeWindow=()=>!!window.chrome?.webview;
 export async function saveDownload(name,blob,project=S.projectId) {
+  const output=blob?name:exportName(view()?.title,name.split('.').at(-1));
   if(!nativeWindow()){
     const data=blob||await api(`/projects/${project}/exports/${encodeURIComponent(name)}`);
     const a=document.createElement('a');
-    a.href=URL.createObjectURL(data);a.download=name;
+    a.href=URL.createObjectURL(data);a.download=output;
     document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href),60000);
     return true;

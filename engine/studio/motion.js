@@ -314,3 +314,30 @@ export function schedule(slide, { preserveImportedTiming = false } = {}) {
   }
   return groups;
 }
+
+// In an automatic film, a presenter can skip the lead-in to each readable
+// caption. Seeking to the end of the whole group would also run its exits.
+export function filmStops(slide, groups = schedule(slide)) {
+  if (groups.length !== 1 || groups[0].click || groups[0].clickTarget ||
+      slide.elements.some(e => e.scenario || e.link || e.clickToggle)) return [];
+  const videos = slide.elements.filter(e => e.type === 'video');
+  if (videos.length !== 1 || videos[0].layer !== 'background' || videos[0].w < 1280 ||
+      videos[0].h < 720 || videos[0].muted === false) return [];
+  const items = groups[0].items;
+  if (items.some(it => motionClass(it.effect) === 'mediacall' || it.clickTarget)) return [];
+  const text = new Set(slide.elements.filter(e => e.text?.trim() || e.runs?.some(r=>r.text?.trim())).map(e=>e.id));
+  const labels = items.filter(it => (it.members || [it.id]).some(id=>text.has(id)))
+    .sort((a,b) => a.start - b.start);
+  const stops = [];
+  let ready = 0;
+  for (const it of labels) {
+    if (EXIT.has(it.effect) && ready) {
+      if (it.start > ready) stops.push(ready);
+      ready = 0;
+    } else if (ENTRANCE.has(it.effect)) {
+      ready = Math.max(ready, it.start + it.duration);
+    }
+  }
+  if (ready) stops.push(ready);
+  return stops;
+}

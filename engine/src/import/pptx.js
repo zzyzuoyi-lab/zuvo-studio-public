@@ -879,6 +879,9 @@ async function readChart(part, b, env) {
   }
   const rPr = find(find(x, 'txPr'), 'defRPr');
   if (rPr && attr(rPr, 'sz')) el.fontSize = Math.max(4, Math.min(400, r1((num(attr(rPr, 'sz')) / 100) * 4 / 3 * env.tf.fontScale)));
+  // Keep source values, series colours and axes. Compatible Office charts
+  // should use the same responsive editor and hit geometry as new charts.
+  if(!el.chartTheme&&!chartProblem({...el,chartTheme:'consulting'}))el.chartTheme='consulting';
   if(el.chartTheme&&chartProblem(el)){ctx.report.note(slideNo,'图表数据不兼容：'+chartProblem(el));return null;}
   return el;
 }

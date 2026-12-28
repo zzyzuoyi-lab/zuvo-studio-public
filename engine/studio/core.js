@@ -320,7 +320,8 @@ export function openMenu(items, at, { align = 'start', className = '' } = {}) {
     const i = buttons.indexOf(document.activeElement);
     if (e.key === 'Escape') { closeMenu(); e.preventDefault(); e.stopPropagation(); }
     else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      const n = buttons.filter((b) => !b.disabled);
+      if(e.target.tagName==='SELECT')return;
+      const n = Array.from(m.querySelectorAll('button.menu-item:not(:disabled)')).filter(b=>!b.closest('[hidden]'));
       const j = n.indexOf(document.activeElement);
       n[(j + (e.key === 'ArrowDown' ? 1 : -1) + n.length) % n.length]?.focus(); e.preventDefault(); e.stopPropagation();
     } else if (i < 0 && e.key !== 'Tab' && !m.contains(document.activeElement)) { /* let typing reach inputs inside the menu */ }
@@ -340,6 +341,7 @@ export function openSheet(html, { onClose, onEscape } = {}) {
   const close = () => { host.classList.remove('on'); removeEventListener('keydown', onKey, true); onClose?.(); };
   const onKey = (e) => {
     if (e.key !== 'Escape') return;
+    if (host.querySelector('dialog[open]')) return;
     if (!onEscape?.()) close();
     e.stopPropagation();
     e.preventDefault();

@@ -3,6 +3,7 @@ import {newCache,reconcile} from './reconcile.js';
 import {coverStyles,coverProperties,shortChinese} from './cover-type.js';
 import {FAMILIES,familyOf,resolveType} from './fonts.js';
 import {select} from './actions.js';
+import {stylesFor,stageStyle,browseStyles,removeStyle} from './kit-links.js';
 
 const favoriteKey='zuvo.font.stars';
 const label=face=>familyOf(face)?.label||face;
@@ -35,7 +36,7 @@ export function openCoverEditor(id){
   let face=target?.titleArt&&existing===coverStyles[style].face?null:existing;
   let resize,props,raf=0,tab='推荐',changedPosition=false,loading=0;
   const {host,close}=openSheet(`<section class="ct-editor">
-    <header><h2>封面题字</h2><button class="btn" data-close>取消</button></header>
+    <header><h2>封面题字</h2><div class="kit-bar"><button class="btn" data-ct-community>从社区导入</button><button class="btn" data-ct-share>分享字效</button><button class="btn" data-close>取消</button></div></header>
     <div class="ct-layout">
     <main class="ct-left">
       <div class="ct-view"><div class="ct-page"></div></div>
@@ -48,6 +49,7 @@ export function openCoverEditor(id){
     <aside>
       <div class="ct-controls">
         <label>标题<input id="ctTitle" autocomplete="off" autofocus value="${esc(initial)}" placeholder="输入 2 至 12 个汉字"></label>
+        <div class="kit-pick" hidden><select aria-label="社区题字" data-ct-presets></select><button class="link" title="移除本机样式" data-remove-kit>移除</button></div>
         <div class="ct-section"><b>字效</b><small>切换字效保留自选字体</small></div>
         <div class="ct-styles">${Object.entries(coverStyles).map(([k,v])=>`<button type="button" data-art="${k}">
           <span data-user style="font-family:'${v.face}';color:#${v.ink}">山河</span>${v.name}</button>`).join('')}</div>
@@ -154,5 +156,34 @@ export function openCoverEditor(id){
       {op:'add_element',slide_id:page.id,element:{type:'text',id:elementId,...Object.fromEntries(Object.entries(props).filter(([,v])=>v!==null))}};
     S.store.commit([op],'封面题字');close();select([elementId]);
   };
+  get('[data-ct-community]').onclick=()=>browseStyles('cover',close);
+  get('[data-ct-share]').onclick=()=>{
+    const name=prompt('只保存字效、字号和字体选择，预览采用示例标题。样式名称',coverStyles[style].name+' · '+label(active()))?.trim();
+    if(!name)return;
+    stageStyle('cover',{titleArt:style,fontFace:active(),align:alignment,fontSize:Number(get('#ctSize').value)},name,get('[data-ct-share]'),close);
+  };
+  async function loadCommunity(){
+    const kits=await stylesFor('cover');
+    const menu=get('[data-ct-presets]');
+    if(!menu)return;
+    menu.closest('.kit-pick').hidden=!kits.length;
+    menu.innerHTML='<option value="">社区题字 · '+kits.length+' 款</option>'+kits.map((k,i)=>'<option value="'+i+'">'+esc(k.name)+' · '+esc(coverStyles[k.style.titleArt]?.name)+'</option>').join('');
+    menu.onchange=()=>{
+      if(menu.value==='')return;
+      const selected=kits[Number(menu.value)].style;
+      if(!Object.hasOwn(coverStyles,selected.titleArt))return;
+      style=selected.titleArt;alignment=selected.align||'center';face=selected.fontFace||null;
+      get('#ctSize').value=selected.fontSize||155;
+      if(!input.value.trim())input.value='山河万里';
+      changedPosition=true;drawFonts();preview();
+      if(face&&!familyOf(face))hint.textContent='本机未收录 '+face+'，可导入字体或选择替代字体。';
+    };
+    get('[data-remove-kit]').onclick=async()=>{
+      if(menu.value==='')return;
+      try{await removeStyle('cover',kits[Number(menu.value)].id);await loadCommunity();}
+      catch(e){toast(e.message,{kind:'err'});}
+    };
+  }
+  loadCommunity().catch(e=>toast(e.message,{kind:'err'}));
   drawFonts();preview();fit();
 }

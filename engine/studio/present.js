@@ -2,9 +2,10 @@
 // and plays element motion on the same schedule the PPTX exporter writes.
 import { transitionByKind, linkedMorphSlides, isLinkedMorph, orbitOffsets } from './office-transitions.js';
 import { renderSlide, renderElement, paintBackground, transformOf } from './render.js';
-import { animationNode, schedule, applyAnimation, finalStyle, motionClass } from './motion.js';
+import { animationNode, schedule, filmStops, applyAnimation, finalStyle, motionClass } from './motion.js';
 
 import { bindLanguage } from './locale.js';
+import { flyDeparture } from './scenario.js';
 const offline = document.getElementById('offlineDeck');
 const TOKEN = document.querySelector('meta[name="zppt-token"]')?.content;
 const q = new URLSearchParams(offline ? '' : location.search);
@@ -51,6 +52,7 @@ function autoplay(offset = 0) {
 function fit() { stage.style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth / 1280, innerHeight / 720)})`; }
 addEventListener('resize', fit);
 
+let film = null;
 const triggered = new Map();
 function groupsOf(slide) { return schedule(slide).filter(g=>!g.clickTarget); }
 function bindTriggers(node,slide) {
@@ -100,7 +102,15 @@ function bindTriggers(node,slide) {
 function draw(animateGroup = -1, offset = 0, settleEntrances = false) {
   const slide = deck.slides[idx];
   if (!slide) return;
-  const node = renderSlide(slide, deck.theme, { assetUrl });
+  const values = new Map();
+  if(stage.dataset.slide===slide.id) for(const input of stage.querySelectorAll('[data-scenario] input')){
+    values.set(input.closest('[data-id]').dataset.id+'/'+input.dataset.field,input.value);
+  }
+  const node = renderSlide(slide, deck.theme, { assetUrl, interactive:true });
+  for (const input of node.querySelectorAll('[data-scenario] input')){
+    const previous=values.get(input.closest('[data-id]').dataset.id+'/'+input.dataset.field);
+    if(previous!==undefined){input.value=previous;input.dispatchEvent(new Event('input'));}
+  }
   // a redraw for the next click keeps videos playing where they were
   const playing = new Map([...stage.querySelectorAll('[data-id] > video')].map((v) => [v.parentElement.dataset.id + '@' + stage.dataset.slide, v.currentTime]));
   stage.replaceChildren(node);
@@ -118,6 +128,8 @@ function draw(animateGroup = -1, offset = 0, settleEntrances = false) {
     if (t && !library) v.currentTime = t;
     v.play?.().catch(() => {});
   }
+  const stops = !preview && !reduce && animateGroup === 0 ? filmStops(slide) : [];
+  film = stops.length ? { node, stops, origin:performance.now()+offset, video:node.querySelector('video') } : null;
   const running = new Map();
   groups.forEach((g, gi) => {
     for (const it of g.items) for (const member of it.members || [it.id]) {
@@ -158,6 +170,15 @@ function draw(animateGroup = -1, offset = 0, settleEntrances = false) {
   });
   for (const [el, items] of running) applyAnimation(el, items, offset);
   bindTriggers(node,slide);
+  const hint = document.querySelector('#bar #pos + span');
+  if(hint){
+    const keys=slide.elements.map(el=>el.link?.key).filter(Boolean);
+    if(!hint.dataset.standard)hint.dataset.standard=hint.textContent;
+    const symbols={ArrowLeft:'←',ArrowUp:'↑',ArrowDown:'↓',ArrowRight:'→'};
+    hint.textContent=keys.length
+      ? (document.documentElement.lang==='en'?'Click a choice or press ':'点击选项或按 ')+keys.map(k=>symbols[k]||k).join('  ')+'  ·  F'
+      : hint.dataset.standard;
+  }
   document.getElementById('pos').textContent = `${idx + 1} / ${deck.slides.length}`;
   if (!offline && !preview && !template) history.replaceState(null, '', '?' + new URLSearchParams({ ...(study ? { study } : { project }), slide: idx + 1 }));
 }
@@ -173,6 +194,7 @@ function enter(i, { play = false, previous = false } = {}) {
   const origin = idx, before = deck.slides[idx], beforeNode = stage.firstElementChild;
   idx = Math.max(0, Math.min(deck.slides.length - 1, i));
   const slide = deck.slides[idx], groups = groupsOf(slide);
+  if (previous && !preview && !reduce && filmStops(slide).length) previous = false;
   const returning = origin > idx && isLinkedMorph(before, slide);
   // A tile has no presenter to click through a blank opening frame.
   step = previous ? groups.length - 1 : !preview && groups.length && groups[0].click ? -1 : 0;
@@ -195,7 +217,35 @@ function armAdvance(offset = 0) {
   const at = idx;
   advanceTimer = setTimeout(() => { if (idx === at) enter(idx + 1, { play: true }); }, offset + Math.max(after, build));
 }
+function advanceFilm() {
+  if (!film) return false;
+  const {node, stops, origin, video} = film;
+  const now = performance.now(), elapsed = now - origin;
+  while (stops.length && stops[0] <= elapsed) stops.shift();
+  if (!stops.length) return false;
+  // Finish a running slide transition before touching its new content.
+  if (elapsed < 0) return true;
+  const target = stops.shift();
+  // Let the last fraction of the entrance play normally. Only advance the
+  // authored CSS tracks, leaving transitions and any ambient UI untouched.
+  const jump = target - elapsed - 150;
+  if (jump <= 0) return true;
+  for (const el of node.querySelectorAll('.zm-run')) {
+    for (const animation of el.getAnimations()) {
+      if (animation.animationName?.startsWith('zm-')) animation.currentTime = (animation.currentTime || 0) + jump;
+    }
+  }
+  if (video && Number.isFinite(video.duration) && video.duration > 0) {
+    const pos = video.currentTime + jump/1000;
+    video.currentTime = video.loop ? pos % video.duration : Math.min(pos,video.duration);
+  }
+  film.origin -= jump;
+  armAdvance(film.origin - now);
+  return true;
+}
+
 function next() {
+  if (advanceFilm()) return;
   const groups = groupsOf(deck.slides[idx]);
   if (step < groups.length - 1) { step += 1; draw(step); if (preview) autoplay(); else armAdvance(); } else if (idx < deck.slides.length - 1) enter(idx + 1, { play: true });
 }
@@ -374,11 +424,26 @@ async function startPresentation() {
 }
 
 addEventListener('keydown', (e) => {
+  if(e.target.closest?.('[data-departure]')&&['Enter',' '].includes(e.key))return;
   if(e.key==='Escape' && !library && window.parent!==window){
     if(document.fullscreenElement)return;
     e.preventDefault();
     window.parent.postMessage('zuvo:exit-show',location.origin);
     return;
+  }
+  if(!e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing && !e.target.closest?.('input,select,textarea,[contenteditable]')){
+    const key=e.key.length===1?e.key.toUpperCase():e.key;
+    const links=deck?.slides[idx]?.elements.filter(el=>el.link?.key) || [];
+    const shortcut=links.find(el=>el.link.key===key);
+    if(shortcut || links.length && ['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' ','Enter','PageDown','PageUp'].includes(key)){
+      e.preventDefault();
+      if(shortcut && !e.repeat){
+        const node=stage.querySelector('.zp-stage:not([inert])');
+        const el=node && animationNode(node,shortcut.id,{});
+        if(el && !el.closest('[inert]') && !el.classList.contains('zm-wait'))el.click();
+      }
+      return;
+    }
   }
   if (library) {
     if (['Escape', 'ArrowLeft', 'ArrowRight', ' ', 'f', 'F'].includes(e.key)) {
@@ -396,13 +461,19 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && project) location.href = `/?project=${encodeURIComponent(project)}`;
 });
 // 动作 → 超链接到幻灯片: a linked element jumps (with the target's transition); anything else advances
-document.head.insertAdjacentHTML('beforeend', '<style>[data-link]{cursor:pointer}</style>');
+document.head.insertAdjacentHTML('beforeend', '<style>[data-link]{cursor:pointer} [data-shortcut]{transition:filter .16s ease} [data-shortcut]:hover {filter:brightness(1.3) drop-shadow(0 0 10px #fac96866)} [data-shortcut]:active{filter:brightness(1.6)}</style>');
 stage.addEventListener('click', (e) => {
   if (e.target.tagName==='VIDEO' && deck.slides[idx]?.elements.find(el=>el.id===e.target.parentElement.dataset.id)?.clickToggle) {
     e.target.paused ? e.target.play().catch(()=>{}) : e.target.pause(); return;
   }
   const n = e.target.closest?.('[data-link]');
   const to = n ? deck.slides.findIndex((s) => s.id === n.dataset.link) : -1;
+  const button=n?.querySelector('[data-departure]');
+  if(button && to>=0 && to!==idx){
+    const here=idx;
+    flyDeparture(button,()=>{if(here===idx)library?window.libraryPlayer?.jump(to):enter(to,{play:true})});
+    return;
+  }
   if (library) {
     if (to >= 0) window.libraryPlayer?.jump(to);
     else if (!stage.querySelector('[data-link]')) window.libraryPlayer?.advance();

@@ -338,3 +338,75 @@
     padding: 12px 16px;
   }
 }
+
+/* Direct editing is deliberately separate from the ordinary move handles. */
+.selbox.chart-frame .h-n,.selbox.chart-frame .h-s{width:calc(34px * var(--inv));height:calc(9px * var(--inv));border-radius:calc(5px * var(--inv));background:#fff}
+.selbox.chart-frame .h-w,.selbox.chart-frame .h-e{height:calc(27px * var(--inv));border-radius:calc(5px * var(--inv))}
+.chart-grips{position:absolute;inset:0;pointer-events:none}
+.chart-grips button{touch-action:none;position:absolute;pointer-events:auto;z-index:3}
+.chart-grips .chart-toggle{right:0;bottom:calc(100% + 9px * var(--inv));padding:calc(6px * var(--inv)) calc(11px * var(--inv));background:#23252f;color:#fff;font:600 calc(12px * var(--inv))/1.4 var(--ui);border-radius:calc(7px * var(--inv));white-space:nowrap;border:1px solid #ffffff25}
+.chart-grips.inside .chart-toggle{top:calc(8px * var(--inv));right:calc(9px * var(--inv));bottom:auto}
+.chart-grips.expanded .chart-toggle{background:#f4c37d;color:#34210b}
+.chart-grips .chart-point{display:block;width:calc(12px * var(--inv));height:calc(12px * var(--inv));padding:0;transform:translate(-50%,-50%);border-radius:50%;border:calc(2px * var(--inv)) solid #4d66e2;background:#fff;box-shadow:0 0 0 calc(3px * var(--inv)) #395fd033}
+.chart-grips .chart-point:hover,.chart-grips .chart-point.moving{background:#ffd395;border-color:#141628;z-index:5}
+.chart-grips.moving .chart-point:not(.moving){opacity:.2}
+.chart-grips .chart-tip{position:absolute;left:50%;bottom:calc(100% + 10px * var(--inv));transform:translateX(-50%);color:white;background:#141628ee;font:600 calc(13px * var(--inv))/1.5 var(--ui);border-radius:calc(5px * var(--inv));padding:calc(4px * var(--inv)) calc(9px * var(--inv));pointer-events:none;white-space:nowrap}
+.ins-chart-height,.chart-dimensions{display:grid;gap:9px;align-items:center;padding:10px 12px;background:#ffffff08;border:1px solid #ffffff0e;border-radius:10px}
+.ins-chart-height{grid-template-columns:1fr auto;margin:9px 0}
+.ins-chart-height output,.chart-dimensions small{font-variant-numeric:tabular-nums;color:#efbd77}
+.ins-chart-height input,.chart-dimensions>input{grid-column:1/-1;width:100%;accent-color:#efbd77;cursor:ew-resize}
+.chart-dimensions{margin-bottom:10px}
+.chart-dimensions>div:first-child{display:flex;justify-content:space-between}
+.chart-dims{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chart-dims label{display:grid;gap:5px;min-width:0;font-size:12px;color:#bec1cc}
+.chart-dims input{width:100%!important}
+.chart-ratios{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.chart-ratios button{min-height:27px;border-radius:6px;border:1px solid #ffffff14;color:#dddfec;background:#ffffff08}
+.chart-ratios button:hover{color:#ffcf8a;border-color:#f3be7366}
+
+
+/* One gallery for builtin, personal and community styles. */
+.sheet-card.charts-sheet{width:min(1370px,96vw);height:min(880px,94vh);background:#191a1f;border:1px solid #ffffff19;border-radius:18px}
+.charts header{padding:16px 25px;background:#1d1e23}
+.charts header>div>span{font-size:12px;color:#f4c37d;letter-spacing:.1em}
+.charts .chart-source,.chart-palette-row,.kit-bar,.kit-pick:not([hidden]){display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.charts .chart-source{padding:15px 23px 0}
+.chart-source span{flex:1}
+.chart-source button,.chart-palette-row button{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:8px 13px;border:1px solid #ffffff0a;border-radius:9px;background:#24252a;color:#cfd2dc;min-height:35px}
+.chart-source button[data-browse]{background:#473828;color:#ffcc83}
+.chart-source button[aria-pressed=true],.chart-palette-row button[aria-pressed=true]{color:#ffce8a;border-color:#f5c47770;background:#43372c}
+.charts .chart-filters{padding:14px 23px 8px}
+.charts .chart-filters input[type=search],.charts .chart-filters select{border-radius:9px;padding:10px 14px;color:#e8e8ee}
+.chart-palette-row{padding:5px 23px 22px}
+.chart-palette-row span{display:inline-flex;align-items:center}
+.chart-palette-row i{display:block;width:14px;height:14px;margin-left:-3px;border-radius:50%;box-shadow:0 0 0 1px #23242a}
+.chart-palette-row button{font-size:12px;padding:6px 12px}
+.chart-source button:hover,.chart-palette-row button:hover{border-color:#ffffff55}
+.charts .chart-gallery{grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:18px 16px;padding-inline:23px}
+.charts .chart-gallery button[data-template]{background:#22242b;border-radius:14px;border:1px solid #ffffff12;padding:9px}
+.charts .chart-gallery button[data-template]:hover{border-color:#f4c37dbb;box-shadow:0 5px 15px #080a0f66}
+.chart-gallery .chart-art{display:grid;place-items:center;aspect-ratio:900/520;overflow:hidden;border-radius:8px;background:#16171c}
+.chart-gallery .chart-art svg{max-height:100%;width:100%;height:100%}
+.charts .chart-gallery button[data-template]>span{padding:12px 5px 4px}
+.charts .chart-gallery strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.charts .chart-gallery small{flex-shrink:0;font-size:12px}
+.chart-source button,.chart-palette-row button,.chart-gallery button[data-template]{transition:border-color .14s,background-color .14s}
+.chart-preview svg{border-radius:7px}
+.charts footer button[data-ok],.charts .chart-form input[type=range]{accent-color:#f5bf71}
+.charts footer button[data-ok]{background:#f5bf71;color:#241804;border:none}
+.chart-form{background:#202126}
+.chart-space .chart-scroll{border-radius:10px}
+.kit-pick select{max-width:235px;flex:1;padding:7px 8px;border:1px solid #ffffff21;background:#191a20;color:#f6c477;border-radius:7px}
+.kit-pick:not([hidden]){margin-bottom:10px}
+.font-kit-row{display:flex;align-items:center;gap:4px}
+.font-kit-row button:first-child{flex:1;min-width:0;flex-direction:column;align-items:flex-start;overflow-wrap:anywhere}
+.font-kit-row button:last-child{width:29px;flex:0 0 auto}
+.font-browser header{flex-wrap:wrap}
+@media(max-width:920px){
+ .chart-palette-row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:12px}.chart-palette-row button{flex:none}
+ .charts .chart-source{gap:4px}.charts .chart-source button{font-size:12px;padding:6px 8px}
+ .charts .chart-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .chart-filters [aria-label="视觉风格"]{display:none}
+ .charts .chart-space{grid-template-columns:minmax(0,1fr) 252px}
+}
+@media(max-width:640px){.charts .chart-gallery{grid-template-columns:1fr}.charts .chart-space{display:block;overflow:auto}.charts .chart-main{height:475px}.charts .chart-form{height:auto}}

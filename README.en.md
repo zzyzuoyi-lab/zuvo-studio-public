@@ -1,8 +1,8 @@
 # Zuvo Studio for DeepSeek Harness
 
-Create editable PowerPoint presentations from a Harness conversation and open a local canvas for direct edits. Includes the Zuvo Studio 1.3.3 engine, presentation editor, competition layouts, motion recipes, fonts and gallery. There is no separate Studio installation requirement.
+Create editable PowerPoint presentations from a Harness conversation and open a local canvas for direct edits. Includes the Zuvo Studio 1.3.5 engine, presentation editor, competition layouts, motion recipes, fonts and gallery. There is no separate Studio installation requirement.
 
-[中文](README.md) · [Download](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/tag/harness-v1.3.3) · [Desktop and Lite](https://github.com/zzyzuoyi-lab/zuvo-studio-public)
+[中文](README.md) · [Plugin index](https://raw.githubusercontent.com/zzyzuoyi-lab/zuvo-studio-public/harness/index.json) · [Desktop and Lite](https://github.com/zzyzuoyi-lab/zuvo-studio-public)
 
 ![Editable equipment page rendered in PowerPoint](assets/example-03.png)
 
@@ -14,13 +14,9 @@ Use **Plugins → Discover** with the experimental custom index plugin enabled. 
 https://raw.githubusercontent.com/zzyzuoyi-lab/zuvo-studio-public/harness/index.json
 ```
 
-Alternatively, download the release tarball, verify its SHA-256 and run the following from the download folder. Replace `desktop` with `web` for the browser profile.
+Version 1.3.5 uses the same market index as 1.3.3. Check for updates in Harness and reload the plugin when prompted. If you installed an older local archive, select Zuvo Studio from Discover. The desktop Studio release is a separate application.
 
-```sh
-dsh plugin --profile desktop add ./dsh-plugin-zuvo-studio-1.3.3.tgz
-```
-
-To install the tagged source directly, use `dsh plugin --profile desktop add "github:zzyzuoyi-lab/zuvo-studio-public#harness-v1.3.3"`. Keep the tag. The default branch contains the desktop product. Reload as prompted by Harness.
+The plugin includes 65 techniques and 68 public examples. For new presentations, the Agent collects missing details in chat. Imports, edits and the built-in demo skip the questions. The default export name follows the deck title. Existing files are preserved. Use the local canvas to import static HTML and edit the slides before exporting to PPTX.
 
 ## Try it
 

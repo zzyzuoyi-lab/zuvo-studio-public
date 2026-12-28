@@ -1,10 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { phrases,textLayers,sampleText,fitHeading } from './examples.js';
+import { createPreset,presetsOf } from './presets.js';
 import { parseRecipe } from '../runtime/recipes.js';
 import { newDeck,applyBatch } from '../runtime/deck.js';
-import { extract,instantiate,revision,parameters } from './template.js';
-import { check,issue,clean,json,hash,digest,sourceId,pack,unpack,MAX_OPS,user,validateTemplate } from './codec.js';
+import { extract,instantiate,revision,parameters,writeText } from './template.js';
+import { check,issue,clean,json,hash,digest,sourceId,pack,unpack,MAX_OPS,user,validateTemplate,blank,addImage } from './codec.js';
 
 export function save(file,bytes) {
   fs.mkdirSync(path.dirname(file),{recursive:true});
@@ -20,7 +22,48 @@ function inventory(t) {
   const fonts=t.manifest.fonts;
   const sections=Object.entries(t).filter(([k])=>k!=='assets').map(([key,value])=>({key,bytes:Buffer.byteLength(json(value))}));
   const media=t.assets.map(({data,...m})=>({...m,bytes:Buffer.from(data,'base64').length}));
-  return {sections,media,fonts,fields:t.variables,license:'模板只记录字体名称。图片和视频的许可与署名由作者提供。'};
+  const slots=new Map();
+  for(const [page,slide] of t.scene.slides.entries()){
+    const layers=textLayers(slide.elements);
+    const grouped=phrases(slide.elements.filter(e=>!layers.has(e.id)),page);
+    slots.set(slide.id,{page});
+    for(const el of slide.elements){
+      const line=grouped.get(el.id);
+      slots.set(el.id,{page,linked:layers.get(el.id),example:el.text?.slice(0,72),line:line?.group.map(key=>'v'+key)});
+    }
+  }
+  const masters=new Map(t.variables.map(v=>[v.target,v]));
+  const fields=t.variables.filter(v=>masters.get(slots.get(v.target)?.linked)?.fixed!==v.fixed)
+    .map(v=>({...v,...slots.get(v.target)}));
+  return {sections,media,fonts,fields,license:'模板只记录字体名称。图片和视频的许可与署名由作者提供。'};
+}
+
+// Hash of the old bundled blue placeholder. Never infer an author's consent
+// from a matching label, a file name or a project left open in the editor.
+const oldBlank='778e2a52d9b032ef532c663c2652e47f6a4363dcd72079fbdb977d4bff19e50c';
+function restoreDraft(t){
+  const old=t.assets.find(a=>a.sha===oldBlank&&a.credit==='Zuvo 占位图'&&a.license==='CC0');
+  if(!old)return false;
+  const assets=t.assets.filter(a=>a!==old);
+  const empty=addImage(assets,blank,{credit:old.credit,license:old.license});
+  t.assets=assets;
+  const byTarget=new Map(t.variables.map(v=>[v.target,v]));
+  for(const [i,s] of t.scene.slides.entries()){
+    const glyphs=phrases(s.elements,i);
+    if(s.background?.image===old.src)s.background.image=empty;
+    for(const [k,e] of s.elements.entries()){
+      if(e.src===old.src)e.src=empty;
+      if(e.poster===old.src)e.poster=empty;
+      if(e.textFill?.src===old.src)e.textFill.src=empty;
+      const v=byTarget.get(e.id);
+      if(!v||v.fixed||v.kind!=='text'||!e.text||!/^((正文|标题) \d+)$/.test(v.label)||!v.label.startsWith(e.text))continue;
+      fitHeading(e,glyphs.get(e.id));
+      writeText(e,sampleText(e,glyphs.get(e.id),k,i,v.kind,v.max));
+    }
+  }
+  t.preview.digest=digest(t.scene);
+  validateTemplate(t);
+  return true;
 }
 
 export class TemplateLibrary {
@@ -28,6 +71,8 @@ export class TemplateLibrary {
     this.root=path.join(home,'.zppt','templates');
     this.store=store;
     this.transient=new Map();
+    this.styleFile=path.join(this.root,'styles.json');
+    this.styles=read(this.styleFile,{chart:[],cover:[],font:[]});
     this.index=read(path.join(this.root,'index.json'),{});
     this.cache=read(path.join(this.root,'cache.json'),{});
     for(const [id,row] of Object.entries(this.index))if(row.installed){
@@ -43,6 +88,39 @@ export class TemplateLibrary {
     return bytes;
   }
   get(id){return unpack(this.bytes(id));}
+  remove(id,{confirm,time}={}){
+    const row=this.index[sourceId(id)];
+    if(!row)issue('模板不存在，请刷新本地模板。','NOT_FOUND');
+    check(confirm===id&&time===row.time,'这份模板已变更，请重新选择后确认删除。');
+    if(row.installed){
+      for(const p of this.store.projects.values()){
+        check(!p.design.plans.some(plan=>plan.status==='open'&&plan.recipes.some(r=>r.id===row.recipeId)),
+          '这份模板正在用于设计计划，请先完成该计划。');
+      }
+    }
+    const file=this.file(id),dir=path.dirname(this.root);
+    check([dir,this.root].every(d=>fs.lstatSync(d).isDirectory())&&fs.lstatSync(file).isFile(),'模板路径异常，已停止删除。');
+    this.bytes(id); // Verify that the on-disk copy still matches the selected package.
+    const index={...this.index},cache=Object.fromEntries(Object.entries(this.cache).filter(([,v])=>v.id!==id));
+    delete index[id];
+    const pending=file+'.'+crypto.randomUUID()+'.pending';
+    const inventory=path.join(this.root,'index.json');
+    fs.renameSync(file,pending);
+    try{
+      save(path.join(this.root,'cache.json'),json(cache));
+      save(inventory,json(index));
+      fs.unlinkSync(pending);
+    }catch(error){
+      fs.renameSync(pending,file);
+      save(inventory,json(this.index));
+      throw error;
+    }
+    this.index=index;this.cache=cache;
+    if(this.mediaSlot?.key.startsWith(id+'-'))this.mediaSlot=null;
+    const recipes=this.store.recipes.recipes;
+    if(recipes.get(row.recipeId)?.template_id===id)recipes.delete(row.recipeId);
+    return {removed:id};
+  }
   remember(t,origin='local',scan){
     validateTemplate(t);
     const bytes=pack(t),id=hash(bytes);
@@ -56,14 +134,50 @@ export class TemplateLibrary {
   }
   detail(id){
     const t=this.get(id);
-    return {...this.index[id],parameters:parameters(t.scene),inventory:inventory(t),manifest:t.manifest,recipe:t.recipe,workflow:t.workflow,preview:t.preview,
+    const kits=presetsOf(t);
+    const counts=Object.fromEntries(Object.entries(kits).map(([key,value])=>[key,value.length]));
+    return {...this.index[id],counts,parameters:parameters(t.scene),inventory:inventory(t),manifest:t.manifest,recipe:t.recipe,workflow:t.workflow,preview:t.preview,
       audit:{...validateTemplate(t).issues.reduce((r,i)=>{r[i.level]=(r[i.level]||0)+1;return r;},{}),replayed:true}};
+  }
+  makePreset(input){
+    const {template,scan}=createPreset(input);
+    return this.detail(this.remember(template,'local',scan));
+  }
+  listStyles(kind){
+    check(['chart','cover','font'].includes(kind),'未知的样式库');
+    return this.styles[kind];
+  }
+  importStyles(id,kind){
+    const list=this.listStyles(kind);
+    const items=presetsOf(this.get(id))[kind].map(v=>({...v,template:id}));
+    check(items.length,'此模板不含该类型的样式');
+    const added=items.filter(v=>!list.some(item=>item.id===v.id));
+    if(added.length){
+      check(list.length+added.length<=500,'此类样式已满，请先移除不再使用的样式');
+      const next={...this.styles,[kind]:[...added,...list]};
+      save(this.styleFile,json(next));this.styles=next;
+    }
+    return {kind,added:added.length,count:items.length};
+  }
+  forgetStyle(id,kind){
+    const list=this.listStyles(kind);
+    check(sourceId(id)&&list.some(x=>x.id===id),'未找到此样式');
+    const next={...this.styles,[kind]:list.filter(x=>x.id!==id)};
+    save(this.styleFile,json(next));this.styles=next;
+    return {ok:true};
+  }
+  inspect(project,options) {
+    const p=this.store.get(project);
+    const {scope,slides,elements,revision,fitDisplay}=options;
+    const {template,scan,fields,images}=extract(p,{scope,slides,elements,revision,fitDisplay});
+    // No index entry, disk snapshot, raw text or media bytes for an unconfirmed draft.
+    return {scene:template.scene,scan,fields,images,manifest:template.manifest,pages:template.scene.slides.length};
   }
   build(project,options) {
     const p=this.store.get(project);
     revision(p,options.revision);
     const tick=performance.now();
-    const key=digest({builder:3,project,options,scene:p.deck.slides,theme:p.deck.theme,
+    const key=digest({builder:7,project,options,scene:p.deck.slides,theme:p.deck.theme,
       history:p.history.items.map(r=>[r.tx,r.kind,r.ops]),plans:p.design.plans.map(plan=>[plan.id,plan.applications.length])});
     let row=this.cache[key];
     const hit=!!(row&&this.index[row.id]&&fs.existsSync(this.file(row.id)));
@@ -81,12 +195,31 @@ export class TemplateLibrary {
     const id=this.remember(unpack(bytes),origin);
     return this.detail(id);
   }
+  organize(id,saveCopy=false){
+    const t=this.get(id);
+    const row=this.index[id];
+    const changed=row.origin==='local'&&restoreDraft(t);
+    if(saveCopy){
+      check(changed,'这份模板不需要处理旧版占位图。');
+      t.manifest.name=t.recipe.title=Array.from(t.manifest.name).slice(0,70).join('')+' · 整理版';
+      return this.detail(this.remember(t,'reviewed',row.scan));
+    }
+    return {scene:t.scene,legacy:changed,transparent:changed?t.assets.find(a=>a.credit==='Zuvo 占位图')?.src:null};
+  }
   preview(id,mode='replay'){
     const t=this.transient.get(id)||this.get(id);
     return mode==='scene'?{...newDeck({id:'scene'}),...t.scene}:validateTemplate(t).deck;
   }
   media(id,filename){
-    const t=this.transient.get(id)||this.get(id);
+    // One immutable package can back dozens of simultaneous image requests.
+    // Avoid unpacking and replaying the whole deck for each URL.
+    let t=this.transient.get(id);
+    if(!t){
+      const stat=fs.statSync(this.file(id));
+      const key=id+'-'+stat.size+'-'+stat.mtimeMs+'-'+stat.ctimeMs;
+      if(this.mediaSlot?.key!==key)this.mediaSlot={key,template:this.get(id)};
+      t=this.mediaSlot.template;
+    }
     const a=t.assets.find(a=>a.src==='assets/'+filename);
     if(!a)issue('素材不存在','NOT_FOUND');
     return {data:Buffer.from(a.data,'base64'),type:a.src.endsWith('.mp4')?'video/mp4':a.src.endsWith('.jpg')?'image/jpeg':'image/png'};

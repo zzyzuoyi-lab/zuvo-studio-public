@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import { RuntimeError } from '../runtime/deck.js';
 import { bundledFaces } from '../../studio/typefaces/catalog.js';
 
-const files = ['table-style.js','chart-model.js','chart-render.js','cover-type.js','path.js','office-presets.js','office-preview.js','office-transitions.js','motion.js','render.js','fonts.js','locale.js','en.js','typefaces/catalog.js','present.js'];
+const files = ['table-style.js','chart-model.js','chart-render.js','cover-type.js','path.js','office-presets.js','office-preview.js','office-transitions.js','motion.js','scenario.js','render.js','fonts.js','locale.js','en.js','typefaces/catalog.js','present.js'];
 const mime = {png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',svg:'image/svg+xml',webp:'image/webp',gif:'image/gif',
   mp4:'video/mp4',m4v:'video/mp4',webm:'video/webm',mov:'video/quicktime'};
 const resource = name => new URL('../../studio/'+name,import.meta.url);

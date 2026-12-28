@@ -11,7 +11,11 @@ function metrics(face){
   const item=bundledFaces.find(f=>f.face===face);
   if(!item)return null;
   if(cache.has(face))return cache.get(face);
-  const data=fs.readFileSync(new URL('../../studio/typefaces/'+item.file,import.meta.url));
+  // A validation-only Design Hub may ship the catalogue without the fonts.
+  // In that case retain editable text and let layout use its usual estimate.
+  let data;
+  try{data=fs.readFileSync(new URL('../../studio/typefaces/'+item.file,import.meta.url));}
+  catch(error){if(error.code!=='ENOENT')throw error; cache.set(face,null);return null;}
   const u=p=>data.readUInt16BE(p),s=p=>data.readInt16BE(p),l=p=>data.readUInt32BE(p);
   const table={};
   for(let i=0;i<u(4);i++){

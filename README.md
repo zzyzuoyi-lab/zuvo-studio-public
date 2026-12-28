@@ -2,15 +2,15 @@
 
 # Zuvo Studio for DeepSeek Harness
 
-在 Harness 里描述演示需求，在本机画布上调整文字、图片和图表，再导出可编辑的 PowerPoint。插件自带 Zuvo Studio 1.3.3 的编辑器和制作引擎，无需另装 Zuvo Studio。桌面安装版和 Lite 版见[主分支](https://github.com/zzyzuoyi-lab/zuvo-studio-public)。
+在 Harness 里描述演示需求，在本机画布上调整文字、图片和图表，再导出可编辑的 PowerPoint。插件自带 Zuvo Studio 1.3.5 的编辑器和制作引擎，无需另装 Zuvo Studio。桌面安装版和 Lite 版见[主分支](https://github.com/zzyzuoyi-lab/zuvo-studio-public)。
 
-**[下载安装包](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/tag/harness-v1.3.3)** · [插件发现索引](https://raw.githubusercontent.com/zzyzuoyi-lab/zuvo-studio-public/harness/index.json) · [English](README.en.md)
+[插件发现索引](https://raw.githubusercontent.com/zzyzuoyi-lab/zuvo-studio-public/harness/index.json) · [English](README.en.md)
 
 ![PowerPoint 实际渲染的稻尺设备拆解页，主图四周展示与实物对应的局部特写](assets/example-03.png)
 
 ## 安装
 
-在 Windows x64 的 DeepSeek Harness 0.2.2-rc.1 上验证。需要能安装 npm 依赖。预览和画面检查需要 Chrome、Edge 或 Chromium。制作与导出 PPTX 无需 Microsoft Office。
+需要支持自定义插件索引的 DeepSeek Harness（>=0.2.2-rc.1，<0.3.0）。需要能安装 npm 依赖。预览和画面检查需要 Chrome、Edge 或 Chromium。制作与导出 PPTX 无需 Microsoft Office。
 
 **通过发现页安装**
 
@@ -20,19 +20,11 @@
 https://raw.githubusercontent.com/zzyzuoyi-lab/zuvo-studio-public/harness/index.json
 ```
 
-**通过插件包安装**
+**从 1.3.3 更新**
 
-从发布页下载 `dsh-plugin-zuvo-studio-1.3.3.tgz`，对照随附的 SHA256SUMS.txt。打开下载目录中的终端，向已初始化的桌面配置安装。
+1.3.5 通过同一插件市场索引分发。已经添加该源的用户可以在 Harness 插件管理中检查更新。若使用旧的本地安装包，请在「发现」中选择同名插件。桌面 Studio 的 GitHub 下载页用于独立版应用。
 
-```shell
-dsh plugin --profile desktop add ./dsh-plugin-zuvo-studio-1.3.3.tgz
-```
-
-使用 Web 版时把 `desktop` 改为 `web`。也可以在 Harness 的插件安装入口指定下面这个带版本标签的 Git 源。此仓库的默认分支是桌面版源码，请保留井号与标签。
-
-```shell
-dsh plugin --profile desktop add "github:zzyzuoyi-lab/zuvo-studio-public#harness-v1.3.3"
-```
+本版同步 65 项技法和 68 个公开示例。新建整稿时，助手先在对话里补齐必要信息。导入、修改和内置示例不重复询问。导出默认采用文稿名，重名不会覆盖。可以在本机画布导入静态 HTML，再编辑和导出 PPTX。
 
 按 Harness 提示重新加载插件，在新会话里试用。无需配置额外的模型服务或密钥。仅安装插件不会发起模型对话。Host 已选的模型和计费方式继续生效。
 
@@ -77,4 +69,4 @@ dsh plugin --profile desktop remove dsh-plugin-zuvo-studio
 
 ## 开发与来源
 
-`engine/` 是 [Zuvo Studio 公共版 v1.3.3](https://github.com/zzyzuoyi-lab/zuvo-studio-public/tree/v1.3.3) 运行所需的源码、技法、示例和字体。插件入口、工具和会话管理位于 `index.js` 与 `lib/`。可用 `npm ci --ignore-scripts`、`npm test`、`npm pack --ignore-scripts` 在独立目录测试和打包。主程序、示例与第三方素材的许可见 [LICENSE](LICENSE) 和 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+`engine/` 是 [Zuvo Studio 公共版 v1.3.5](https://github.com/zzyzuoyi-lab/zuvo-studio-public/tree/v1.3.5) 运行所需的源码、技法、示例和字体。插件入口、工具和会话管理位于 `index.js` 与 `lib/`。可用 `npm ci --ignore-scripts`、`npm test`、`npm pack --ignore-scripts` 在独立目录测试和打包。主程序、示例与第三方素材的许可见 [LICENSE](LICENSE) 和 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

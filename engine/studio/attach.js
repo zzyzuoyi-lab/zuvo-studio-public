@@ -200,14 +200,16 @@ export function setupComposer() {
   box.addEventListener('dragover', (e) => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
   box.addEventListener('dragleave', (e) => { if (!hasFiles(e)) return; depth = Math.max(0, depth - 1); if (!depth) box.classList.remove('drag'); });
   box.addEventListener('drop', (e) => { if (!hasFiles(e)) return; e.preventDefault(); e.stopPropagation(); depth = 0; box.classList.remove('drag'); addFiles(e.dataTransfer.files); $('#composerInput').focus(); });
-  window.addEventListener('dragover', (e) => { if (hasFiles(e) && !box.contains(e.target)) { e.preventDefault(); e.dataTransfer.dropEffect = [...e.dataTransfer.items].some((it) => /presentationml/.test(it.type)) ? 'copy' : 'none'; } });
+  window.addEventListener('dragover', (e) => { if (hasFiles(e) && !box.contains(e.target)) { e.preventDefault(); e.dataTransfer.dropEffect = [...e.dataTransfer.items].some((it) => /presentationml|text\/html/.test(it.type)) ? 'copy' : 'none'; } });
   window.addEventListener('drop', (e) => {
     if (!hasFiles(e) || box.contains(e.target)) return;
     e.preventDefault();
     // A PowerPoint file dropped on the page (not the composer) is an import, not an attachment.
     const pptx = [...e.dataTransfer.files].find((f) => /\.pptx$/i.test(f.name));
-    if (pptx) dispatchEvent(new CustomEvent('zppt:pptx-drop', { detail: { file: pptx } }));
-    else toast('要附加文件，请拖到右下角的输入框；要导入 PPTX，把 .pptx 拖到画布上');
+    const html=[...e.dataTransfer.files].find(f=>/\.html?$/i.test(f.name));
+    if(!pptx&&html)dispatchEvent(new CustomEvent('zppt:html-drop',{detail:{file:html}}));
+    else if (pptx) dispatchEvent(new CustomEvent('zppt:pptx-drop', { detail: { file: pptx } }));
+    else toast('要附加文件，请拖到右下角的输入框；导入 PPTX 或 HTML 请拖到画布上');
   });
   // Paste: a copied screenshot (image data, no text) becomes an attachment.
   $('#composerInput').addEventListener('paste', (e) => {

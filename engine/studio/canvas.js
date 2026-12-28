@@ -1,4 +1,6 @@
 import {openCoverEditor} from './cover-editor.js';
+import {chartGrips} from './chart-direct.js';
+import {chartSVG} from './chart-render.js';
 // Canvas: view transform (fit / zoom / pan), keyed slide rendering, the
 // selection overlay, drag / resize with snapping, marquee, inline text editing,
 // the on-canvas "ask the agent" bar and the agent's presence on the slide.
@@ -121,6 +123,15 @@ function renderOverlay(slide) {
       selbox.innerHTML = dirs.map((d) => `<i class="handle h-${d}" data-dir="${d}"></i>`).join('') + '<span class="sizetip"></span>';
     }
     selbox.classList.toggle('multi', sel.length > 1);
+    const chart=resizable&&sel[0].type==='chart'?sel[0]:null;
+    selbox.classList.toggle('chart-frame',!!chart);
+    const store=S.store;
+    chartGrips(selbox,chart,chart&&cache.map.get(chart.id)?.node,{
+      current:()=>store===S.store&&curSlide()?.id===slide.id&&S.selection.length===1&&S.selection[0]===chart.id&&
+        curSlide().elements.some(e=>e.id===chart.id&&!e.locked&&e.rev===chart.rev),
+      commit:series=>store.commit([{op:'update_element',element_id:chart.id,props:{series}}],'手动调整图表数据'),
+      notify:toast
+    });
   } else if (selbox) { selbox.remove(); selbox = null; }
   if (S.region) {
     if (!regionPin) { regionPin = document.createElement('div'); regionPin.className = 'region-pin'; overlay.appendChild(regionPin); }
@@ -349,10 +360,21 @@ function startResize(ev, slide, dir) {
       showGuides(gx, gy);
       const n = cache.map.get(el.id)?.node, hh = hits.get(el.id);
       for (const node of [n, hh, selbox]) if (node) Object.assign(node.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${node === hh ? Math.max(r.w, 6) : r.w}px`, height: `${node === hh ? Math.max(r.h, 6) : r.h}px` });
+      if(el.type==='chart'&&n){
+        try{n.innerHTML=chartSVG({...el,w:r.w,h:r.h},'chartResize');}
+        catch{ /* Imported legacy charts keep their fallback view while resizing. */ }
+        const handles=selbox?.querySelector('.chart-grips');if(handles)handles.hidden=true;
+      }
       if (tip) tip.textContent = `${r.w} × ${r.h}`;
     },
-    onUp() {
+    onUp(event) {
       if (tip) tip.textContent = '';
+      const handles=selbox?.querySelector('.chart-grips');if(handles)handles.hidden=false;
+      if (event.type==='pointercancel'||curSlide()?.id!==slide.id||!curSlide().elements.some(e=>e.id===el.id&&e.rev===el.rev&&!e.locked)){
+        const entry=cache.map.get(el.id);
+        if(entry){entry.key=null;entry.value=null;}
+        renderCanvas();return;
+      }
       if (r.x === s0.x && r.y === s0.y && r.w === s0.w && r.h === s0.h) { positionAsk(); return; }
       S.store.commit([{ op: 'update_element', element_id: el.id, props: r }], 'resize');
     },
@@ -493,13 +515,13 @@ overlay.addEventListener('dblclick', (ev) => {
   const el = hit ? slide.elements.find((e) => e.id === hit.dataset.id)
     : [...slide.elements].reverse().find((e) => p.x >= e.x && p.x <= e.x + e.w && p.y >= e.y && p.y <= e.y + e.h);
   if(el?.type==='chart'&&!el.locked)return openCharts(el);
-  if (!el || !(el.type === 'text' || el.type === 'shape') || el.locked) return;
+  if (!el || el.scenario || !(el.type === 'text' || el.type === 'shape') || el.locked) return;
   openRichEditor(el);
 });
 
 export function editSelectedText() {
   const el = curSlide()?.elements.find((e) => e.id === S.selection[0]);
-  if (el && (el.type === 'text' || el.type === 'shape') && !el.locked) { openRichEditor(el); return true; }
+  if (el && !el.scenario && (el.type === 'text' || el.type === 'shape') && !el.locked) { openRichEditor(el); return true; }
   return false;
 }
 

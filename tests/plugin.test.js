@@ -56,7 +56,15 @@ test('the plugin is lazy and rejects unsupported fields and paths',async t=>{
 
 test('new projects use native plans, revision guards and live quality checks',async t=>{
   const {call}=await mount(t)
-  const {project,plan_id,revision}=await call('deck',{action:'create',title:'观察报告',competition:true,beats:['报表']})
+  const questions=await call('deck',{action:'questions'})
+  assert.ok(questions.questions.some(q=>q.key==='competition'))
+  const brief={purpose:'观察报告',competition:true,length:'一页',media:'本地',delivery:'可编辑 PPTX'}
+  const ask=await call('deck',{action:'create',title:'观察报告',brief})
+  assert.equal(ask.status,'needs_input')
+  assert.deepEqual(ask.missing,['evidence'])
+  assert.deepEqual((await call('deck',{action:'list'})).projects,[])
+  brief.evidence='暂无'
+  const {project,plan_id,revision}=await call('deck',{action:'create',title:'观察报告',brief,beats:['报表']})
   const methods=await call('library',{method:'chart_design',args:{categories:['春','夏'],series:[{name:'频次',values:[4,7]}],intent:'compare'}})
   assert.equal(methods.value.element.type,'chart')
   const lookup=await call('library',{method:'list_components',args:{query:'jury-'}})
@@ -113,6 +121,7 @@ test('a host without writeBytes delivers to its plugin session only',async t=>{
   await assert.rejects(call('export',{project,revision,filename:'../oops.pptx'}),/filename/)
   const delivered=await call('export',{project,revision})
   assert.equal(delivered.location,'plugin')
+  assert.equal(path.basename(delivered.file),'稻尺 · 国赛路演示例.pptx')
   assert((await fs.stat(delivered.file)).size>100000)
   assert.deepEqual(await fs.readdir(folder),[])
 })

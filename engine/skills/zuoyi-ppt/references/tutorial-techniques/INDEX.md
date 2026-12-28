@@ -1,6 +1,6 @@
 # 教程技法索引（自动生成，勿手改）
 
-由 `node scripts/learning/build-recipe-index.mjs` 从各 recipe 文件生成。共 59 个 recipe。
+由 `node scripts/learning/build-recipe-index.mjs` 从各 recipe 文件生成。共 67 个 recipe。
 
 **这是路由表，不是技法本身。** 选中后必须用 `zppt_load_recipes` 读取完整步骤，拿到 `load_token` 才能写进设计计划。
 没有匹配项时用 `base.layered-page-foundation`，并在计划的 `gaps` 里写明缺的技法。
@@ -19,12 +19,14 @@
 | id | 技法 | 适用页 | 状态 | 来源 | 一句话 |
 |---|---|---|---|---|---|
 | `effect.frosted-glass-cards` | 毛玻璃卡片（虚化背景 + 背景填充卡片） | content, cards, summary, cover | implemented | T007@0:08-0:53 | 幻灯片背景用虚化 70 的同一张图，页面上放清晰原图，圆角卡片用幻灯片背景填充显示虚化画面，再叠白色 90 % 透明层，得到对齐的磨砂玻璃卡片。 |
+| `effect.portrait-aperture` | 人物介绍 · 斜窗聚焦 | cover, profile, feature | implemented | T046@00:02-00:40; zuoyi-ppt@T120 | 把同一实拍对齐复制，压暗后景，用倾斜的亮窗突出人物。 |
 | `effect.spotlight-soft-edge` | 台灯聚光（亮页转图 + 黑幕压暗 + 椭圆柔边光斑） | gallery, comparison, profile | implemented | T034@0:07-0:51 | 黑幕压暗全页，灯与高椭圆光斑一起移动，单项聚焦 800 ms 切换，最后 400 ms 淡入全亮对照页。 |
 
 ## interaction
 
 | id | 技法 | 适用页 | 状态 | 来源 | 一句话 |
 |---|---|---|---|---|---|
+| `interaction.branching-encounter` | 分支互动 · 限时连击 | overview, navigation, challenge | implemented | T050@00:07-01:42; zuoyi-ppt@T124 | 开场进入抉择，失败回到检查点，倒计时内按顺序作答触发下一场。 |
 | `interaction.portrait-zoom-strips` | 人物总览任点缩放（隐形竖条热区 + 介绍页 + 返回总览） | overview, profile, toc | implemented | T035@0:10-0:58 | 总览页人物并排等分；每人身上一条几乎隐形的柔边竖条，单击跳到他的介绍页，人物平滑放大成介绍页主图；介绍页单击返回总览，可任意顺序讲。 |
 | `interaction.thumbnail-dot-nav` | 圆形缩略图导航（单击跳页 + 当前项放大） | image-text, gallery, chapter | implemented | T022@0:07-1:00 | 页面底部一排圆形缩略图跨在大图下缘，每个圆链接到对应页（单击跳转），当前页的圆放大；上方大图 + 主色渐变上放标题与介绍。 |
 
@@ -33,12 +35,15 @@
 | id | 技法 | 适用页 | 状态 | 来源 | 一句话 |
 |---|---|---|---|---|---|
 | `layout.expressive-title` | 主体字的形态与视觉重心 | cover, chapter, closing | implemented | T038@0:22-3:50 | 用字重、疏密、倾角、轮廓和留白表达情绪。书法字保留笔势，速度感标题用窄斜体与同向排线。 |
+| `layout.folded-extension` | 窄图延展 · 纸页折角 | cover, profile, feature | implemented | T047@00:04-00:41; zuoyi-ppt@T121 | 原图保持比例，用同源放大虚化的画面延伸窄图，边缘做两道翻折。 |
 | `layout.heart-photo-grid` | 像素图形照片墙（网格删格拼爱心 / 图形） | cover, gallery, image-text, ending | implemented | T014@0:07-0:39 | 7×6 圆角方块网格删掉多余格拼成像素爱心（4/7/7/5/3/1 = 27 格），每格一张裁剪为圆角方块的图片，白色细边；可选逐格出现。 |
 | `layout.layered-cutout-cover` | 多层不规则镂空封面（剪纸层叠 + 浮入文字） | cover, chapter | implemented | T020@0:10-1:08 | 三块同轮廓纸层仅作水平错位，前景文字在 0.5 s 内上移 72 px 并同步淡入。 |
 | `layout.pill-window-strips` | 错落胶囊窗口条（背景压暗 + 局部原图） | cover, chapter, image-text, content | implemented | T003@0:08-3:33 | 静态胶囊窗。底图上覆盖 62% 不透明黑层，五根同尺寸亮窗仅改变顶端位置，右侧排字。 |
+| `layout.subject-breakout` | 人物破图 · 越过切线 | cover, profile, feature | implemented | T048@00:02-00:41; zuoyi-ppt@T122 | 主体从斜切画框中越出，露出头盔、手臂或工具的真实轮廓。 |
 | `layout.text-as-subject` | 纯文字排版的七种组织方法 | cover, chapter, content, closing | implemented | T039@0:14-1:35 | 让关键词成为主视觉。按信息层级选择大小对比、切割出血、局部强调、笔画替换、叠压、虚实或图形化。 |
 | `layout.type-pairing` | 按场景选择中文、西文与数字字体 | cover, content, data, chapter | implemented | T040@0:35-7:20 | 先定阅读场景，再定两种主字体。按字重、字形与实际字高检查混排，书法、斜体及装饰体只承担短标题。 |
 | `layout.video-picture-in-picture` | 视频画中画（白 50 % 罩 + 居中小视频 + 1.5 磅黑框） | cover, chapter, image-text | implemented | T027@0:06-0:44 | 同一段视频两份：一份铺满全屏、上盖白色 50 % 透明矩形压淡；一份缩小到约 54 % 置顶居中，外加略大一圈的 1.5 磅黑色细框；两份同时开始播放。 |
+| `layout.winding-ribbon` | 飘带 · 湖山回环 | cover, profile, feature | implemented | T043@00:12-00:51; zuoyi-ppt@T117 | 把宽窄交错的弧带拆成正反面，不同景物随飘带转折。 |
 
 ## motion
 
@@ -49,7 +54,9 @@
 | `motion.corner-converge` | 四角入画 | cover, chapter | implemented | zuoyi-ppt@T101 | 保持画心稳定。梅枝、飞鸟和两岸芦苇从四个画外角落错时斜入，两侧题字从外向内显露，印章最后落下。 |
 | `motion.cutout-window-pan` | 几何镂空窗 + 窗后图片慢移（动态镂空） | cover, chapter, image-text | implemented | T011@0:10-0:41 | 固定几何镂空窗和标题，下层图片以约 100 px/s 向右平移。根据窗的可见区域计算出血。 |
 | `motion.dot-trail-path-timeline` | 光点串沿路流动的时间轴（自定义曲线路径 + 逐点微延迟） | timeline, process, cover | implemented | T016@0:08-1:31 | 背景图里的一条路 / 河就是时间轴；20–40 个白色小圆点叠在起点，沿同一条自定义曲线匀速走 8–12 s，每个比前一个晚 10–20 ms 出发形成拖尾光；节点文字在光点经过时依次出现。 |
+| `motion.drifting-gallery` | 多图排版 · 斜向影廊 | gallery, overview | implemented | T044@00:03-00:40; zuoyi-ppt@T118 | 把照片统一比例后编成倾斜的平行胶片，相邻两行沿相反方向移动。 |
 | `motion.flower-reveal` | 花窗破框 | cover, chapter | implemented | zuoyi-ppt@T103 | 花窗由近到远收定，枝梢斜入。前景越过上沿，四字按错落位置交替落笔。 |
+| `motion.folded-scroll` | 曲面卷轴 · 五折长卷 | cover, profile, feature | implemented | T045@00:06-00:55; zuoyi-ppt@T119 | 五幅影像交替上拱和下凹，以明暗和卷轴杆连接成一幅画。 |
 | `motion.frieze-reading` | 横窗展读 | cover, chapter | implemented | zuoyi-ppt@T104 | 先横向展景，再沿竖列落题。把主体、横窗和下方小题绑在一条局部中线上。 |
 | `motion.ink-lettering` | 字里生山 | cover, chapter | implemented | zuoyi-ppt@T106 | 沿字腔横扫连续山色，前景从底边升起，主体最后压住少量笔画。 |
 | `motion.light-strip` | 逐格追光 | content, process | implemented | zuoyi-ppt@T112 | 按时间从左至右显出四张摄影画面。节点与时刻跟随照片落定，收束到末行。 |
@@ -70,6 +77,7 @@
 | `motion.sundial-flight` | 日轮归鸟 | cover, chapter | implemented | zuoyi-ppt@T107 | 圆日从高处缓落，横纹大字随水岸升起，三只鸟沿弧线错时滑行。 |
 | `motion.terrace-couplet` | 立景展笺 | cover, chapter | implemented | zuoyi-ppt@T105 | 由下往上铺开透视台，主体保持直立。两边各三列竖文从内向外成对展开，避开主体轮廓。 |
 | `motion.text-stencil-cinema-open` | 年份字形镂空电影开场（字孔遮罩 + 视频推近 + 上下黑边） | cover | implemented | T029@0:26-1:49 | 字形孔先透出画面，0.47 s 起撤罩，0.65 s 起标题显现，0.84 s 起上下各 64 px 的黑边匀速入画。 |
+| `motion.torn-paper-reveal` | 撕纸开幕 · 戏中人 | cover, profile, feature | implemented | T049@00:07-00:39; zuoyi-ppt@T123 | 共用一道不规则纸边，左右遮片分开，露出舞台人物。 |
 
 ## transition
 

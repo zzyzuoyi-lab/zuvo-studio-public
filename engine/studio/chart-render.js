@@ -38,9 +38,10 @@ export function rankColor(el, index) {
   if (el.highlight != null)
     return index === el.highlight ? s.colors[0] : mix(s.colors[1] || s.colors[0], s.paper, 0.36);
   if (el.colors?.length) return s.colors[index % s.colors.length];
-  if (s.gridMode === 'edge') return s.colors[Math.min(2, rank)];
+  if (s.gridMode === 'edge') return rank===0?s.colors[0]:mix(s.colors[0],s.paper,.19+.39*rank/Math.max(1,v.length-1));
   if (s.gridMode === 'ticks') return s.colors[0];
-  if (s.gridMode === 'none') return rank === 0 ? s.colors[0] : mix(s.colors[0], s.paper, 0.56);
+  if (s.gridMode === 'none') return rank===0?s.colors[0]:mix(s.colors[1],s.paper,.18+rank*.4/Math.max(v.length-1,1));
+  if (s.gridMode === 'mean') return rank===0?s.colors[0]:mix(s.colors[0],s.paper,.23+rank*.34/Math.max(v.length-1,1));
   return rank === 0 ? s.colors[0] : mix(s.colors[1], s.colors[3], rank / Math.max(v.length - 1, 1));
 }
 export function scaleFor(values, zero = true, low, high, count = 4) {
@@ -81,7 +82,7 @@ export function percentLabels(values) {
   return ints.map((v, i) => (v === 0 && values[i] > 0 ? '<0.1%' : v / 10 + '%'));
 }
 // Geometry stays independent of SVG serialisation so tests can inspect coordinates and scales.
-export function chartScene(e) {
+export function chartScene(e, fixedRange=null) {
   const issue = chartProblem(e);
   if (issue) throw Error(issue);
   const s = settings(e),
@@ -92,8 +93,10 @@ export function chartScene(e) {
     n = c.length;
   const W = Math.max(e.w || 900, 1),
     H = Math.max(e.h || 520, 1),
-    ratio = clamp(W / H, 0.55, 3.6);
-  const h = 520,
+    ratio = clamp(W/H,0.12,12);
+  // The drawing surface follows the actual chart frame, including tall and
+  // extra-wide formats. Text and symbols stay undistorted.
+  const h = Math.max(520,300/ratio),
     w = h * ratio,
     unit = Math.min(w / 900, 1),
     f = clamp(((e.fontSize || Math.min(W, H * 1.8) * 0.022) * h) / H, 13, 38);
@@ -104,6 +107,7 @@ export function chartScene(e) {
     lab = s.gridMode === 'ticks',
     plain = s.gridMode === 'none',
     air = s.gridMode === 'mean';
+  const handles=[];
   const marks = [],
     palette = s.colors,
     colors = (i) => palette[i % palette.length];
@@ -142,16 +146,23 @@ export function chartScene(e) {
     titleSize = Math.min(f * s.headline, 42, Math.max(19, w * 0.063));
   const marginY = small ? 32 : 42;
   const unitW = caption ? Math.min(w * 0.49, measure(caption, f) + 20) : 0;
-  tx(pad, marginY, title, titleSize, s.ink, 'start', s.weight, s.display, w - pad * 2 - unitW);
-  tx(w - pad, marginY + 1, caption, f * 0.91, s.muted, 'end', 400, s.face, unitW);
-  let top = title || caption ? marginY + titleSize * 0.7 + 22 : 33,
-    bottom = h - 37;
-  if (plain && title) {
-    line(pad, top - 10, w - pad, top - 10, s.grid, 1.4);
+  const titleInset=title&&(air||dark)?17:0;
+  if(title){
+    if(air)rect(pad,marginY-titleSize*.44,5,titleSize*.88,colors(0),2.5);
+    if(dark){
+      rect(pad,marginY-titleSize*.42,5,titleSize*.43,colors(0),1);
+      rect(pad,marginY+4,5,titleSize*.36,colors(1),1);
+    }
+    if(press)line(pad,marginY+titleSize*.8,w-pad,marginY+titleSize*.8,s.ink,1.4);
+    if(plain)line(pad,marginY+titleSize*.8,w-pad,marginY+titleSize*.8,s.ink,2.4);
   }
-  if (dark && title) {
-    line(pad, top - 8, pad + 33, top - 8, colors(0), 2.5);
-  }
+  tx(pad+titleInset,marginY,title,titleSize,s.ink,'start',s.weight,s.display,w-pad*2-unitW-titleInset-10);
+  const badge=caption&&(air||dark);
+  if(badge)rect(w-pad-unitW,marginY-f*.81,unitW,f*1.65,mix(colors(0),s.paper,dark?.86:.92),f*.76);
+  tx(w-pad-(badge?unitW/2:0),marginY+1,caption,f*.87,badge?(dark?colors(0):s.ink):s.muted,
+    badge?'middle':'end',badge?550:400,s.face,unitW-(badge?13:0));
+  let top=title||caption?marginY+titleSize*.72+(press||plain?32:22):32,
+      bottom=h-36;
   const key = (x, y, i, t, width) => {
     if (lab || k === 'line') {
       line(x, y, x + 21, y, colors(i), 2.5, lab && i % 2 ? '6 4' : '');
@@ -183,7 +194,7 @@ export function chartScene(e) {
     const a = ss[0].values,
       total = a.reduce((p, q) => p + q, 0),
       per = percentLabels(a),
-      compact = small || (!air && s.legend === 'bottom' && n <= 6);
+      compact = small || (dark && n <= 6 && w<740);
     const cols = compact && !small ? (n === 4 ? 2 : Math.min(3, n)) : 1;
     const rows = Math.ceil(n / cols);
     const perH = Math.max(17, Math.min(59, (bottom - top - 8) / (rows + (compact ? 4.7 : 0))));
@@ -194,6 +205,7 @@ export function chartScene(e) {
       cy = (top + bottom - space) / 2;
     const q = k === 'pie' ? 0 : (r * s.hole) / 100,
       major = a.indexOf(Math.max(...a));
+    if(dark&&q)dot(cx,cy,r+8,'none',s.grid,1.2);
     let start = -Math.PI / 2;
     a.forEach((v, i) => {
       if (!v) return;
@@ -221,7 +233,7 @@ export function chartScene(e) {
             ? 'L ' + pt(q, end) + ' A ' + q + ' ' + q + ' 0 ' + large + ' 0 ' + pt(q, start)
             : 'L ' + cx + ' ' + cy) +
           ' Z';
-        path(arc, colors(i), s.paper, plain ? 1 : air ? 4 : 2);
+        path(arc, colors(i), s.paper, n>8?1:plain?1:air?5:dark?3:2);
       }
       if (
         values &&
@@ -244,6 +256,7 @@ export function chartScene(e) {
           600,
         );
       }
+      handles.push({i,j:0,x:cx+Math.cos(mid)*(q+r)/2,y:cy+Math.sin(mid)*(q+r)/2,dx:0,dy:-Math.max(...a)/Math.max(1,r),min:0});
       start = end;
     });
     if (q && q > 30 && values) {
@@ -272,6 +285,11 @@ export function chartScene(e) {
           y = sy + Math.floor(i / cols) * dy;
         const stop = x + half - (compact && cols > 1 ? Math.min(44, half * 0.18) : 0);
         if (dy > 35 && !compact && i) line(x, y - dy / 2, stop, y - dy / 2);
+        if(!compact&&dy>=45&&(air||dark||press)){
+          const width=half-2,yy=y+dy*.29;
+          rect(x,yy,width,3,s.grid,1.5);
+          rect(x,yy,width*(a[i]/total),3,colors(i),1.5);
+        }
         if (plain || lab) rect(x, y - lf * 0.32, lf * 0.64, lf * 0.64, colors(i));
         else dot(x + lf * 0.33, y, lf * 0.32, colors(i));
         tx(
@@ -292,10 +310,12 @@ export function chartScene(e) {
         }
       }
     }
-    return { w, h, marks };
+    return { w, h, marks, handles };
   }
-  const range = chartRange(e),
+  const range = fixedRange||chartRange(e),
     { ticks, at } = range;
+  const spanValue=range.hi-range.lo;
+  const trace=(i,j,x,y,dx,dy,min)=>handles.push({i,j,x,y,dx,dy,min});
   if (k === 'radar') {
     const radius = Math.min(w * 0.321, (bottom - top) * 0.418),
       cx = w / 2,
@@ -305,6 +325,13 @@ export function chartScene(e) {
       cy - len * Math.cos((2 * Math.PI * i) / n),
     ];
     const poly = (points) => points.map((v, i) => (i ? 'L' : 'M') + v.join(' ')).join(' ') + ' Z';
+    if(!lab&&!plain){
+      for(let r=ticks.length-1;r>0;r-=2){
+        const points=c.map((_,i)=>point(i,radius*at(ticks[r])));
+        path(poly(points),mix(colors(0),s.paper,dark?.94:.965),'none',0,1);
+        if(r>1)path(poly(c.map((_,i)=>point(i,radius*at(ticks[r-1])))),s.paper,'none',0,1);
+      }
+    }
     for (const tick of ticks.slice(1)) {
       const r = radius * at(tick);
       path(poly(c.map((_, i) => point(i, r))), 'none', s.grid, 1.2, 1, dark ? '3 4' : '');
@@ -332,13 +359,15 @@ export function chartScene(e) {
       path(poly(coords), colors(j), 'none', 0, lab ? 0.045 : dark ? 0.15 : 0.115);
       path(poly(coords), 'none', colors(j), s.stroke, 1, lab && j % 2 ? '7 4' : '');
       coords.forEach(([x, y], i) => {
+        const angle=2*Math.PI*i/n;
+        trace(i,j,x,y,spanValue*Math.sin(angle)/radius,-spanValue*Math.cos(angle)/radius,0);
         if (lab && j % 2) rect(x - 3.4, y - 3.4, 6.8, 6.8, colors(j));
         else dot(x, y, s.marker, s.paper, colors(j), 2);
         if (values && m === 1 && n < 10 && a.values[i] > range.hi * 0.33)
           numeric(x + (x < cx ? -14 : 14), y + 10, fmt(a.values[i]), f * 0.72, s.ink, 'middle');
       });
     });
-    return { w, h, marks };
+    return { w, h, marks, handles };
   }
   if (isXY(k)) {
     const bubble = k === 'bubble',
@@ -410,9 +439,10 @@ export function chartScene(e) {
     );
     const occupied = [];
     for (const { x, y, v, j, i, r } of points.sort((a, b) => b.r - a.r)) {
+      trace(i,j,x,y,0,-spanValue/Math.max(1,bottom-top-2*margin));
       const col = colors(j);
       if (!bubble && lab && j % 2) rect(x - r, y - r, 2 * r, 2 * r, col);
-      else dot(x, y, r, lab && !bubble ? s.paper : col, col, bubble ? 1.4 : 2.1, bubble ? 0.44 : 0.82);
+      else dot(x,y,r,lab&&!bubble?s.paper:col,bubble?mix(col,s.ink,.13):col,bubble?1.7:2.2,bubble?(dark?.64:.54):.92);
       if (!values || points.length > 28) continue;
       const tag = fmt(bubble ? ss[j].sizes[i] : v),
         size = f * 0.79,
@@ -431,7 +461,7 @@ export function chartScene(e) {
         occupied.push({ x, y: labelY, w: ww });
       }
     }
-    return { w, h, marks };
+    return { w, h, marks, handles };
   }
   const hor = k === 'bar',
     multi = m > 1;
@@ -481,6 +511,7 @@ export function chartScene(e) {
           xx = X(val),
           zero = X(0),
           yy = y + (j - (m - 1) / 2) * bw * 1.16;
+        trace(i,j,xx,yy,spanValue/Math.max(1,right-left),0);
         const col = multi ? colors(j) : rankColor(e, i);
         rect(
           Math.min(zero, xx),
@@ -490,7 +521,7 @@ export function chartScene(e) {
           col,
           s.radius,
           1,
-          air && !multi ? mix(col, s.paper, 0.81) : null,
+          air && !multi ? mix(col,s.paper,.40) : dark ? mix(col,s.paper,.60) : null,
         );
         if (air && !multi && val) dot(xx, yy, Math.min(bw * 0.52, 12), col, s.paper, 1.7);
         if (dark && val) line(xx, yy - bw / 2, xx, yy + bw / 2, s.ink, 1.55);
@@ -529,7 +560,7 @@ export function chartScene(e) {
       for (const x of [a, b]) line(x, y, x, y + 8, colors(0));
       numeric((a + b) / 2, y - 17, '+' + fmt(v[0] - v[1]), f * 0.9, colors(0), 'middle', 600);
     }
-    return { w, h, marks };
+    return { w, h, marks, handles };
   }
   const left = pad + (plain && k !== 'line' ? 0 : Math.min(w * 0.19, widest(ticks.map(fmt), f * 0.8) + 18)),
     right = w - pad;
@@ -580,12 +611,13 @@ export function chartScene(e) {
       });
     }
     waterfall.forEach(({ from, to, value, kind }, i) => {
+      if(i<n)trace(i,0,xx(i),Y(to),0,-spanValue/Math.max(1,bottom-top));
       const x = xx(i),
         y = Y(to),
         anchor = Y(from);
       if (i)
         line(xx(i - 1) + bw / 2, Y(waterfall[i - 1].to), x - bw / 2, Y(waterfall[i - 1].to), s.muted, 1.25, '4 4');
-      rect(x - bw / 2, Math.min(y, anchor), bw, Math.abs(anchor - y), fills[kind], Math.min(5, s.radius));
+      rect(x-bw/2,Math.min(y,anchor),bw,Math.abs(anchor-y),fills[kind%fills.length],Math.min(5,s.radius),1,dark?mix(fills[kind%fills.length],s.paper,.55):null);
       const str = (kind === 1 && value > 0 ? '+' : '') + fmt(value);
       const size = Math.min(f * 0.92, (step - 4) / measure(str, 1));
       if (values && size >= 8) numeric(x, y + (value < 0 ? 16 : -15), str, size, s.ink, 'middle', 550);
@@ -605,7 +637,8 @@ export function chartScene(e) {
           height = Math.abs(Y(start) - y),
           top = Math.min(y, Y(start)),
           col = colors(j);
-        rect(xx(i) - bw / 2, top, bw, height, col);
+        trace(i,j,xx(i),y,0,-spanValue/Math.max(1,bottom-top));
+        rect(xx(i)-bw/2,top,bw,height,col,dark||air?Math.min(4,bw*.08):0);
         if (j && height > 2) line(xx(i) - bw / 2, Y(start), xx(i) + bw / 2, Y(start), s.paper, 0.75);
         if (values && height > f * 1.32 && measure(fmt(v), f * 0.83) < bw - 7) {
           const [r, g, b] = col.match(/../g).map((s) => parseInt(s, 16));
@@ -628,14 +661,15 @@ export function chartScene(e) {
     ss.forEach((a, j) => {
       const d = a.values.map((v, i) => (i ? 'L' : 'M') + xx(i) + ' ' + Y(v)).join(' ');
       const floor = k === 'area' ? base : bottom;
-      if (k === 'area' || (dark && !j))
+      if (k === 'area' || ((dark||air) && !j))
         path(
           d + ' L' + xx(n - 1) + ' ' + floor + ' L' + xx(0) + ' ' + floor + 'Z',
           colors(j),
           'none',
           0,
-          k === 'area' ? 0.21 : 0.09,
+          k === 'area' ? (dark?.52:.33) : .13,
         );
+      if((k==='area'||((dark||air)&&!j))&&!lab&&!plain)marks.at(-1).fade=true;
       path(d, 'none', colors(j), s.stroke, 1, lab && j % 2 ? '8 5' : '');
       const peak = a.values.indexOf(Math.max(...a.values));
       a.values.forEach((v, i) => {
@@ -643,6 +677,7 @@ export function chartScene(e) {
           y = Y(v),
           sel = i === (e.highlight ?? peak),
           r = s.marker;
+        trace(i,j,x,y,0,-spanValue/Math.max(1,bottom-top));
         if ((air || dark) && sel) dot(x, y, 11, colors(j), 'none', 0, 0.14);
         if (n < 26 || i === n - 1 || sel) {
           if (lab && j % 2) rect(x - r, y - r, 2 * r, 2 * r, colors(j));
@@ -674,9 +709,10 @@ export function chartScene(e) {
           y = Y(a.values[i]),
           width = bw * (multi ? 0.9 : 1),
           col = multi ? colors(j) : rankColor(e, i);
+        trace(i,j,x,y,0,-spanValue/Math.max(1,bottom-top));
         const y0 = Math.min(base, y),
           height = Math.abs(base - y);
-        rect(x - width / 2, y0, width, height, col, s.radius, 1, air ? mix(col, s.paper, 0.5) : null);
+        rect(x-width/2,y0,width,height,col,s.radius,1,air?mix(col,s.paper,.27):dark?mix(col,s.paper,.61):null);
         if (dark && height)
           rect(
             x - width / 2,
@@ -693,10 +729,10 @@ export function chartScene(e) {
       }),
     );
   }
-  return { w, h, marks };
+  return { w, h, marks, handles };
 }
-export function chartSVG(el, prefix = 'chart') {
-  const { w, h, marks } = chartScene(el),
+export function chartSVG(el, prefix = 'chart', fixedRange=null) {
+  const { w, h, marks } = chartScene(el,fixedRange),
     defs = [],
     id = prefix.replace(/[^a-z0-9_-]/gi, '');
   const hex = (c) => (c === 'none' ? c : '#' + c);
@@ -749,6 +785,11 @@ export function chartSVG(el, prefix = 'chart') {
           opacity +
           '"/>'
         );
+      if(a.fade){
+        const key=id+'Area'+i;
+        defs.push('<linearGradient id="'+key+'" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+hex(color)+'"/><stop offset="1" stop-color="'+hex(color)+'" stop-opacity=".04"/></linearGradient>');
+        return '<path d="'+a.d+'" fill="url(#'+key+')" opacity="'+opacity+'"/>';
+      }
       if (tag === 'path')
         return (
           '<path d="' +

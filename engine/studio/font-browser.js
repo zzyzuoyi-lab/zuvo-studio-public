@@ -2,6 +2,7 @@ import { S, $, $$, api, openSheet, esc, toast, curSlide, view } from './core.js'
 import { resolveType, MAX_FONT_BYTES, FAMILIES, familyOf, refreshWorkspaceFonts, TEXT_ROLES, ROLE_NAMES } from './fonts.js';
 import { fontStack } from './render.js';
 import { translate } from './locale.js';
+import {stylesFor,stageStyle,browseStyles,removeStyle} from './kit-links.js';
 
 const statusOf=f=>f.local?'已导入':f.bundled?'内置':f.office?'系统字体':'需安装';
 const sample=f=>f.script==='latin'?'Studio 2026':'云起山海';
@@ -16,12 +17,13 @@ export function openFonts({query='',pick=false}={}){
   const first=targets[0];
   const face=first?resolveType(first,doc.theme).fontFace:doc.theme.type?.heading?.face;
   const revision=doc.revision;
-  browse({face:face||doc.theme.fontFace,text:first?.text,role:!first,query,apply:(fontFace,role)=>{
+  browse({face:face||doc.theme.fontFace,text:first?.text,role:!first,query,apply:(fontFace,role,style)=>{
     if(view().revision!==revision)return toast('文稿已变化，请再次选择字体。');
     const ops=targets.length?targets.map(e=>({
       op:'update_element',element_id:e.id,props:{fontFace,fontWeight:null,
+        ...(style?Object.fromEntries(['fontWeight','bold','italic','letterSpacing','color','fontSize'].filter(k=>style[k]!=null).map(k=>[k,style[k]])):{}),
         ...(e.runs?{runs:e.runs.map(({fontFace,fontWeight,...r})=>r)}:{})}
-    })):[{op:'set_deck',props:{theme:{type:{...doc.theme.type,[role]:{face:fontFace,weight:400}}}}}];
+    })):[{op:'set_deck',props:{theme:{type:{...doc.theme.type,...(style?.bodyFace&&role==='heading'&&familyOf(style.bodyFace)?{body:{face:style.bodyFace,weight:400}}:{}),[role]:{face:fontFace,weight:style?.fontWeight||400}}}}}];
     S.store.commit(ops,'应用字体');
   }},pick);
 }
@@ -47,12 +49,12 @@ export function fontLauncher({face,text,apply,role=false}){
 function browse({face,text,apply,role,query=''},pick=false){
   const project=S.projectId,store=S.store,slide=S.slideId,selection=S.selection.join('|');
   const {host,close}=openSheet(`<div class="font-browser">
-    <header><h2>字体库</h2><button type="button" class="btn" data-import>导入字体</button>
+    <header><h2>字体库</h2><button class="btn" data-font-community>从社区导入</button><button class="btn" data-font-share>分享搭配</button><button type="button" class="btn" data-import>导入字体</button>
     <input data-file type="file" accept=".ttf,.otf" multiple hidden>
     <button class="font-close" data-close aria-label="关闭">×</button></header>
     <div class="font-split">
       <aside><input type="search" placeholder="搜索字体" aria-label="搜索字体" autofocus>
-        <div class="font-tabs"><button data-filter="all" aria-pressed="true">全部</button><button data-filter="mine" aria-pressed="false">已导入</button></div>
+        <div class="font-tabs"><button data-filter="all" aria-pressed="true">全部</button><button data-filter="mine" aria-pressed="false">已导入</button><button data-filter="kits" aria-pressed="false">社区</button></div>
         <div class="font-list"></div></aside>
       <div class="font-main">
         <div class="font-meta"><strong data-name data-user></strong><span data-origin></span></div>
@@ -73,14 +75,15 @@ function browse({face,text,apply,role,query=''},pick=false){
   const box=get('[type=checkbox]'),remove=get('[data-remove]'),use=get('[data-apply]');
   search.value=query;
   input.value=(text||'').slice(0,360);
-  let current=familyOf(face)||FAMILIES[0],mine=false,confirming=false;
+  let current=familyOf(face)||FAMILIES[0],mine=false,confirming=false,shared=false,presets=[],currentStyle=null;
   function test(){
     stage.textContent=input.value||sample(current);
     stage.style.fontFamily=fontStack(current.face);
     stage.style.fontSize=size.value+'px';
     get('output').value=size.value+' px';
   }
-  function select(f){
+  function select(f,style=null){
+    currentStyle=style;
     current=f;confirming=false;
     get('[data-name]').textContent=f.label;
     get('[data-origin]').textContent=translate(statusOf(f))+(f.format?' · '+f.format.toUpperCase():'');
@@ -97,6 +100,34 @@ function browse({face,text,apply,role,query=''},pick=false){
     get('[data-filter="mine"]').textContent = translate('已导入') + ' (' + FAMILIES.filter(f=>f.local).length + ')';
     const q=search.value.trim().toLowerCase();
     list.replaceChildren();
+    if(shared){
+      for(const kit of presets){
+        const style=kit.style;
+        if(![kit.name,style.fontFace,style.bodyFace].join(' ').toLowerCase().includes(q))continue;
+        const group=document.createElement('div');group.className='font-kit-row';
+        const b=document.createElement('button');
+        b.dataset.face=style.fontFace;
+        b.innerHTML='<span>'+esc(kit.name)+'</span><small>'+esc([style.fontFace,style.bodyFace].filter(Boolean).join(' / '))+'</small>';
+        b.onclick=()=>{
+          const f=familyOf(style.fontFace);
+          if(!f){
+            message.textContent='缺少 '+style.fontFace+'，请先导入有权使用的字体，或在全部字体中另选。';
+            return;
+          }
+          if(style.fontSize)size.value=style.fontSize;
+          select(f,style);
+          message.textContent=style.bodyFace?'标题 '+style.fontFace+' · 正文 '+style.bodyFace:'已载入社区样式。可调整预览字号。';
+        };
+        const drop=document.createElement('button');drop.textContent='×';drop.title='从本机移除此搭配';
+        drop.onclick=async()=>{
+          try{await removeStyle('font',kit.id);presets=presets.filter(x=>x.id!==kit.id);draw();}
+          catch(e){message.textContent=e.message;}
+        };
+        group.append(b,drop);list.append(group);
+      }
+      if(!list.childElementCount)list.textContent='暂无匹配的搭配，点击「从社区导入」浏览。';
+      return;
+    }
     for(const f of FAMILIES){
       if((mine&&!f.local)||![f.face,f.label,translate(f.label)].join(' ').toLowerCase().includes(q))continue;
       const btn=document.createElement('button');
@@ -109,11 +140,18 @@ function browse({face,text,apply,role,query=''},pick=false){
     if(!list.childElementCount)list.textContent=mine?'点击「导入字体」，添加 TTF 或 OTF 文件。':'没有匹配的字体';
   }
   function setFilter(local){
-    mine=local;
-    for(const btn of $$('[data-filter]',root))btn.setAttribute('aria-pressed',String((btn.dataset.filter==='mine')===local));
+    mine=local===true;shared=local==='kits';
+    for(const btn of $$('[data-filter]',root))btn.setAttribute('aria-pressed',String(btn.dataset.filter===(shared?'kits':mine?'mine':'all')));
     draw();
   }
-  for(const btn of $$('[data-filter]',root))btn.onclick=()=>setFilter(btn.dataset.filter==='mine');
+  for(const btn of $$('[data-filter]',root))btn.onclick=()=>setFilter(btn.dataset.filter==='kits'?'kits':btn.dataset.filter==='mine');
+  stylesFor('font').then(items=>{presets=items;if(root.isConnected&&shared)draw();}).catch(e=>{message.textContent=e.message;});
+  get('[data-font-community]').onclick=()=>browseStyles('font',close);
+  get('[data-font-share]').onclick=()=>{
+    const bodyFace=view().theme.type?.body?.face||view().theme.fontFace||current.face;
+    const name=prompt('分享字体搭配。只保留字体名称与排版，不上传字体文件和试写内容。',current.label+' · '+bodyFace)?.trim();
+    if(name)stageStyle('font',{fontFace:current.face,bodyFace,fontSize:Number(size.value),latin:current.script==='latin'},name,get('[data-font-share]'),close);
+  };
   input.oninput=size.oninput=test;search.oninput=draw;
   root.onkeydown=e=>e.stopPropagation();
   get('[data-import]').onclick=()=>file.click();
@@ -164,7 +202,7 @@ function browse({face,text,apply,role,query=''},pick=false){
     if(S.store!==store||S.projectId!==project||S.slideId!==slide||S.selection.join('|')!==selection){
       toast('选区已改变，请重新选择。',{kind:'err'});close();return;
     }
-    if(apply)apply(current.face,get('select')?.value);
+    if(apply)apply(current.face,get('select')?.value,currentStyle);
     close();
   };
   if(!apply)use.hidden=true;

@@ -86,7 +86,7 @@ export class DesignPlans {
   _save() { const tmp = this.file + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(this.plans, null, 1)); fs.renameSync(tmp, this.file); }
   get(id) { return this.plans.find((p) => p.id === id) || null; }
 
-  create({ agent_id, task, job_id = null, static: isStatic = false, recipes, pages = [], gaps = [], intent = '', motion_plan = null }, { job } = {}) {
+  create({ agent_id, task, brief, job_id = null, static: isStatic = false, recipes, pages = [], gaps = [], intent = '', motion_plan = null }, { job } = {}) {
     if (!agent_id) throw new RuntimeError('INVALID', 'design plans are made by an agent (agent_id missing)');
     if (!DESIGN_TASKS.includes(task)) throw new RuntimeError('INVALID', `task must be one of ${DESIGN_TASKS.join(', ')}`);
     if (!Array.isArray(recipes) || !recipes.length) {
@@ -109,6 +109,7 @@ export class DesignPlans {
       id: 'dp_' + crypto.randomBytes(5).toString('hex'),
       created_at: new Date().toISOString(),
       agent_id, task, job_id: job?.id || job_id || null, static: !!isStatic, intent: String(intent || '').slice(0, 2000),
+      ...(brief&&!job&&task==='new_deck'?{brief}:{}),
       recipes: out,
       pages: Array.isArray(pages) ? pages.slice(0, 200) : [],
       gaps: (Array.isArray(gaps) ? gaps : []).map((g) => String(g).slice(0, 500)).slice(0, 50),
@@ -234,6 +235,7 @@ export class DesignPlans {
 
   receipt(plan) {
     return {
+      ...(plan.brief?{brief:plan.brief}:{}),
       plan_id: plan.id, task: plan.task, job_id: plan.job_id, static: plan.static, status: plan.status, motion_plan: plan.motion_plan || null,
       recipes: plan.recipes.map((r) => ({
         id: r.id, title: r.title, sources: r.sources,

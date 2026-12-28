@@ -1,15 +1,15 @@
 // Request-scoped OpenAI-compatible tools. Only the server holds pending proposals.
 // No credentials, endpoint responses or user instructions go into the job log.
+import { fetchProvider, listModels, providerJson, validateProvider } from './provider.js';
+import { allowImages, imageGenerator } from './image-generation.js';
+export { endpoint } from './provider.js';
 import {chartContract,chartFields} from '../../studio/chart-model.js';
-import https from 'node:https';
 import { designContract, checkCopy, checkNotes, compositionIssues, draftPalette } from '../runtime/delivery.js';
 import {resourceChoice} from '../runtime/resource-choice.js';
 import {agentBrief, referenceIssues} from '../runtime/motion-brief.js';
 import {composeVisual,visualInput} from '../runtime/visual-composer.js';
 import {directionReview} from '../../studio/visual-review.js';
 import { mediaEvidence, noPictures } from '../runtime/creative.js';
-import { Readable } from 'node:stream';
-import { proxyAgent } from '../assets/library-fetch.js';
 import { nativePart,visualCatalog,bindingsFor,materializePhotos } from '../components/parts.js';
 import { recordComponents,componentIssues } from '../runtime/component-evidence.js';
 import { randomUUID } from 'node:crypto';
@@ -48,68 +48,15 @@ const rules = [
   'No markdown. Ask a short question with ops:[] if ambiguous.',
 ].join('\n');
 
-export function endpoint(value) {
-  let url;
-  try { url = new URL(value); } catch { fail('请输入完整的 API 地址。'); }
-  if (url.username || url.password || url.search || url.hash ||
-      (url.protocol !== 'https:' && !(url.protocol === 'http:' && ['127.0.0.1','localhost','[::1]'].includes(url.hostname))))
-    fail('远程服务须使用 HTTPS，地址中不能带密钥或查询参数。本机模型可使用回环 HTTP。');
-  url.pathname = url.pathname.replace(/\/+$/, '');
-  if (!url.pathname.endsWith('/chat/completions')) url.pathname = url.pathname.replace(/\/$/, '') + '/chat/completions';
-  return url;
-}
-
-// Discovery goes to the same provider as the chat test. It never includes a
-// prompt, a project identifier, or a model request, even for an empty catalog.
-async function providerJson({base, key}, body, signal, fetcher) {
-  const listing = body === undefined;
-  const url = endpoint(base);
-  if (listing) url.pathname = url.pathname.replace(/\/chat\/completions$/, '/models');
-  if (typeof key !== 'string' || !/^[!-~]{1,2048}$/.test(key)) fail('请填写有效的 API Key。');
-  const timeout = AbortSignal.timeout(listing ? 12000 : 60000);
-  try {
-    const response = await fetcher(url, { redirect:'error', signal:AbortSignal.any([signal, timeout]),
-      headers: { accept:'application/json', authorization:'Bearer ' + key, ...(!listing && {'content-type':'application/json'}) },
-      ...(listing ? {method:'GET'} : {method:'POST', body:JSON.stringify(body)}) });
-    if (!response.ok) {
-      await response.body?.cancel();
-      if (listing && ![401,429].includes(response.status)) fail('无法获取模型列表，请检查服务地址或手动输入模型 ID。');
-      fail(({401:'API Key 无效或已过期。', 403:'该账号无权使用此模型。', 404:'请核对 API 地址和模型名称。',429:'请求受限，请稍后重试或检查额度。',400:'请核对模型名称和工具调用支持。'})[response.status] || '模型服务返回错误 ' + response.status);
-    }
-    const chunks = [];
-    let size = 0;
-    for await (const chunk of response.body) {
-      size += chunk.length;
-      if (size > 1024 * 1024) fail(listing ? '模型列表过大，请手动输入模型 ID。' : '模型响应过大，请缩小编辑范围。');
-      chunks.push(chunk);
-    }
-    const raw = Buffer.concat(chunks).toString('utf8');
-    if (key.length >= 8 && raw.includes(key)) fail('响应包含凭据，已丢弃。');
-    return JSON.parse(raw);
-  } catch (e) {
-    if (e instanceof RuntimeError) throw e;
-    if (listing) fail(timeout.aborted ? '读取模型列表超时，请刷新或手动输入。' : '无法获取模型列表，请检查服务地址或手动输入模型 ID。');
-    fail(timeout.aborted ? '模型在 60 秒内没有响应。' : '无法读取模型响应，请核对网络和 Chat Completions 地址。');
+async function request({base, key, model}, messages, signal, fetcher, images) {
+  validateProvider({base,key,model});
+  const tool = images ? structuredClone(command) : command;
+  if (images) {
+    const fields = tool.function.parameters.properties.ops.items.properties;
+    fields.op.enum.push('generate_image');
+    fields.prompt = {type:'string',maxLength:2000};
   }
-}
-
-async function listModels(input, signal, fetcher) {
-  const json = await providerJson(input, undefined, signal, fetcher);
-  const rows = Array.isArray(json) ? json : json?.data ?? json?.models;
-  const models = new Set();
-  if (Array.isArray(rows)) for (const entry of rows) {
-    const id = typeof entry === 'string' ? entry : entry?.id;
-    if (typeof id !== 'string' || !id.trim() || id.length > 150 || /[\x00-\x1f\x7f]/.test(id)) continue;
-    if (id === input.key || (input.key.length >= 8 && id.includes(input.key))) fail('响应包含凭据，已丢弃。');
-    models.add(id.trim());
-  }
-  if (!models.size) fail('服务没有返回模型，请手动输入模型 ID。');
-  return { models:[...models].sort() };
-}
-
-async function request({base, key, model}, messages, signal, fetcher) {
-  if (typeof model !== 'string' || !model.trim() || model.length > 150) fail('请填写有效的模型名称。');
-  const body = { model, messages, tools:[command], tool_choice:'auto', stream:false };
+  const body = { model, messages, tools:[tool], tool_choice:'auto', stream:false };
   const data = (await providerJson({base,key}, body, signal, fetcher))?.choices?.[0]?.message;
   const calls = data?.tool_calls;
   if (calls && (calls.length !== 1 || calls[0]?.function?.name !== 'propose_edits')) fail('服务没有返回单个有效编辑提案。');
@@ -127,7 +74,7 @@ function context(deck, scope) {
   const slides = deck.slides.flatMap((s,i) => {
     if (scope.kind !== 'deck' && !ids.has(s.id)) return [];
     const elements = s.elements.filter(e => scope.kind !== 'selection' || scope.element_ids.includes(e.id))
-      .map(e => Object.fromEntries(['id','type','x','y','w','h','rot','text','fontSize','color','fontFace','bold','shape','motion','locked','group',
+      .map(e => Object.fromEntries(['id','type','x','y','w','h','rot','text','fontSize','color','fontFace','bold','shape','motion','locked','group','link',
         ...(e.type==='chart'?chartFields.filter(k=>!['series','categories'].includes(k)):[]), ...(typeof e.fill === 'string' ? ['fill'] : [])].filter(k=>e[k] !== undefined).map(k=>[k,e[k]])));
     return [{ id:s.id, page:i+1, ...(scope.kind==='selection' ? {} : {title:s.title}), elements }];
   });
@@ -146,6 +93,10 @@ function check(deck, scope, ops, approved=new Map()) {
       if (!props) continue;
       for (const k of ['locked','src','poster','model3d','provenance','link','group','layer','__proto__','constructor']) {
         if(k==='src' && op.op==='add_element' && props===op.element && approved.get(props.src)===props.type)continue;
+        if(k==='layer' && op.op==='add_element' && props===op.element && props.type==='video' && props.layer==='background')continue;
+        if(k==='link' && op.op==='add_element' && props===op.element && props.link?.on!=='hover' &&
+            typeof props.link?.slide==='string' && Object.keys(props.link).every(key=>['slide','on'].includes(key)) &&
+            (deck.slides.some(s=>s.id===props.link.slide)||ops.some(o=>o?.op==='add_slide'&&o.slide_id===props.link.slide)))continue;
         if (Object.hasOwn(props,k)) fail('此编辑涉及受保护的属性。');
       }
       if (props.background !== undefined && typeof props.background !== 'string') fail('背景仅支持色值。');
@@ -159,23 +110,6 @@ function check(deck, scope, ops, approved=new Map()) {
   return result;
 }
 
-// The standard fetch path is used for loopback. A remote HTTPS request
-// can follow the same system proxy as the image library, without redirects.
-function fetchProvider(url, options) {
-  const agent = url.protocol === 'https:' && !['localhost','127.0.0.1','[::1]'].includes(url.hostname) && proxyAgent();
-  if (!agent) return fetch(url, options);
-  return new Promise((resolve,reject)=>{
-    const req = https.request(url, {agent,method:options.method,headers:options.headers,signal:options.signal}, res=>{
-      if (res.statusCode !== 200) {
-        res.resume();
-        resolve(new Response(null,{status:res.statusCode}));
-      } else resolve(new Response(Readable.toWeb(res)));
-    });
-    req.on('error',reject);
-    req.end(options.body);
-  });
-}
-
 export class ApiAgent {
   constructor(fetcher = fetchProvider, samplePictures = null) {
     this.samplePictures=samplePictures;
@@ -185,6 +119,14 @@ export class ApiAgent {
   async handle(project, input, signal = new AbortController().signal) {
     const { action } = input;
     if (action === 'models') return listModels(input,signal,this.fetcher);
+    if (action === 'image-config') {
+      validateProvider(input,true);
+      return {configured:true};
+    }
+    if (action === 'generate-image') {
+      const images = imageGenerator(project,input.image_generation,input.target,signal,this.fetcher);
+      return images.render(input.prompt);
+    }
     for (const [id,p] of this.pending) if (p.expires < Date.now()) this.pending.delete(id);
     if (action === 'apply' || action === 'discard') {
       const plan = this.pending.get(input.id);
@@ -209,6 +151,9 @@ export class ApiAgent {
     const deck = project.deck;
     if (input.revision !== deck.revision) fail('文稿已变化，请确认范围后重试。');
     const scope = makeScope(deck,input.scope);
+    const images = input.image_generation && allowImages(input.instruction,input.animation_brief,scope)
+      ? imageGenerator(project,input.image_generation,'api',signal,this.fetcher) : null;
+    if (images) messages[0].content += '\nGenerate creative illustrations as needed via {op:"generate_image",id:"art1",prompt:"visual description"}. Use each unique id as an image attachment ID in add_element or compose_visual in the SAME proposal. Only describe the visual. No private details, raw file contents or credentials. Do not generate evidence, charts or real-world photographs. On retry reuse the same IDs and prompts.';
     const attachments=[], media=new Map(), approved=new Map();
     if(input.attachments?.length){
       if(input.share!==true)fail('发送附件前需要确认接收方。');
@@ -229,34 +174,67 @@ export class ApiAgent {
       }
     }
     if(signal.aborted || project.deck!==deck)fail('文稿已变化，请重新发送。');
-    const resources=resourceChoice(deck,{...input.animation_brief,instruction:input.instruction,media:'local',single:['slide','selection'].includes(scope.kind)});
+    const mode=images?'online':'local';
+    const resources=resourceChoice(deck,{...input.animation_brief,instruction:input.instruction,media:mode,scope,single:['slide','selection'].includes(scope.kind)});
     const content = JSON.stringify({instruction:input.instruction,resources,animation_brief:input.animation_brief?
-      agentBrief({...input.animation_brief,media:'local'}):undefined, ...context(deck,scope), ...(attachments.length?{attachments}:{})}, (k,v)=>k==='native'?undefined:v);
+      agentBrief({...input.animation_brief,media:mode}):undefined, ...context(deck,scope), ...(attachments.length?{attachments}:{})}, (k,v)=>k==='native'?undefined:v);
     if (content.length > 90000) fail('所选内容较多，请分几页处理。');
     messages.push({role:'user',content});
     for (let attempt = 0; attempt < 2; attempt++) {
-      const {summary,ops:requested} = await request(input, messages, signal, this.fetcher);
-      const ops=structuredClone(requested.filter(o=>o?.op!=='add_component'));
+      const {summary,ops:requested} = await request(input, messages, signal, this.fetcher, images);
+      const ops=structuredClone(requested.filter(o=>!['add_component','generate_image'].includes(o?.op)));
       const components=requested.filter(o=>o?.op==='add_component');
+      const art=requested.filter(o=>o?.op==='generate_image');
       if (signal.aborted || deck !== project.deck) fail('文稿已变化，请重新生成。');
+      if (art.length) {
+        const used = new Set(ops.flatMap(o=>o?.op==='add_element' && o.element?.type==='image' ? [o.element.src] :
+          o?.op==='compose_visual' && Array.isArray(o.brief?.assets) ? o.brief.assets : []));
+        if (!images || new Set(art.map(a=>a.id)).size!==art.length ||
+            art.some(a=>typeof a.id!=='string' || !/^[\w-]{1,64}$/.test(a.id) || !used.has(a.id) ||
+              typeof a.prompt!=='string' || !a.prompt.trim() || a.prompt.length>2000 ||
+              (media.has(a.id) && media.get(a.id).prompt!==a.prompt))) fail('生图请求未获授权、格式无效或未被使用。');
+      }
       if (!ops.length && !components.length) {
         if(input.animation_brief)fail('没有生成可应用的动画，请补充文案或选择其他技法。');
         return {summary,ops};
       }
+      let generating=false;
       try {
         // Only expand a typed brief, never arbitrary model-supplied operations.
         // Inspect authorized media locally. Retry messages keep the attachment IDs.
         const composed=ops.length===1 && ops[0]?.op==='compose_visual';
+        const pending=new Map(art.map(a=>[a.id,a.prompt]));
         if(composed){
           const brief=ops[0].brief;
           if(!this.samplePictures || !['deck','slides'].includes(scope.kind) ||
              !Array.isArray(brief?.assets) || brief.assets.length>8 || !brief.assets.length ||
              !['cover','feature','closing','metric','timeline'].includes(brief.purpose) || brief.focus ||
-             !brief.assets.every(key=>media.get(key)?.kind==='image'))fail('请使用本次明确附加的图片和新页范围。');
-          const assets=brief.assets.map(key=>{
-            const f=media.get(key);
-            return project.importMedia(f.name,project.attachments.content(f.id).buf,f).src;
-          });
+             !brief.assets.every(key=>pending.has(key)||media.get(key)?.kind==='image'))fail('请使用本次明确附加的图片和新页范围。');
+        } else if (pending.size) {
+          // Validate the proposed placement against the real scope, locks and
+          // object schema before spending any image quota. No asset is written.
+          const preview=structuredClone(ops), permits=new Map();
+          for (const op of preview) {
+            const el=op?.element;
+            if (op?.op!=='add_element' || !['image','video'].includes(el?.type)) continue;
+            const kind=pending.has(el.src)?'image':media.get(el.src)?.kind;
+            if (kind!==el.type) fail('请选择本次已授权的图片或视频。');
+            el.src=kind==='image'?'assets/preview.png':'assets/preview.mp4';
+            permits.set(el.src,kind);
+          }
+          check(deck,scope,preview,permits);
+        }
+        generating=true;
+        for (const [id,prompt] of pending) {
+          const asset=await images.render(prompt);
+          if (signal.aborted || deck !== project.deck) fail('文稿已变化，请重新生成。');
+          media.set(id,{kind:'image',asset,prompt});
+        }
+        generating=false;
+        const importFile=f=>f.asset || project.importMedia(f.name,project.attachments.content(f.id).buf,f);
+        if(composed){
+          const brief=ops[0].brief;
+          const assets=brief.assets.map(key=>importFile(media.get(key)).src);
           const spec=visualInput({...brief,assets});
           const samples=await this.samplePictures(project,assets);
           if(signal.aborted || deck!==project.deck)fail('文稿已变化，请重新生成。');
@@ -266,7 +244,7 @@ export class ApiAgent {
           if(op?.op!=='add_element'||!['image','video'].includes(op.element?.type))continue;
           const f=media.get(op.element.src);
           if(!f || f.kind!==op.element.type)fail('请选择本次已授权的图片或视频。');
-          const asset=project.importMedia(f.name,project.attachments.content(f.id).buf,f);
+          const asset=importFile(f);
           approved.set(asset.src,f.kind);
           op.element.src=asset.src;
         }
@@ -315,6 +293,7 @@ export class ApiAgent {
         this.pending.set(id,{project,revision:deck.revision,scope,ops:structuredClone(ops),approved,expanded,expires:Date.now()+300000});
         return {id,summary,ops,...(composed?{theme:next.theme}:{}),slides:next.slides.filter(s=>touched.has(s.id)),ids:[...touched],revision:deck.revision};
       } catch (error) {
+        if (generating) throw error;
         if (attempt && error.code==='QUALITY_GATE')throw error;
         if (attempt || !(error instanceof RuntimeError)) fail('修改未通过范围、锁定或格式检查，没有写入文稿。');
         messages.push({role:'assistant',content:JSON.stringify({summary,ops:requested}).slice(0,12000)},

@@ -4,7 +4,7 @@ import {spawn} from 'node:child_process';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {RuntimeError} from '../runtime/deck.js';
 const failure=msg=>new RuntimeError('INVALID',msg);
-async function withPage({chrome,dir,signal},work,printing=false){
+export async function withPage({chrome,dir,signal},work,printing=false){
   const browser=spawn(chrome,['--headless=new','--remote-debugging-pipe','--disable-extensions',
     '--no-first-run','--no-default-browser-check','--disable-background-networking',
     '--user-data-dir='+dir,'about:blank'],{windowsHide:true,stdio:['ignore','ignore','ignore','pipe','pipe']});

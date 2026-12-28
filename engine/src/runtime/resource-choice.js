@@ -4,6 +4,7 @@ import {bundledFaces} from '../../studio/typefaces/catalog.js';
 import {displayWidth} from '../export/display-type.js';
 import {briefFor, requestsStatic, noPictures, competitionFocus} from './creative.js';
 import {requestedPalette} from './delivery.js';
+import {sceneBrief} from '../../studio/scene-sources.js';
 
 const stock=new Map(bundledFaces.map(f=>[f.face,f]));
 const pan='motion.cutout-window-pan', glass='motion.parallax-glass-split';
@@ -41,6 +42,14 @@ function faceFor(value,candidates){
 // These are optional mechanisms, not themes. Match what changes and what
 // must stay fixed. A previous study is never a new deck's default.
 const structures=[
+  [/飘带|丝带折返|winding ribbon/i,'t117','layout.winding-ribbon','曲线切成相邻正反面，折角连起来。'],
+  [/多图排版|照片墙横移|图片太多|超多图片|斜向影廊|drifting gallery/i,'t118','motion.drifting-gallery','照片先统一比例，旋转图与路径，相邻行反向。'],
+  [/曲面卷轴|五折长卷|folded scroll/i,'t119','motion.folded-scroll','五片交错弧面和轴杆跟随同一条时间线。'],
+  [/人物.*(?:背景太乱|斜窗)|斜窗聚焦|portrait aperture/i,'t120','effect.portrait-aperture','同图双层对齐，压暗背景，斜窗显示原色。'],
+  [/窄图|图片.{0,4}窄|折角延展|narrow photo/i,'t121','layout.folded-extension','保持原图比例，用同源虚化拓展画面。'],
+  [/人物破图|越过切线|subject breakout/i,'t122','layout.subject-breakout','沿真实轮廓裁出跨过斜边的主体。'],
+  [/撕纸|torn paper/i,'t123','motion.torn-paper-reveal','两侧遮片共用一条不规则纸边，分离露出人物。'],
+  [/互动游戏|分支剧情|限时连击|限时答题|quick.?time event|branching game/i,'t124','interaction.branching-encounter','点击与按键共用目标，超时接失败页，验证失败后能重试。'],
   [/四角(?:入画|合拢|向内)|四个角|四周.*画外|four corners/i,'t101','motion.corner-converge','有四组可分离近景、中央需保持稳定时，沿四条对角线减速入场。'],
   [/云肩|分题|左右题字|题字.*中轴|主体.*穿字/,'t102','motion.cloud-shoulder','题名能拆成可读的两组且主体可独立时才从两侧合题。'],
   [/花窗|破框/,'t103','motion.flower-reveal','主体有清晰轮廓，保留脚下接触点，越过窗沿。'],
@@ -58,7 +67,25 @@ const structures=[
   [/编号.*(图片|作品)|盖印|落印/,'t115','motion.stamp-platform','先认编号，再沿同一轴看到对应图像。'],
   [/移环换景|圆窗.*切换|切换.*圆窗|同一(?:地点|地标|主体|场景).{0,12}(?:切换|时刻|季节|光线)|多景切换/,'t116','transition.lens-rail','同一主体多种状态并允许跳转时，图窗固定，选框移动。所有方向都需平滑。'],
 ];
-export function resourceChoice(deck,{theme='',copy='',instruction='',title='',purpose,recipe_id,style,media,single=false}={}){
+const openingRequest=/首页|首屏|封面|开场|第\s*[一1]\s*[页张]|\b(?:cover|title slide|opening slide|first slide)\b/i;
+const interactionRequest=/交互|互动|导航|拖动|试算|选关|闯关|小游戏|分支剧情|限时答题|能玩的|interactive|slider|simulator|branching game/i;
+const removeInteraction=/(?:不做|不需要|不要|不用|禁止|去掉|移除|取消|禁用|无)(?:任何|添加|所有|的|式|可|\s)*(?:互动|交互|导航|跳转)|\b(?:non[- ]?interactive|(?:no|without|remove) (?:any )?(?:interaction|interactivity|interactive|navigation))\b/i;
+const copyOnly=/(?:只|仅)(?:需要|要|需|帮我)?(?:修改|改|换|调整|更正|替换|纠正).{0,6}(?:措辞|文字|文案|错字|错别字|数字|日期|人名)|\b(?:text edits? only|fix (?:a )?typo)\b/i;
+
+// A follow-up can just say “美化首页”. Only use structure from the page being designed.
+function interactiveRequest(deck,scope,instruction,source,purpose){
+  if(removeInteraction.test(instruction)||copyOnly.test(instruction)||scope?.kind==='selection')return false;
+  if(interactionRequest.test(source))return true;
+  const first=deck.slides?.[0];
+  if(!first||(purpose&&purpose!=='cover'))return false;
+  const explicit=openingRequest.test(instruction)||purpose==='cover';
+  const current=scope?.kind==='slide'?scope.slide_id===first.id:
+    scope?.kind==='slides'?scope.slide_ids?.includes(first.id):explicit;
+  return current&&(explicit||/设计|重做|排版|构图|美化|美观|视觉|redesign|layout/i.test(instruction))&&
+    first.elements?.some(e=>e.link?.slide||e.scenario);
+}
+
+export function resourceChoice(deck,{theme='',copy='',instruction='',title='',purpose,recipe_id,style,media,single=false,scope}={}){
   const subject=theme||title||instruction||deck.title||'';
   const source=[subject,instruction,copy].join(' ');
   const rule=themes.find(([pattern])=>pattern.test(subject)) || themes.find(([pattern])=>pattern.test(source));
@@ -112,15 +139,23 @@ export function resourceChoice(deck,{theme='',copy='',instruction='',title='',pu
     recipe=opening;example=study;
   }
   const silent=requestsStatic(instruction);
+  const interactive=!silent&&interactiveRequest(deck,scope,instruction,source,purpose);
   const options=silent||chosen||noPictures(instruction)||purpose ? [] : structures
-    .filter(([match,id])=>match.test(source)&&!(single&&id==='t116')).slice(0,3)
+    .filter(([match,id])=>match.test(source)&&!(single&&id==='t116')&&(id!=='t124'||interactive)).slice(0,3)
     .map(([,study_id,recipe_id,when])=>({recipe_id,study_id,when}));
   const selected=silent?null:chosen||options[0]?.recipe_id||recipe;
   const selectedStudy=options[0]?.study_id || structures.find(([,id,r])=>r===selected)?.[1] ||
     (selected===tabs?'t013':selected===expand?'t008':selected===recipe?example:null);
   const bodySample=copy.slice(0,150);
   const focus = competitionFocus(instruction, subject, deck.theme?.competition === true);
+  const footage=!silent&&!purpose&&!noPictures(instruction)&&media!=='local'&&
+    !/(?:不要|禁用|不用|禁止|不使用|不允许|不可|不)\s*(?:视频|联网|网络|上网)|(?:仅|只)(?:限|使用|用)?(?:本地|附件|已有|上传)|local.only|no (?:video|web|internet)|offline only|only (?:local|attached|uploaded)/i.test(instruction)&&
+    /视频|实拍|航拍|镜头|风景|文旅|古镇|西湖|滑雪|航天|装配|footage|cinematic|video|timelapse|landscape|drone/i.test(source);
   return {category,style:style||look,
+    ...(footage ? {footage:sceneBrief('sources')} : {}),
+    ...(interactive ? {interaction:noPictures(instruction)
+      ? '遵守无图要求。让题字、留白和主次入口建立层次，按要求保留跳转，试点、返回和重置。'
+      : sceneBrief('interactive')} : {}),
     ...(focus ? {competition:noPictures(instruction) ? '按纯文字或无图约束，用字阶与对齐呈现依据。' : focus} : {}),
     palette:requestedPalette(instruction) || (deck.slides?.length?'preserve':'light'),
     heading,body:roles.body?.face||faceFor(bodySample,[body,standard,book].filter(face=>face!==heading))||'Microsoft YaHei',
@@ -132,10 +167,12 @@ export function resourceChoice(deck,{theme='',copy='',instruction='',title='',pu
 
 export function resourcesForJob(deck,job){
   const ref=job.animation_brief;
+  const instruction=briefFor(job);
   const design=!!ref||job.first_draft||deck.theme?.competition === true ||
-    /设计|排版|美化|动画|动效|版式|封面|视觉|配色|配图|风格|redesign|layout|animation|cover/i.test(job.instruction);
+    openingRequest.test(instruction)||interactionRequest.test(instruction)||
+    /视频|实拍|航拍|footage|video|设计|重做|排版|美化|美观|构图|动画|动效|版式|视觉|配色|配图|风格|redesign|layout|animation/i.test(instruction);
   if(!design)return;
-  const choice=resourceChoice(deck,{...ref,instruction:briefFor(job),single:['slide','selection'].includes(job.scope?.kind)});
+  const choice=resourceChoice(deck,{...ref,instruction,scope:job.scope,single:['slide','selection'].includes(job.scope?.kind)});
   return {...choice, study_id:ref?.study_id||choice.study_id,
     use:'Use a bright palette for new work unless the user specifies otherwise. Choose by spatial relationship and narrative. Automatic resources and options are suggestions, never a required template. Consider the actual assets, what stays fixed and what changes, then adapt or choose another mechanism. Use the sidebar studies only on request or to continue the existing layout. Automatically use these available fonts for new content and adapt the motion to the narrative. Respect explicit user choices, existing type roles and scope. Load the selected recipe before planning. Switch to a compatible recipe for other slide purposes when the choice is automatic. Never use artwork or copy from the study.'};
 }

@@ -5,6 +5,7 @@ import {titleLayout,renderCover} from './cover-type.js';
 import { tableCell } from './table-style.js';
 import { pathToSvg } from './path.js';
 import { cssWeight, resolveType } from './fonts.js';
+import { renderScenario,renderDeparture,isDeparture } from './scenario.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 const hex = (c, fallback = 'transparent') => (!c || c === 'none' ? fallback : `#${c}`);
@@ -124,12 +125,12 @@ function softEdgeMask(node, el) {
   node.style.maskImage = mask; node.style.webkitMaskImage = mask;
 }
 
-export function renderElement(el, theme, { assetUrl, background } = {}) {
+export function renderElement(el, theme, { assetUrl, background, interactive=false } = {}) {
   el = resolveType(el, theme);
   const node = document.createElement('div');
   node.className = `zp-el zp-${el.type}`;
   node.dataset.id = el.id;
-  if (el.link) { node.dataset.link = el.link.slide; if (el.link.on === 'hover') node.dataset.linkOn = 'hover'; }
+  if (el.link) { node.dataset.link = el.link.slide; if(el.link.key){node.dataset.shortcut=el.link.key;node.setAttribute('aria-keyshortcuts',el.link.key);} if (el.link.on === 'hover') node.dataset.linkOn = 'hover'; }
   Object.assign(node.style, { left: `${el.x}px`, top: `${el.y}px`, width: `${el.w}px`, height: `${el.h}px` });
   const tf = transformOf(el);
   if (tf) node.style.transform = tf;
@@ -189,6 +190,14 @@ export function renderElement(el, theme, { assetUrl, background } = {}) {
       }
       break;
     case 'shape': {
+      if(isDeparture(el)){
+        renderDeparture(node,el.text,interactive);
+        break;
+      }
+      if (el.scenario) {
+        renderScenario(node,el.scenario,interactive);
+        break;
+      }
       const svg = document.createElementNS(SVGNS, 'svg');
       svg.setAttribute('class', 'zp-shape-svg');
       svg.setAttribute('viewBox', `0 0 ${el.w} ${el.h}`);
@@ -389,9 +398,10 @@ function shapeElement(kind, w, h, lw, r, path) {
 }
 
 import {chartSVG} from './chart-render.js';
+import {chartProblem as legacyChartProblem} from './chart-model.js';
 let chartId=0;
 function renderChart(el, theme) {
-  if(el.chartTheme || !['bar','column','line','pie','doughnut'].includes(el.chartType)){
+  if(el.chartTheme || !legacyChartProblem({...el,chartTheme:'consulting'}) || !['bar','column','line','pie','doughnut'].includes(el.chartType)){
     const holder=document.createElement('div');
     try{holder.innerHTML=chartSVG(el,'zc'+(++chartId));return holder.firstElementChild}
     catch(e){holder.textContent=e.message;return holder}

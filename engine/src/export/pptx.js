@@ -10,6 +10,9 @@ import JSZip from 'jszip';
 import { axisRange, decimalsOf, labelFormat } from '../../studio/render.js';
 import { resolveType } from '../../studio/fonts.js';
 import { nativeChart,styleExtensions } from './charts.js';
+import { scenarioSummary } from '../../studio/scenario.js';
+import { embedInteraction } from './interaction.js';
+import { controlShots } from '../render/interaction-shots.js';
 import { addMotion } from './motion.js';
 import { pathToPptxPoints } from '../../studio/path.js';
 import { exportFace } from '../../studio/fonts.js';
@@ -133,6 +136,7 @@ export async function exportPptx(deck, { resolveAsset, workspaceFonts, asPackage
     return {data:`image/${file.split('.').pop().replace('jpg','jpeg')};base64,${base64}`,bytes};
   };
   const bgSizes = new Map(), chartEntries=[];
+  const controls=await controlShots(deck);
   for (const slideSpec of deck.slides) {
     const slide = pptx.addSlide();
     const bg = slideSpec.background || theme.colors.background || 'FFFFFF';
@@ -157,6 +161,18 @@ export async function exportPptx(deck, { resolveAsset, workspaceFonts, asPackage
           slide.addText(textRuns(el, theme), { ...textOpts(el, theme), objectName, ...link });
           break;
         case 'shape': {
+          if(controls.has(el.id)){
+            slide.addImage({...box,objectName,...link,data:controls.get(el.id),
+              altText:el.scenario?scenarioSummary(el.scenario):el.text});
+            break;
+          }
+          if (el.scenario) {
+            slide.addText(scenarioSummary(el.scenario),{...box,objectName,shape:pptx.ShapeType.rect,
+              fill:{color:'0C2131'},line:{type:'none'},fontFace:'Microsoft YaHei',
+              fontSize:PT(Math.min(el.h/10,el.w/25)),color:'EDF9F8',valign:'middle',align:'center',
+              paraSpaceAfter:12,margin:8,fit:'shrink'});
+            break;
+          }
           const o = {
             ...box,
             objectName,
@@ -276,6 +292,7 @@ export async function exportPptx(deck, { resolveAsset, workspaceFonts, asPackage
   if(bound.size!==parts.size)throw Error('未能绑定完整的媒体文件，已中止导出。');
   await styleExtensions(zip,chartEntries);
   await seriesLabelFormats(zip);
+  await embedInteraction(zip,deck);
   const result=await addMotion(zip,deck,{bgSizes,resolveAsset,workspaceFonts,asPackage});
   lastMotionReport=result.report;
   return asPackage?result:result.buffer;

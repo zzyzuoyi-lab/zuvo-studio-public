@@ -15,9 +15,10 @@ const slide_id=str('Slide ID such as s1')
 const plan_id=str('Plan returned when creating, importing or planning a deck')
 const online=bool('Only enable when the user allows external reference or photo requests.')
 const tools=[
- ['zuvo_deck','Zuvo Studio 可编辑演示文稿。Start with create for a new deck or import a supplied PPTX. Return the canvas URL to the user. Read before editing. Use demo only for the requested four-slide 稻尺 sample. Do not create duplicate decks on retry.',
-   object({action:choice('create list read plan demo import undo','read with slide_id returns its full editable elements. plan changes recipes.'),project,slide_id,revision,
+ ['zuvo_deck','Zuvo Studio 可编辑演示文稿。For a new deck call questions, ask only for missing choices in chat and wait. Pass the answers as brief to create. A needs_input result created no project. Skip questions for edits, imports and demo. Return the canvas URL to the user. Read before editing. Use demo only for the requested four-slide 稻尺 sample. Do not create duplicate decks on retry.',
+   object({action:choice('questions create list read plan demo import undo','read with slide_id returns its full editable elements. plan changes recipes.'),project,slide_id,revision,
      title:str('Presentation title'),file:str('For import only. Workspace-relative .pptx file.'),competition:bool('Enable for innovation competitions and pitch decks.'),
+     brief:object({purpose:str('Audience and goal'),competition:bool('Use competition mode'),evidence:str('Competition evidence, sources or unavailable'),length:str('Page or time budget'),media:str('Style and media permissions'),delivery:str('Presentation and export preferences')}),
      recipes:strings('IDs from zuvo_library list_recipes including a motion technique unless still.'),
      beats:strings('One statement and reveal order per content page.'),still:bool('Only for explicitly static slides.'),
      intent:str('User brief including design constraints and available evidence.')},['action'])],
@@ -34,7 +35,7 @@ const tools=[
  ['zuvo_review','Validate the deck. Pass slide_id for a rendered preview after the last edit, visual=true for extra checks. Inspect every slide for clipping, contrast, photo relevance, editable text, data and motion. With plan_id, optionally map actually used recipe IDs to arrays of slide IDs in used. Fix and recheck changed pages before exporting.',
    object({project,slide_id,plan_id,used:data,visual:bool('Also run the browser layout review.')},['project'])],
  ['zuvo_export','Export a checked, editable PowerPoint file to the current working directory when supported or to the plugin session on older hosts. Never overwrites. Return the filename and the canvas link.',
-   object({project,revision,filename:str('Optional new filename e.g. 路演.pptx. Defaults to a unique name.')},['project','revision'])]
+   object({project,revision,filename:str('Optional new filename e.g. 路演.pptx. Defaults to the deck title. Choose a different name if it exists.')},['project','revision'])]
 ]
 
 function validate(value,schema,key='arguments'){

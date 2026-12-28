@@ -184,7 +184,7 @@ export async function imageCapabilities({ fetchImpl = libraryFetch, env = proces
     ping('https://commons.wikimedia.org/w/api.php?action=query&format=json&meta=siteinfo'),
   ]);
   const gen = [
-    { id: 'openai-images', name: 'OpenAI Images (gpt-image)', available: false, reason: env.OPENAI_API_KEY ? 'OPENAI_API_KEY is set, but no adapter is built or verified in this version' : 'no OPENAI_API_KEY on this machine' },
+    { id: 'openai-images', name: 'OpenAI-compatible Images API', available: false, reason: 'Generation needs an explicit Studio image selection for this task. Environment keys are not used.' },
     { id: 'gemini-image', name: 'Google Gemini image', available: false, reason: env.GEMINI_API_KEY || env.GOOGLE_API_KEY ? 'a Google key is set, but no adapter is built or verified in this version' : 'no GEMINI_API_KEY / GOOGLE_API_KEY on this machine' },
   ];
   return {

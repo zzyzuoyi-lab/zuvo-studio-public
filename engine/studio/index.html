@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/studio/style.css">
 <link rel="stylesheet" href="/studio/hub.css">
 <link rel="stylesheet" href="/studio/workspace.css">
+<link rel="stylesheet" href="/studio/live-insert.css">
 <link rel="stylesheet" href="/studio/quality.css">
 <link rel="stylesheet" href="/studio/design.css">
 <link rel="stylesheet" href="/studio/charts.css">
@@ -22,6 +23,7 @@
     <div class="top-l">
       <button class="proj" id="projBtn" title="切换项目"><span id="brand" class="brand"></span><span class="zuvo-brand">Zuvo Studio</span><span id="projName"></span><span id="projChev" class="chev"></span></button>
       <button id="renameDeck" title="重命名文稿" aria-label="重命名文稿"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M2.5 10.5 11 2a1 1 0 0 1 1.4 0L14 3.6a1 1 0 0 1 0 1.4l-8.5 8.5-3.7.7Z M9.5 3.5l3 3"/></svg></button>
+      <button type="button" id="checkUpdate" title="检查更新" aria-label="检查更新"><b></b><span>检查更新</span></button>
       <input id="deckTitle" hidden class="title-input" spellcheck="false" maxlength="120" aria-label="演示文稿标题">
     </div>
     <div class="top-r">
@@ -61,6 +63,7 @@
       <button type="button" data-ins="video" title="视频：插入或设为背景">视频</button>
       <button type="button" data-ins="image" title="图片：本地文件或找图">图片</button>
       <button type="button" data-ins="chart" title="插入图表">图表</button>
+      <button type="button" data-ins="interactive" title="交互试算与页面跳转">交互</button>
       <button type="button" data-ins="library" title="设计库：动画技法、静态技法、风格方向">设计库</button>
       <span class="vsep"></span>
       <button type="button" data-ins="bg" title="页面背景">背景</button>
@@ -120,6 +123,10 @@
             <div class="cx-footer"><span>本项目会话 · 仅用于新任务</span><button type="button" id="cxRefresh">刷新列表</button></div>
           </div>
         </details>
+        <div id="imageDock" hidden>
+          <button type="button" id="imageSettings" aria-haspopup="dialog"><span>生图模型</span><b data-user id="imageChoice"></b></button>
+          <button type="button" id="makeImage" hidden>生成一张</button>
+        </div>
         <div class="wake-bar" id="wakeBar" hidden></div>
         </div>
         <div class="composer-context"><div class="composer-scope" id="composerScope"></div>

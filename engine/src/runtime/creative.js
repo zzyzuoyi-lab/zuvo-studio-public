@@ -65,12 +65,12 @@ export function creativeBrief(job, choice, theme) {
       requestsStatic(text) ? '按要求保留静态。' : '让动效跟随论证，按材料需要选择局部揭示、同尺度对比、过程推进等不同机制，停留画面也要完整可读。',
       '用实际 PPTX 渲染核对缩略图、投屏字阶、证据对应、引线落点、边界与编辑性。有设计稿时逐页对照，复算关键数字，单独复查字体、装饰、重点和叙事。条件不足时说明未验证项。'
     ].join('')} : {}),
-    cover:'从内容提炼首页创意，先定镜头与主次，确认缩略图中标题清晰。2–12 字短标题可用 title_art。gold 为鎏金榜书，snow 为白墨，ember 为赤金行草，ink 为深墨，silver 为银锋，horizon 为居中科技题名。让笔势与大幅主图共同构图，较长的解释单独放在副标题。',
+    cover:'从内容提炼首页创意，先定镜头与主次，确认缩略图中标题清晰。遮住小装饰仍应一眼看懂主题。交互封面把画面里的动作变成观众的第一步，主次入口分别试用。2–12 字短标题可用 title_art。gold 为鎏金榜书，snow 为白墨，ember 为赤金行草，ink 为深墨，silver 为银锋，horizon 为居中科技题名。让笔势与大幅主图共同构图，较长的解释单独放在副标题。',
     composition:'可用 zppt_compose_visual 将本项目的主图和文案排成可编辑页面。按题材选字体，标明主体位置，用实测留白构图。数据页给出已核实数值和单位，部件说明用实图引线，连续章节可用横向进度或分层揭幕，只有明确指定时才采用抽拉侧栏，里程碑按路程安排入场。逐步写入、看图、复查，保留用户选定的字体与动画。',
     visual_review:'先用 zppt_visual_review 比较候选主图的纹理与文字落点。完成构图后按页检查真实字体边界、局部对比度、景别重复及动画焦点，随后逐页看渲染。每批最多 8 项。',
     visuals: noPictures(text) ? '尊重用户的无图要求' : job.animation_brief?.media === 'local' ?
       '仅用用户允许的项目素材、文件和附件。实景使用对应实拍，不联网、不生图。缺少所需实拍时说明缺口。' :
-      '实景按权限优先用 zppt_search_images 联网比较实拍候选，按来源、授权和可核实的摄影奖项或入选记录筛选，再用 zppt_fetch_image 导入。创意插画可生图后 image-add。检查裁切并实际放入页面。数据图表用 zppt_chart_design 核对单位。',
+      '视频按指定素材、内置片库、授权扩展搜索的顺序选片，查看 resources.footage 或 zppt_visual_styles。只在需要静态照片时用 zppt_search_images 联网比较实拍候选，按来源、授权和可核实的摄影奖项或入选记录筛选，再用 zppt_fetch_image 导入。创意插画可生图后 image-add。检查裁切并实际放入页面。数据图表用 zppt_chart_design 核对单位。',
     typography: oneFace(text) ? '保持用户指定字体，以字重和字号区分层级。' :
       '主题先设 heading/body/numeral/caption。让实际文字使用 2–3 种相配字体，区分标题、正文、数字或注释。',
     animation: requestsStatic(text) ? '用户明确要求静态。' :

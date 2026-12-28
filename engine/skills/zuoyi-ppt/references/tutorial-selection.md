@@ -71,3 +71,13 @@ Almost every recipe combines these. Get them right and the recipe works.
 - one closing.
 
 Always add `base.deck-method-rules`. Do not use one effect for more than one chapter. No recipe covers charts, tables or long text; use `base.layered-page-foundation` and list the page in `gaps`.
+
+## Film, print and game studies T117–T124
+
+- T117 `layout.winding-ribbon` uses a vertical serpentine path and alternating picture faces. T119 `motion.folded-scroll` uses five adjoining horizontal segments and a moving spindle. Preserve the seam in both states.
+- T118 `motion.drifting-gallery` arranges many photos in angled rows. Rotate the travel vector as well as the pictures. Alternate travel direction. Give the title and figures a clear, stationary margin.
+- T120 `effect.portrait-aperture` duplicates one scene at identical scale, then uncovers one bright window. T122 `layout.subject-breakout` follows the subject's contour across a diagonal edge. Use the latter when a hand, tool or face should project beyond its frame.
+- T121 `layout.folded-extension` keeps a narrow portrait at its original aspect ratio, extends the background with its soft duplicate and shows two curled corners. T123 `motion.torn-paper-reveal` separates two matched irregular edges.
+- T124 `interaction.branching-encounter` uses click links, a timed next page and checkpoint retries. Bind optional `link.key` to ArrowUp, ArrowDown, ArrowLeft, ArrowRight, A, B, or 1–9. Keep visible clickable targets in PPTX. Test incorrect input, timeout, retry and completion in both Studio and offline HTML.
+
+Across related pages, reuse a small set of type, contrast, spacing and feedback choices. Keep the action in the same place while its status changes. The public [ScreenBench](https://github.com/xintu1314/screenbench) style guides inspired the use of recurring visual roles, held imagery and brief feedback motions in these studies.

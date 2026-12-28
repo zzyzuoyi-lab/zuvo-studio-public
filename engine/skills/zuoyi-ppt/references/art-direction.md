@@ -14,6 +14,23 @@ An art direction is one token set: colour roles, faces, a type scale, an image t
 
 The user’s brief and audience take precedence over these defaults.
 
+### Applying these choices
+
+Find the moment or object that explains the page. Keep the strongest part of the photograph large enough to recognize from the back of the room. For engineering, show the actual equipment, measurement or part when available. Let the geometry of the subject determine the crop and alignment. A foreground edge can cross a title or frame when the letterforms remain legible. Keep the viewing path clear across all animation states.
+
+Choose a display face by the shape of its letters at presentation size. Use a different, quieter face for explanations and give numbers enough space to change. A small title, awkwardly framed photograph and rows of equally weighted labels rarely communicate a hierarchy. Remove weak labels before reducing the font size. Use restrained color, material, light and shadow to separate layers.
+
+Carry this same care through video, buttons, simulations and reset controls. For motion-led subjects or audience interaction, follow [film and interaction guidance](film-and-interaction.md).
+
+### Opening review
+
+For a cover or a new first impression, do this during design. Keep these decisions in the work process. Do not put the checklist on the slide or ask the user to art-direct routine choices.
+
+1. Find the defining moment. For a rescue, the instant someone hears a call tells more than a distant planet and a signal diagram. For a product, show the useful action or its result. For a landscape, a roof edge can frame the actual view. For a data or type-led opening, start with the decisive comparison or the shape of the words. Use the material the brief permits.
+2. At thumbnail size, mentally hide the effects, labels and buttons. Can a viewer recognize the subject and read the title? If the scene disappears, change the moment, scale, crop or placement first. Fit the title to the direction of a gaze, a horizon, a silhouette or the open space. Change the type's weight, spacing and rhythm before adding surface effects. A restrained opening can stand on type and a single image.
+3. When depth helps, compare the frame with and without the foreground. Let a real edge pass in front of a supporting line or the margin of a word. Remove it if it competes with the action, a character stroke, a number or a control. For a moving image, check where the edge crosses during playback. Keep an editable headline when required. If using separate transparent lettering, check every glyph against the supplied copy, mark the image as `role:"inscription"` and disclose the edit limit. Keep the scene, type, foreground and controls independent.
+4. In an interactive opening, use the [interaction checks](film-and-interaction.md#design-the-interaction-while-authoring). Review the actual slide with `zppt_visual_review`, `zppt_render_slide` and `zppt_validate` when available. Look for `cover_warnings` on edits and `COVER_FOCUS` or `COVER_HIT_AREA` in the review, even when `ok` is true. Inspect the actual result before changing anything. A successful link check cannot decide whether an image carries its meaning. When a shot or control fails, fix it and replay the affected path. If no visual tool is available, use the available layout evidence and say which visual or playback checks remain untested.
+
 ## 2. The three directions in the component library
 
 The user can pick one in the Studio (设计库 → 风格方向, shown as real pages). Then `theme.direction` names it and `theme.type` / `theme.colors` carry it: use that direction for components (`direction`) and new pages unless the request says otherwise. A user's pick is intent, not a cage: you still choose layout, imagery and motion. 设计库 → 动画 sets the deck's animation (`theme.motion_recipe`, motion.md §6.5); its 写进要求 button adds `用教程动画 <id>` to the request — load that recipe.

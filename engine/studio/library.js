@@ -17,10 +17,11 @@ const categories = [
 ];
 // Cover, hover and detail use the very same study. These are study IDs,
 // not tutorial numbers: T009 and T011 both have multiple interpretations.
+const addedStudies=['t124-dawn','t124','t117','t118','t119','t120','t121','t122','t123'];
 const premieres=['t101','t102','t116','t023','t013','t105','t109','t107','t111','t104','t108','t106','t103','t112','t113','t114','t115','t110'];
 const featuredStudies = [
   't011-ridge','t027','t026','t009-tide','t010','t014','t016',
-  't028','t035','t038','t039','t040','t041',
+  't028','t035','t038','t039','t040','t041',...addedStudies,
 ];
 const cityScenes = [
   {page:1,label:'双城舞台 · 放平'},
@@ -653,7 +654,7 @@ export function openLibrary(tab = 'motion', {draft, query:initialQuery=''} = {})
     viewer.focus({ preventScroll:true });
     $$('[data-variant]', detail).forEach(b => b.onclick = () => { variant = Number(b.dataset.variant);scene=undefined; showDetail(); });
     if (motion) {
-      if(premieres.includes(sample?.id)){
+      if(premieres.includes(sample?.id) || addedStudies.includes(sample?.id)){
         const label=document.createElement('label');
         label.className='study-score';
         const n=document.createElement('input');

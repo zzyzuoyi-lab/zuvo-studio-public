@@ -1,3 +1,4 @@
+import { exportName } from './export-names.js';
 import { saveDownload, nativeWindow } from './save.js';
 import { $, $$, S, api, esc, openSheet, toast, view } from './core.js';
 import { gotoSlide } from './actions.js';
@@ -65,6 +66,8 @@ export function deliverySheet({exportDeck,goTimeline}) {
   if (!view()?.slides.length) return toast('请先添加页面。');
   const project=S.projectId;
   const options=[
+    ...(view().slides.some(s=>s.elements.some(el=>el.scenario||el.link))?
+      [['interaction',I.spark,'导出交互包','ZIP','含网页、PPTX 与审查结果。试算页附 Windows 放映器，解压后打开 ZuvoPlayer.exe']]:[]),
     ['quality',I.check,'PPT 质量审查','实测','用 PowerPoint 渲染，比较页面和参考图，检查图表、边界及可编辑对象'],
     ['pptx',I.download,'可编辑文稿','PPTX','文字可改，保留图形和动画。跨设备展示题字建议选「保留标题字形」'],
     ['pdf',I.type.text,'导出 PDF','PDF','每页一张，保留字体与画面。视频使用封面或首帧'],
@@ -80,6 +83,22 @@ export function deliverySheet({exportDeck,goTimeline}) {
     <div class="sheet-acts"><button class="btn" data-close>关闭</button></div></div>`);
   const status=$('#deliveryStatus',host);
   const choices=$$('[data-delivery]',host);
+  const report=$('[data-delivery=interaction] small',host);
+  if(report){
+    const check=async()=>{
+      if(!report.isConnected||!host.classList.contains('on')||project!==S.projectId)return;
+      try{
+        const s=await api('/projects/'+encodeURIComponent(project)+'/interaction');
+        if(s.phase==='ready'&&s.revision===view().revision){
+          const r=s.report;
+          report.textContent=r.controls?'已核对 '+r.samples+' 组试算结果，解压后打开 ZuvoPlayer.exe 或 Show.html':'已核对 '+r.links+' 个跳转，含 PPTX 与离线网页';
+        }else if(s.phase==='preparing'){
+          report.textContent='正在核对交互与放映效果…';setTimeout(check,900);
+        }else if(s.phase==='failed')report.textContent=s.message;
+      }catch{/* Normal export remains available. */}
+    };
+    check();
+  }
   choices.forEach(b=>b.onclick=async()=>{
     const kind=b.dataset.delivery;
     if(kind==='quality'){close();return reviewQuality();}
@@ -90,6 +109,14 @@ export function deliverySheet({exportDeck,goTimeline}) {
       await S.store.settle();
       if(S.projectId!==project)return;
       const rev=view().revision;
+      if(kind==='interaction'){
+        status.textContent='正在读取当前版本的交互包，首次生成将核对两端结果…';
+        const result=await api('/projects/'+encodeURIComponent(project)+'/interaction',{
+          method:'POST',headers:{'x-zppt-client':'studio'},body:JSON.stringify({revision:rev})});
+        if(project!==S.projectId || rev!==view().revision)throw Error('文稿已变化，请重新导出。');
+        if(!status.isConnected||!host.classList.contains('on'))return;
+        close();await saveDownload(result.name,null,project);return;
+      }
       if(kind==='text'){
         const review=await api(`/projects/${project}/validate`);
         if (review.issues?.some(issue=>issue.blocking || issue.code==='DELIVERY_COPY')) {
@@ -97,7 +124,7 @@ export function deliverySheet({exportDeck,goTimeline}) {
         }
         if(project!==S.projectId || rev!==view().revision)throw Error('文稿已变化，请重新导出。');
         const lines=view().slides.map((s,i)=>['第 '+(i+1)+' 页',...s.elements.flatMap(el=>el.rows?.map(row=>row.join('\t'))||[el.text||el.runs?.map(r=>r.text).join('')||''])].filter(Boolean).join('\r\n'));
-        close();await saveDownload(`${project}-r${rev}.txt`,new Blob(['\ufeff',lines.join('\r\n\r\n')],{type:'text/plain;charset=utf-8'}),project);
+        close();await saveDownload(exportName(view().title,'txt'),new Blob(['\ufeff',lines.join('\r\n\r\n')],{type:'text/plain;charset=utf-8'}),project);
         return;
       }
       const path=kind==='pdf'?(nativeWindow()?'pdf?save=1':'pdf'):kind==='outline'?'export?titles=outline':kind==='audit'?'export?audit=1':kind==='web'?'offline-show':'powerpoint-show';
@@ -112,7 +139,7 @@ export function deliverySheet({exportDeck,goTimeline}) {
         return;
       }
       if(kind==='audit')return auditSheet(data,project,goTimeline);
-      await saveDownload(`${project}-r${rev}.${kind==='pdf'?'pdf':kind==='web'?'html':'ppsx'}`,data,project);
+      await saveDownload(exportName(view().title,kind==='pdf'?'pdf':kind==='web'?'html':'ppsx'),data,project);
     }catch(e){
       if(e.info?.code==='DELIVERY_COPY'){close();$('#checkBtn').click();return;}
       if(!host.classList.contains('on'))toast(e.message,{kind:'err'});

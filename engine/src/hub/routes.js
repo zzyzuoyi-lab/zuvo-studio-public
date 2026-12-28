@@ -1,3 +1,4 @@
+import {attachmentName} from '../../studio/export-names.js';
 import { CommunityClient } from './gateway.js';
 import { Distiller } from './distill.js';
 import { TemplateLibrary } from './library.js';
@@ -14,7 +15,7 @@ export function templateRoutes({home,store,send,readBody,readJson,communityUrl})
     }
     if(route==='community'&&post){
       check(!['mcp','cli','bridge'].includes(transport),'社区操作需在 Studio 从本人账号发起');
-      const result=await community.handle(id,await readJson(req,20000),req.headers['x-hub-session']);
+      const result=await community.handle(id,await readJson(req,id==='publish'?110000:20000),req.headers['x-hub-session']);
       return send(res,200,result);
     }
     if(route==='distill'){
@@ -41,14 +42,46 @@ export function templateRoutes({home,store,send,readBody,readJson,communityUrl})
       issue('未知提炼请求');
     }
     if(route==='local'&&get&&!id)return send(res,200,{templates:library.list()});
-    if(route==='build'&&post){
+    if(route==='styles'){
+      check(!['mcp','bridge','cli'].includes(transport),'请在 Studio 内管理样式库');
+      if(get)return send(res,200,{items:library.listStyles(id)});
+      if(post&&id==='create')return send(res,201,library.makePreset(await readJson(req,24000)));
+      if(post&&id==='remove'){
+        const b=await readJson(req,1024);
+        return send(res,200,library.forgetStyle(b.id,b.kind));
+      }
+    }
+    if(route==='inspect'&&post){
+      check(!['mcp','bridge','cli'].includes(transport),'仅限 Studio 本机预览');
       const b=await readJson(req,320000);
+      return send(res,200,library.inspect(b.project,b));
+    }
+    if(route==='build'&&post){
+      const b=await readJson(req,['mcp','bridge','cli'].includes(transport)?320000:MAX_BYTES+512000);
       return send(res,200,library.build(b.project,b));
     }
     if(route==='import'&&post)return send(res,201,library.import(await readBody(req,MAX_BYTES)));
     if(route==='local'&&id){
       if(get&&!sub)return send(res,200,library.detail(id));
-      if(get&&sub==='download')return send(res,200,library.bytes(id),{'content-type':'application/octet-stream','content-disposition':'attachment; filename="zuvo-'+id.slice(0,10)+'.ztemplate"'});
+      if(get&&sub==='download')return send(res,200,library.bytes(id),{'content-type':'application/octet-stream','content-disposition':attachmentName(library.index[id].name,'ztemplate')});
+      if(get&&sub==='browse')return send(res,200,library.organize(id));
+      if(post&&sub==='styles'){
+        check(!['mcp','bridge','cli'].includes(transport),'请在 Studio 内确认导入');
+        const b=await readJson(req,1024);
+        return send(res,200,library.importStyles(id,b.kind));
+      }
+      if(post&&sub==='remove'){
+        check(transport==='studio'&&req.headers.origin==='http://'+req.headers.host&&parts.length===5,'请在本地模板中确认删除。');
+        const confirmation=await readJson(req,1024);
+        check(!distill.running.has(id),'该模板正在提炼中，请稍后再试。');
+        const result=library.remove(id,confirmation);
+        for(const [key,item] of community.prepared)if(item.sha===id)community.prepared.delete(key);
+        return send(res,200,result);
+      }
+      if(post&&sub==='organize'){
+        check(!['mcp','bridge','cli'].includes(transport),'请在本地模板中确认。');
+        return send(res,201,library.organize(id,true));
+      }
       if(get&&sub==='preview')return send(res,200,library.preview(id,url.searchParams.get('mode')));
       if(get&&sub==='assets'&&parts.length===6){
         const {data,type}=library.media(id,parts[5]);
@@ -68,5 +101,5 @@ export function templateRoutes({home,store,send,readBody,readJson,communityUrl})
     }
     issue('未找到设计库操作','NOT_FOUND');
   }
-  return {handle,library,close:()=>distill.close()};
+  return {handle,library,close:()=>{distill.close();return community.close();}};
 }

@@ -12,10 +12,11 @@ const resolveAsset=src=>files.get(src);
 const workspaceFonts={list:()=>fonts.map(({font})=>font),bytes:id=>Buffer.from(fonts.find(row=>row.font.id===id).bytes)};
 async function build(){
   if(mode==='web')return {buffer:Buffer.from(offlineHtml(deck,resolveAsset))};
-  const output = mode === 'outline' || mode === 'show'
+  const output = mode === 'outline' || mode === 'show' || mode === 'interactive'
     ? outlineTitles(deck)
     : {deck, converted: []};
   const {zip,report}=await exportPptx(output.deck,{resolveAsset,workspaceFonts,asPackage:true});
+  if(mode==='interactive')return {buffer:await zip.generateAsync({type:'nodebuffer',compression:'DEFLATE'})};
   if(mode==='show'){
     const types=await zip.file('[Content_Types].xml').async('string');
     if(!types.includes('presentationml.presentation.main+xml'))throw Error('无法创建放映文件。');

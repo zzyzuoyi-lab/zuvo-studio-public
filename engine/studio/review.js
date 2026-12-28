@@ -1,4 +1,5 @@
-import { $, S, esc, view, assetUrl, openSheet, api, invalidate, toast } from './core.js';
+import { post, providerFields, bindCatalog } from './api-fields.js';
+import { $, S, esc, view, assetUrl, openSheet, invalidate, toast } from './core.js';
 import { newCache, reconcile } from './reconcile.js';
 
 let credentials, controller, cancelSettings;
@@ -44,100 +45,27 @@ export function confirmPage(command, onConfirm) {
   });
 }
 
-const post = (project,body,signal) => api(`/projects/${encodeURIComponent(project)}/api-agent`,{
-  method:'POST', headers:{'x-zppt-client':'studio'}, body:JSON.stringify(body), signal,
-});
 function apiState(value) {
   S.sessions.api = value;
   invalidate('top','route','composer','feed');
 }
 export function apiSettings() {
   const project = S.projectId, test = new AbortController();
-  let lookup, timer;
-  function cancelLookup() {
-    clearTimeout(timer);
-    lookup?.abort();
-    lookup = null;
-  }
   const {host,close} = openSheet(`<form id="apiSettings" autocomplete="off">
     <span class="eyebrow">OpenAI · Chat Completions</span><h2>连接 API Key</h2>
-    <label>服务地址<input required id="apiBase" type="url" value="${esc(credentials?.base || 'https://api.openai.com/v1')}" spellcheck="false"></label>
-    <label>API Key<input required id="apiKey" type="password" autocomplete="off" maxlength="2048" placeholder="仅在当前项目标签页中使用"></label>
-    <p class="dim">输入密钥后将向上面的服务查询模型列表，不发送文稿。</p>
-    <div class="api-model-heading"><label for="apiModels">模型</label><button type="button" class="btn sm ghost" id="refreshApiModels" disabled>刷新列表</button></div>
-    <select id="apiModels" required><option value="manual">手动输入模型 ID</option></select>
-    <input required id="apiModel" aria-label="模型 ID" value="${esc(credentials?.model || '')}" placeholder="填写服务商提供的模型 ID" maxlength="150" spellcheck="false">
-    <p role="status" id="apiCatalog"></p>
+    ${providerFields(credentials)}
     <p class="dim">测试会发送一次不含文稿的模型请求，可能产生费用。发送编辑指令时仅附上范围内的文字和对象属性，校验失败最多重试一次。选中附件时，另行确认发送摘要。</p>
     <p role="status" id="apiNotice"></p><div class="sheet-acts"><button type="button" class="btn" data-close>取消</button><button class="btn primary" id="testApi">测试并连接</button></div></form>`,
     {onClose:()=>{ cancelLookup(); test.abort(); key.value=''; cancelSettings=null; }});
-  const form=$('#apiSettings',host), base=$('#apiBase',form), key=$('#apiKey',form);
-  const menu=$('#apiModels',form), manual=$('#apiModel',form), refresh=$('#refreshApiModels',form);
-  const btn=$('#testApi',form), notice=$('#apiNotice',form), status=$('#apiCatalog',form);
+  const form=$('#apiSettings',host), key=$('#apiKey',form),btn=$('#testApi',form),notice=$('#apiNotice',form);
   cancelSettings=close;
   const active=()=>!test.signal.aborted && project===S.projectId && form.isConnected;
-  const canList=()=>!!key.value.trim() && !!base.value.trim() && base.validity.valid;
-  function toggleManual() {
-    manual.hidden = manual.disabled = menu.selectedIndex!==menu.options.length-1;
-    notice.textContent='';
-  }
-  function clearModels() {
-    cancelLookup();
-    menu.replaceChildren(new Option('手动输入模型 ID','manual'));
-    toggleManual();
-    refresh.disabled=!canList();
-    status.textContent='';
-  }
-  async function discover() {
-    cancelLookup();
-    if (!active() || btn.disabled || !canList()) return;
-    const pending=lookup=new AbortController();
-    refresh.disabled=true;
-    notice.textContent='';
-    status.textContent='正在读取模型列表…';
-    try {
-      const {models}=await post(project,{action:'models',base:base.value.trim(),key:key.value.trim()},pending.signal);
-      if (pending.signal.aborted || !active()) return;
-      const previous=manual.hidden ? menu.value : manual.value.trim();
-      const options=models.map(id=>{
-        const option=new Option(id,id);
-        option.dataset.user='';
-        return option;
-      });
-      menu.replaceChildren(new Option('请选择模型',''), ...options, new Option('手动输入模型 ID','manual'));
-      const index=models.indexOf(previous);
-      if (index>=0) menu.selectedIndex=index+1;
-      else if (previous) { manual.value=previous; menu.selectedIndex=menu.options.length-1; }
-      else if (models.length===1) menu.selectedIndex=1;
-      toggleManual();
-      status.textContent='列表来自服务商，工具调用能力以连接测试为准。';
-    } catch(e) {
-      if (pending.signal.aborted || !active()) return;
-      status.textContent=e.message;
-    } finally {
-      if (lookup===pending) { lookup=null; refresh.disabled=!canList(); }
-    }
-  }
-  menu.onchange=()=>{toggleManual(); if(!manual.hidden)manual.focus();};
-  refresh.onclick=discover;
-  base.oninput=()=>{
-    clearModels();
-    manual.value='';
-    if (key.value) status.textContent='地址已更改，确认服务后请点击刷新列表。';
-  };
-  key.oninput=()=>{
-    clearModels();
-    if(canList()) timer=setTimeout(discover,550);
-  };
+  const {cancelLookup,getConfig,lock} = bindCatalog(form,project,active);
   form.onsubmit = async ev => {
     ev.preventDefault();
     if (!active() || btn.disabled) return;
-    const model=manual.hidden ? menu.value : manual.value.trim();
-    const config={base:base.value.trim(),model,key:key.value.trim()};
-    cancelLookup();
-    btn.disabled=menu.disabled=refresh.disabled=true;
-    status.textContent=''; notice.textContent='正在测试工具调用…';
-    form.querySelectorAll('input').forEach(field=>field.readOnly=true);
+    const config=getConfig();
+    lock(true); notice.textContent='正在测试工具调用…';
     try {
       await post(project,{...config,action:'test'},test.signal);
       if(!active())return;
@@ -145,8 +73,7 @@ export function apiSettings() {
     } catch(e) {
       if(!active())return;
       notice.textContent=e.message;
-      btn.disabled=menu.disabled=refresh.disabled=false;
-      form.querySelectorAll('input').forEach(field=>field.readOnly=false);
+      lock(false);
     }
   };
 }
@@ -173,7 +100,7 @@ function confirmSharing(recipient,count){
     $('#allowExcerpts',host).onclick=()=>{resolve(true);close();};
   });
 }
-export async function propose(text,scope,attachments=[],reference=null) {
+export async function propose(text,scope,attachments=[],reference=null,images) {
   if (!credentials) { apiSettings(); return false; }
   if (scope.region) { toast('API 编辑请选中具体对象或页面。',{kind:'err'}); return false; }
   if (controller) return false;
@@ -183,7 +110,8 @@ export async function propose(text,scope,attachments=[],reference=null) {
   const task=controller=new AbortController();
   apiState({phase:'working',step:'thinking'});
   try {
-    const result=await post(project,{...credentials,action:'propose',instruction:text,animation_brief:reference,scope,revision:view().revision,attachments,share:!!attachments.length},task.signal);
+    const result=await post(project,{...credentials,action:'propose',instruction:text,animation_brief:reference,
+      image_generation:images,scope,revision:view().revision,attachments,share:!!attachments.length},task.signal);
     if(project!==S.projectId || task.signal.aborted)return false;
     if(!result.id){toast(result.summary || '没有可应用的修改。',{ms:8000});return false;}
     return await reviewPlan(project,result);

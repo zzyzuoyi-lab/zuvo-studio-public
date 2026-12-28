@@ -1,5 +1,9 @@
 # zuoyi-ppt Skill — changelog
 
+## 0.9.0 — Photography, motion and interaction
+- Share the visual defaults across editor and external agent sessions.
+- Add automatic footage selection, timed overlay examples, live controls and delivery checks.
+
 ## 0.8.1 — Competition presentations
 - Use the current judging questions and evidence to choose visual hierarchy, typography and motion.
 - Preserve user choices and verify editable objects against the rendered presentation.

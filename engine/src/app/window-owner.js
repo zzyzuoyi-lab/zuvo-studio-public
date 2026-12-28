@@ -6,12 +6,13 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {setTimeout as pause} from 'node:timers/promises';
 
-function windowPipe(){
-  const key=createHash('sha256').update(os.userInfo().homedir.toLowerCase()+'\0'+(process.env.SESSIONNAME||'')).digest('hex').slice(0,24);
+function windowPipe(channel=''){
+  const key=createHash('sha256').update(os.userInfo().homedir.toLowerCase()+'\0'+(process.env.SESSIONNAME||'')+channel).digest('hex').slice(0,24);
   if(process.platform!=='win32')return path.join(os.tmpdir(),'zuvo-'+key+'.sock');
   return '\\\\.\\pipe\\Zuvo.Studio.Window.'+key;
 }
-export async function claimWindow(activate,endpoint=windowPipe()){
+export async function claimWindow(activate,endpoint,channel=''){
+  endpoint??=windowPipe(channel);
   const owner=net.createServer(socket=>{
     socket.on('error',()=>{});
     socket.setTimeout(1000,()=>socket.destroy());
