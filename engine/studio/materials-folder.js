@@ -1,20 +1,24 @@
 import {S,$,$$,api,esc,toast,openSheet,invalidate,curSlide} from './core.js';
 import {fromFolder,fmtSize} from './attach.js';
+import {bindPathPicker} from './picker.js';
+import {usesReview} from './cli.js';
 
 const hub=()=>$('#materialsFolder');
 export function renderMaterials(){
   const b=hub();
   b.hidden=!S.projectId;
   b.classList.toggle('bound',!!S.materials);
-  b.textContent=S.materials ? `${S.materials.name} · ${S.materials.count}${S.provider==='api'?' · 手选':''}`:'关联素材目录';
-  b.title=S.materials?'管理此项目的只读工作区':'为当前项目指定本机素材文件夹';
+  const label=b.querySelector('span');
+  label.toggleAttribute('data-user',!!S.materials);
+  label.textContent=S.materials ? `${S.materials.name} · ${S.materials.count}${usesReview(S.provider)?' · 手选':''}`:'关联素材目录';
+  b.title=S.materials?label.textContent+' · 管理此项目的只读工作区':'为当前项目指定本机素材文件夹';
 }
 export function materialsSheet(){
   const project=S.projectId;
   let ref=S.materials?.ref,offset=0,query='',searchTimer,revision=0,closed=false;
   const {host,close}=openSheet(`<div class="mat-dialog">
     <span class="eyebrow">${esc(project)} · 本机只读</span><h2>项目素材目录</h2>
-    <p class="dim">关联后，发送给 Codex 或 DeepSeek 的新任务可搜索并按需读取目录及子目录中的素材。模型会收到所读取的内容，请只关联可分享的项目目录。API Key 模式只会使用手动附加的文件。</p>
+    <p class="dim">关联后，发送给 Codex 或 DeepSeek 的新任务可搜索并按需读取目录及子目录中的素材。模型会收到所读取的内容，请只关联可分享的项目目录。API Key、豆包 CLI 和 WorkBuddy CLI 只使用手动附加的文件。</p>
     <form id="matBind"><input aria-label="素材文件夹路径" autofocus required spellcheck="false" placeholder="粘贴目录路径，如 F:\\演示素材"><button class="btn primary">关联目录</button></form>
     <div class="mat-status" role="status"></div>
     <div class="mat-search" hidden><input type="search" aria-label="筛选素材" placeholder="搜索文件名或子目录"><button type="button" id="matRefresh" class="btn sm">刷新</button></div>
@@ -22,11 +26,12 @@ export function materialsSheet(){
     <div class="sheet-acts"><button id="matDetach" class="btn ghost">断开目录</button><button class="btn" data-close>完成</button></div></div>`,
     {onClose:()=>{closed=true;clearTimeout(searchTimer);}});
   const form=$('#matBind',host), input=$('input',form), list=$('.mat-items',host), status=$('.mat-status',host);
+  bindPathPicker(input,'choose-materials');
   const call=payload=>api(`/projects/${project}/materials`,{method:'POST',headers:{'x-zppt-client':'studio'},body:JSON.stringify(payload)});
   function active(){return S.projectId===project && !closed && list.isConnected;}
   const update=async(action='list')=>{
     const count=++revision;
-    if(action!=='list')form.querySelector('button').disabled=true;
+    if(action!=='list')form.querySelector('.primary').disabled=true;
     status.textContent=action==='bind' ||action==='refresh'?'正在索引文件…':'正在读取目录…';
     try{
       const result=await call({action,ref,dir:input.value.trim().replace(/^"|"$/g,''),offset,query,limit:40});
@@ -76,7 +81,7 @@ export function materialsSheet(){
         list.appendChild(row);
       }
     }catch(e){if(active()&&count===revision)status.textContent=e.message;}
-    finally{if(active()&&count===revision)form.querySelector('button').disabled=false;}
+    finally{if(active()&&count===revision)form.querySelector('.primary').disabled=false;}
   };
   form.onsubmit=e=>{e.preventDefault();offset=0;query='';$('.mat-search input',host).value='';update('bind');};
   $('#matDetach',host).onclick=()=>update('detach');

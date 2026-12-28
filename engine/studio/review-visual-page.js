@@ -17,12 +17,13 @@ function surface(){
 const pixels=ctx=>ctx.getImageData(0,0,W,H);
 const frame={x:0,y:0,w:1280,h:720};
 async function load(src){
-  if(!/^assets\/[a-zA-Z0-9_.-]+$/.test(src))return null;
+  const inline=/^data:image\/(png|jpeg|gif|webp|svg\+xml);base64,/.test(src);
+  if(!inline && !/^assets\/[a-zA-Z0-9_.-]+$/.test(src))return null;
   const img=new Image();
   return new Promise(resolve=>{
     img.onload=()=>resolve(img);
     img.onerror=()=>resolve(null);
-    img.src=url(src);
+    img.src=inline?src:url(src);
   });
 }
 function photo(ctx,img,e){

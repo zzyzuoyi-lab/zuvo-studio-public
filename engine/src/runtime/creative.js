@@ -244,8 +244,7 @@ export function demonstrates(recipe, selected, all) {
   }
 }
 
-export function firstDraftIssues(project, job, plan) {
-  const { deck } = project;
+export function firstDraftIssues(project, job, plan, deck = project.deck) {
   const issues = [];
   const issue = (code, message, slide_id = null) => issues.push({ code, message, slide_id, element_id:null, level:'quality' });
   const text = briefFor(job);
@@ -278,7 +277,7 @@ export function firstDraftIssues(project, job, plan) {
     }
   }
   issues.push(...compositionIssues(deck,hasMedia,{
-    intent:text, palette:draftPalette(text,job.first_draft,plan), noImagery:noPictures(text),
+    intent:text, palette:draftPalette(text,job.first_draft || plan?.task==='new_deck',plan), noImagery:noPictures(text),
   }));
   if (textCount >= 2 && faces.size < 2 && !oneFace(text)) issue('TYPE_VARIETY',
     '当前可见文字只用了一个字体家族。按主题分配标题、正文、数字或注释，实际使用 2–3 种相配字体。');

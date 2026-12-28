@@ -2,7 +2,7 @@
 
 # Zuvo Studio for DeepSeek Harness
 
-在 Harness 里描述演示需求，在本机画布上调整文字、图片和图表，再导出可编辑的 PowerPoint。插件自带 Zuvo Studio 1.3.5 的编辑器和制作引擎，无需另装 Zuvo Studio。桌面安装版和 Lite 版见[主分支](https://github.com/zzyzuoyi-lab/zuvo-studio-public)。
+在 Harness 里描述演示需求，在本机画布上调整文字、图片和图表，再导出可编辑的 PowerPoint。插件自带 Zuvo Studio 1.3.6 的编辑器和制作引擎，无需另装 Zuvo Studio。桌面安装版和 Lite 版见[主分支](https://github.com/zzyzuoyi-lab/zuvo-studio-public)。
 
 [插件发现索引](https://raw.githubusercontent.com/zzyzuoyi-lab/zuvo-studio-public/harness/index.json) · [English](README.en.md)
 
@@ -20,11 +20,11 @@
 https://raw.githubusercontent.com/zzyzuoyi-lab/zuvo-studio-public/harness/index.json
 ```
 
-**从 1.3.3 更新**
+**从旧版更新**
 
-1.3.5 通过同一插件市场索引分发。已经添加该源的用户可以在 Harness 插件管理中检查更新。若使用旧的本地安装包，请在「发现」中选择同名插件。桌面 Studio 的 GitHub 下载页用于独立版应用。
+1.3.6 通过同一插件市场索引分发。已经添加该源的用户可以在 Harness 插件管理中检查更新。若使用旧的本地安装包，请在「发现」中选择同名插件。桌面 Studio 的 GitHub 下载页用于独立版应用。
 
-本版同步 65 项技法和 68 个公开示例。新建整稿时，助手先在对话里补齐必要信息。导入、修改和内置示例不重复询问。导出默认采用文稿名，重名不会覆盖。可以在本机画布导入静态 HTML，再编辑和导出 PPTX。
+本版改进 PPTX 导入、工作区字体和单页渲染，修复旧模板预览及插入撤销。设计社区默认连接云端，新成员需要管理员邀请码。内置 65 项技法和 68 个公开示例。新建整稿时，助手先在对话里补齐必要信息。导入、修改和内置示例不重复询问。导出默认采用文稿名，重名不会覆盖。可以在本机画布导入静态 HTML，再编辑和导出 PPTX。
 
 按 Harness 提示重新加载插件，在新会话里试用。无需配置额外的模型服务或密钥。仅安装插件不会发起模型对话。Host 已选的模型和计费方式继续生效。
 
@@ -69,4 +69,4 @@ dsh plugin --profile desktop remove dsh-plugin-zuvo-studio
 
 ## 开发与来源
 
-`engine/` 是 [Zuvo Studio 公共版 v1.3.5](https://github.com/zzyzuoyi-lab/zuvo-studio-public/tree/v1.3.5) 运行所需的源码、技法、示例和字体。插件入口、工具和会话管理位于 `index.js` 与 `lib/`。可用 `npm ci --ignore-scripts`、`npm test`、`npm pack --ignore-scripts` 在独立目录测试和打包。主程序、示例与第三方素材的许可见 [LICENSE](LICENSE) 和 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+`engine/` 是 [Zuvo Studio 公共版 v1.3.6](https://github.com/zzyzuoyi-lab/zuvo-studio-public/tree/v1.3.6) 运行所需的源码、技法、示例和字体。插件入口、工具和会话管理位于 `index.js` 与 `lib/`。可用 `npm ci --ignore-scripts`、`npm test`、`npm pack --ignore-scripts` 在独立目录测试和打包。主程序、示例与第三方素材的许可见 [LICENSE](LICENSE) 和 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

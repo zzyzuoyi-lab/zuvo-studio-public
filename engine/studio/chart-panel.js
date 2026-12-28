@@ -1,3 +1,4 @@
+import {askStudio} from './notice.js';
 import { S, api, esc, openSheet, toast, curSlide } from './core.js';
 import { stylesFor, removeStyle, stageStyle, browseStyles } from './kit-links.js';
 import { insertElement } from './actions.js';
@@ -214,7 +215,7 @@ export function openCharts(existing) {
       opt('', '跟随主题') +
       FAMILIES.map((f) => opt(f.face, f.label)).join('') +
       '</select></label>' +
-      '<label>字号<input data-p="fontSize" type="number" min="8" max="64" placeholder="自动"></label>' +
+      '<label>字号<input data-p="fontSize" type="number" min="4" max="400" step="any" placeholder="自动"></label>' +
       '<label>强调类别<select data-p="highlight"></select></label>' +
       '<div class="chart-color"></div><label>背景<input type="color" data-bg></label>' +
       '<label data-knob>图形参数<input type="range"></label>' +
@@ -492,7 +493,7 @@ export function openCharts(existing) {
         else
           data[key] = ['fontSize', 'highlight', 'yMin', 'yMax'].includes(key) ? Number(input.value) : input.value;
         if (key === 'highlight') appearance();
-        if (key === 'fontSize' && input.value && !input.checkValidity()) return issue('字号范围为 8 到 64');
+        if (key === 'fontSize' && input.value && !input.checkValidity()) return issue('字号范围为 4 到 400');
         preview();
       };
     }
@@ -502,7 +503,7 @@ export function openCharts(existing) {
       sync();
       preview();
     };
-    field('chartType').onchange = () => {
+    field('chartType').onchange = async () => {
       const next = field('chartType').value,
         old = data.chartType;
       if (oneSeries(next) && rows[0].length > (old === 'bubble' ? 3 : 2)) {
@@ -513,7 +514,7 @@ export function openCharts(existing) {
       if (next === 'bubble' && old !== 'bubble')
         rows = rows.map((r, i) => [r[0], ...r.slice(1).flatMap((v) => [v, i ? '' : v + ' · 大小'])]);
       if (old === 'bubble' && next !== 'bubble') {
-        if (!confirm('转换将移除气泡大小列，继续吗？')) {
+        if (!await askStudio('切换图表类型','转换将移除气泡大小列，继续吗？')) {
           field('chartType').value = old;
           return;
         }
@@ -596,18 +597,17 @@ export function openCharts(existing) {
       preview();
       q('tr').querySelector('td:last-child input')?.focus();
     };
-    q('[data-share]').onclick=()=>{
+    q('[data-share]').onclick=async()=>{
       if(ok.disabled||!valid())return;
-      const name=prompt('分享图表样式到设计社区。只使用示例数据，当前数据表、标题和单位不会上传。请填写样式名。',kinds[data.chartType][0]+' · '+themes[data.chartTheme].name)?.trim();
+      const name=await askStudio('样式名称','分享图表样式到设计社区。只使用示例数据，当前数据表、标题和单位不会上传。请填写样式名。',{value:kinds[data.chartType][0]+' · '+themes[data.chartTheme].name,limit:60});
       if(!name)return;
       stageStyle('chart',{chartType:data.chartType,w:data.w,h:data.h,...styleProps(data)},name,q('[data-share]'),close);
     };
-    q('[data-save]').onclick = () => {
+    q('[data-save]').onclick = async () => {
       if (ok.disabled) return;
-      const name = prompt(
-        '模板名称（只保存样式，不保存数据）',
-        kinds[data.chartType][0] + ' · ' + themes[data.chartTheme].name,
-      )?.trim();
+      const name = await askStudio('模板名称','只保存样式，不保存数据。',{
+        value:kinds[data.chartType][0] + ' · ' + themes[data.chartTheme].name,limit:60,
+      });
       if (!name) return;
       const savedItems = saved();
       if (savedItems.length >= 50) return info('请先移除不用的模板');

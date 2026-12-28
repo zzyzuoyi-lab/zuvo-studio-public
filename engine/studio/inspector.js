@@ -1,3 +1,4 @@
+import {askStudio} from './notice.js';
 // Design inspector. The panel is rebuilt only when *what* is selected changes;
 // otherwise each field syncs its value in place, so typing, scrubbing and the
 // agent's live edits never fight over the same input.
@@ -333,7 +334,7 @@ function elementPanel(id) {
         ()=>el().tableStyle||'grid',v=>change({tableStyle:v})),
       select('强调列',cols,()=>String(el().emphasisColumn??cols.length-1),v=>change({tableStyle:'comparison',emphasisColumn:Number(v)})),
       color('表格主色',()=>el().headerFill||view().theme.colors.primary,v=>change({headerFill:v})),
-      num('字号',()=>el().fontSize||16,v=>change({fontSize:v}),{min:6,max:100})
+      num('字号',()=>el().fontSize||16,v=>change({fontSize:v}),{min:4,max:400})
     ));
   }
   if(e0.type==='chart'){
@@ -353,9 +354,9 @@ function elementPanel(id) {
     });
     out.push(section('图表',edit,axis,select('视觉主题',styles.map(v=>({v,text:themes[v].name})),()=>el().chartTheme||'',v=>{
       if(!el().locked)changeCharts(v,[el()]);
-    }),bgBtn('将此主题应用至全稿图表',()=>{
+    }),bgBtn('将此主题应用至全稿图表',async()=>{
       const charts=view().slides.flatMap(s=>s.elements).filter(e=>e.type==='chart'&&!e.locked);
-      if(charts.length&&confirm('将统一 '+charts.length+' 个图表的配色和图形样式。自选字体将保留，可撤销。'))changeCharts(el().chartTheme||'consulting',charts);
+      if(charts.length&&await askStudio('将此主题应用至全稿图表','将统一 '+charts.length+' 个图表的配色和图形样式。自选字体将保留，可撤销。'))changeCharts(el().chartTheme||'consulting',charts);
     })));
   }
   out.push(section('位置和大小',
@@ -370,7 +371,7 @@ function elementPanel(id) {
     const theme = view().theme;
     const position=out.pop();
     out.push(section('文字',
-      row(num('字号', () => el().fontSize || 18, (v) => set({ fontSize: Math.round(v) }), { min: 4, max: 400 }), num('行距', () => el().lineHeight || 1.25, (v) => set({ lineHeight: v }), { step: 0.05, min: 0.6, max: 4 })),
+      row(num('字号', () => el().fontSize || 18, (v) => set({ fontSize: v }), { min: 4, max: 400 }), num('行距', () => el().lineHeight || 1.25, (v) => set({ lineHeight: v }), { step: 0.05, min: 0.6, max: 4 })),
       num('字间距', () => el().letterSpacing || 0, v => set({letterSpacing:v || null}), {min:-12,max:100,step:.5,unit:'px'}),
       ...fontFields(e0, theme),
       fontLauncher({face:resolveType(e0,theme).fontFace||theme.fontFace,text:e0.text,apply:face=>{

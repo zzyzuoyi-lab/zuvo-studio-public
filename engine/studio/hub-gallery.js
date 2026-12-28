@@ -40,7 +40,7 @@ export function gallery({data,login,filter,query,cat,options,button,cards}){
   const section=([k,label])=>nav('tab-'+k,label,filter===k,k);
   return `<div class="hb-gallery">
     <aside class="hb-rail">
-      <div class="hb-profile"><span class="hb-avatar">${esc([...login.user][0])}</span><div><b>${esc(login.user)}</b><small>${login.local?'本机试用':'邀请内测'}${login.admin?' · 管理员':''}</small></div></div>
+      <div class="hb-profile"><span class="hb-avatar">${esc([...login.user][0])}</span><div><b>${esc(login.user)}</b><small>${login.official?'云端社区':'自定义社区'}${login.admin?' · 管理员':''}</small></div></div>
       <div class="hb-section">${nav('discover','发现模板',discover&&!cat)}</div>
       <div class="hb-section"><small>设计资源</small>
         ${nav('catalog-chart','图表',discover&&cat==='图表','bars')}

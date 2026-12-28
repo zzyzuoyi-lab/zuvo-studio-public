@@ -201,6 +201,28 @@ function pathMask(d, cols, rows, project) {
   });
   return mask;
 }
+// A shape's bounding box can be much larger than the painted region.
+// Test one sample using the same even-odd rule as the full slide above.
+export function paintAt(element,x,y){
+  const {w,h}=element;
+  if(w<=0||h<=0)return false;
+  const dx=x-element.x-w/2,dy=y-element.y-h/2;
+  const angle=(element.rot||0)*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
+  const u=(dx*cos+dy*sin)/w,v=(dy*cos-dx*sin)/h;
+  if(Math.abs(u)>.5||Math.abs(v)>.5)return false;
+  const shape=element.shape||element.clip;
+  if(shape==='ellipse')return u*u+v*v<=.25;
+  if(shape==='diamond')return Math.abs(u)+Math.abs(v)<=.5;
+  if(shape==='triangle')return Math.abs(u)*2<=v+.5;
+  if(shape==='custom'&&element.path){
+    return !!pathMask(element.path,1,1,(a,b)=>[a-u+.5,b-v+.5])[0];
+  }
+  if(shape==='roundRect'&&element.radius>0){
+    const r=Math.min(element.radius,w/2,h/2);
+    return Math.hypot(Math.max(0,Math.abs(u*w)-w/2+r),Math.max(0,Math.abs(v*h)-h/2+r))<=r;
+  }
+  return true;
+}
 export function visualFootprint(slide,theme={},usable=()=>true) {
   const cols=64,rows=36,n=cols*rows;
   const pixels=new Float32Array(n),shade=new Float32Array(n);

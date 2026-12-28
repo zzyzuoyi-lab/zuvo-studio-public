@@ -39,7 +39,7 @@ The MCP server (`src/mcp.js`) and the CLI (`bin/zppt.js`) both talk to the same 
 | `zppt_creation_questions` | `zppt creation-questions` | Collect missing answers in Agent chat only for a direct new deck. Pass them to the plan as `brief` or `--brief @answers.json`. Skip all Studio jobs, imports and edits. |
 | `zppt_design_plan` | `zppt plan <project> --task T --recipes id:token,…` | Open a design plan with ≥ 1 loaded recipe; returns `plan_id`. Required before any design change (see [tutorial-techniques/INDEX.md](tutorial-techniques/INDEX.md)) |
 | `zppt_record_recipe_use` | `zppt recipe-use <project> <plan> <recipe> [--slides] [--elements]` | Record where a planned recipe was applied (only slides/elements this plan wrote) |
-| `zppt_verify_recipe_use` | `zppt recipe-verify <project> <plan>` | Re-check every recorded use: verified or unverified, with reasons |
+| `zppt_verify_recipe_use` | `zppt recipe-verify <project> <plan>` | Recheck recorded uses at the current revision. The author can verify a closed plan read-only. Preserve the original receipt and open a new plan for further edits. |
 | `zppt_close_design_plan` | `zppt plan-close <project> <plan>` | Finish a plan with no job; refused without a recorded use. Jobs close their plan via `zppt_update_job` completed |
 | `zppt_render_slide` | `zppt render <project> <slide> [--out FILE]` | PNG of the slide, as the Studio draws it (CLI default file: `<project>-<slide>.png` in the current directory) |
 | `zppt_undo` | `zppt undo <project>` | Undo the last batch only. Rolling back an older step or a whole job is the human's call: they do it in the Studio's 修改历史, with a preview |

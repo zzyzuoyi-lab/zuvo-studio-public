@@ -322,8 +322,9 @@ export function composeVisual(deck,input,assets,plan=null,reference=null,instruc
   if(lettering)palette.titleInk=treatment.color;
   if(!previous && paletteMode!=='preserve' && deck.theme.colors.background==='FFFFFF')
     Object.assign(palette,paletteMode==='dark'
-      ? {background:ink,text:light,accent:tint,muted:'C5CBD1'}
-      : {background:style==='industrial'?'F2F7FA':'FFFCF5',text:ink,accent,muted:'515C65'});
+      ? {background:ink,bg:ink,text:light,ink:light,accent:tint,accentInk:tint,onAccent:ink,muted:'C5CBD1',surface:'292C33',scrim:ink}
+      : {background:style==='industrial'?'F2F7FA':'FFFCF5',text:ink,ink,accent,accentInk:accent,onAccent:light,muted:'515C65',surface:'FFFFFF'});
+  if(palette.background)palette.bg=palette.background;
   const theme={...deck.theme,type,colors:{...deck.theme.colors,...palette}};
   const organic=style==='ink'||style==='folio';
   const recipe=selectRecipe(chosen?{theme:{motion_recipe:chosen}}:deck,b,plan,organic,useAuto||sequence?auto.recipe_id:null);

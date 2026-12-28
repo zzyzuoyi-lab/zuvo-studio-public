@@ -7,6 +7,7 @@ import { prompt } from './studio-codex.js';
 import { jobImages } from './image-generation.js';
 import { followDefault, supports } from './codex-models.js';
 import { RuntimeError } from '../runtime/deck.js';
+import { ProjectSessions, switchState } from './session-switch.js';
 
 const eligible = j=>j.routing?.mode==='manual' && j.routing.target_agent_id===DSH &&
   !j.routing.target_session_id && ['queued','assigned','blocked'].includes(j.status);
@@ -20,29 +21,29 @@ export function dshState(p) {
   const s=p.dsh;
   return {phase:s?.phase||'off',step:s?.step||null,error:s?.error||null,
     // An external listener cannot confirm Studio's billing route.
-    listening:false,
+    listening:false,...switchState(s),
     ...(ready(s)?{models:{...s.models,selection:s.selection,defaults:s.defaults},elapsed:s.elapsed}: {})};
 }
 export class StudioDsh {
   constructor(home,info,create){
-    this.home=home;this.info=info;this.sessions=new Set();
+    this.home=home;this.info=info;this.sessions=new ProjectSessions('dsh',eligible);
     this.create=create|| (async dir=>{
       const executable=await findHarness();
       if(!executable)throw Object.assign(Error('DSH not found'),{code:'ENOENT'});
       return new Acp(harnessOptions(dir,executable));
     });
   }
-  connect(p){
+  connect(p,options){
     if(p.dsh&&!p.dsh.closed||p.jobs.some(j=>j.lease?.agent_id===DSH))return dshState(p);
-    for(const s of this.sessions)if(!s.active&&!s.p.jobs.some(eligible)&&!s.p.listenerCount('dsh-session'))s.close();
-    const s=p.dsh=new Session(this,p);
-    this.sessions.add(s);notify(p);
+    const s=new Session(this,p);
+    if(!this.sessions.attach(p,s,options))return dshState(p);
+    notify(p);
     s.start().catch(e=>s.close(reason(e)));
     return dshState(p);
   }
   disconnect(p){
     if(p.dsh?.active)throw new RuntimeError('JOB_ACTIVE','请先取消正在执行的任务，或等它完成。');
-    p.dsh?.close();p.dsh=null;notify(p);return dshState(p);
+    this.sessions.disconnect(p);p.dsh=null;notify(p);return dshState(p);
   }
   async models(p,action,choice){
     const s=p.dsh;
@@ -58,7 +59,7 @@ export class StudioDsh {
         throw new RuntimeError('INVALID','桌面账号模型不可用，请检查 DeepSeek Harness 登录状态后重连。');
       }
       throw new RuntimeError('INVALID','无法读取模型选项，请刷新或重新连接。');
-    } finally {s.changing=false;notify(p);s.schedule()}
+    } finally {s.changing=false;this.sessions.trim(s);notify(p);s.schedule()}
   }
   close(){for(const s of this.sessions)s.close()}
 }
@@ -74,6 +75,7 @@ class Session {
         else if(e.job.pending_feedback?.length)this.progress('feedback');
         else if(e.job.stage||e.job.revisions?.length)this.progress('editing');
       }
+      if(e.op==='job'&&!this.active)this.manager.sessions.trim();
       this.schedule();
     };
   }
@@ -105,7 +107,9 @@ class Session {
     clearTimeout(this.timer);
     this.defaults={model:c.model,effort:c.effort};this.initial=c;
     this.models={status:c.items.length?'ready':'empty',items:c.items};
+    this.link.route='deepseek-account';
     this.elapsed=Date.now()-since;this.phase='ready';this.step=null;
+    this.manager.sessions.trim(this);
     this.p.on('event',this.onEvent);notify(this.p);this.schedule();
   }
 
@@ -164,14 +168,14 @@ class Session {
   }
   async dispatch(){
     const p=this.p;
-    if(!p.jobs.some(eligible))return;
+    if(!p.jobs.some(this.accepts))return;
     if(p.registry.get(DSH)?.active_jobs.length){
       clearTimeout(this.retry);
       this.retry=setTimeout(()=>this.schedule(),1200);
       return;
     }
     p.heartbeat({agent_id:DSH,name:'DeepSeek Harness',state:'idle',session_id:this.session},'bridge');
-    const next=p.claimNext(DSH,this.session,eligible);
+    const next=p.claimNext(DSH,this.session,this.accepts);
     if(!next)return;
     const {job,context}=next;
     // The resolved project brief already handles negation and edit scope.
@@ -230,7 +234,7 @@ class Session {
     }finally{
       clearInterval(this.keepAlive);clearTimeout(this.cancelTimer);clearTimeout(this.slow);
       this.active=null;
-      if(!this.closed){this.step=null;this.phase='ready';notify(p);this.schedule()}
+      if(!this.closed){this.step=null;this.phase='ready';this.manager.sessions.trim(this);notify(p);this.schedule()}
     }
   }
   finish(status,message){

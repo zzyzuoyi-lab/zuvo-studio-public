@@ -1,4 +1,4 @@
-import {pen,place,gradient as g,paint as c,glow,cut,cyan,white,navy,blue,ink,polygon,boxCut,tray,slash,wedge,titleRuns} from './draw.js';
+import {pen,place,partScale,gradient as g,paint as c,glow,cut,cyan,white,navy,blue,ink,polygon,boxCut,tray,slash,wedge,titleRuns} from './draw.js';
 import {landscapeParts,series} from './landscape.js';
 import {competitionParts} from './competition.js';
 import {modules} from './modules.js';
@@ -179,15 +179,62 @@ competitionParts(part);
 export const inlineOnly=new Set(['part-window-note','part-case-copy','part-case-field','part-case-title','part-case-label','part-case-close','part-prefix','part-type-pair','part-triad','part-lastword','part-divide','part-shade']);
 export const parts=Object.freeze(Object.fromEntries(Object.entries(data).filter(([name])=>!inlineOnly.has(name))));
 export const regionCount=36;
-export function buildPart(kind,id,d={}){
+export function buildPart(kind,id,d={},nested=false){
  if(!Object.hasOwn(data,kind))throw Error('未知静态组件。');
  const spec=data[kind];
  if(!d||typeof d!=='object'||Array.isArray(d))throw Error('组件需要参数对象。');
- for(const key of ['accent','ink'])if(d[key]!=null&&(typeof d[key]!=='string'||!/^[a-fA-F0-9]{6}$/.test(d[key])))throw Error('颜色需要 6 位十六进制值。');
+ for(const key of ['accent','ink','accentInk','accent2','onAccent','bg','surface','muted','faint'])if(d[key]!=null&&(typeof d[key]!=='string'||!/^[a-fA-F0-9]{6}$/.test(d[key])))throw Error('颜色需要 6 位十六进制值。');
  for(const key of ['title','value','unit','prefix','keyword'])if(d[key]!=null&&(!['string','number'].includes(typeof d[key])||String(d[key]).length>80))throw Error('文字不符合要求。');
- const p=pen(),k=(d.w??spec.w)/spec.w;
- if(!Number.isFinite(k)||k*spec.w<6||k*spec.w>1280||k*(kind==='part-case-photo'?d.h??spec.h:kind==='part-case-field'||kind==='part-case-copy'?d.height??spec.h:spec.h)>720.01)throw Error('组件尺寸超出页面。');
+ // case-photo's h already describes its editable aperture in source units.
+ const photo=kind==='part-case-photo';
+ const height=photo?d.h??spec.h:kind==='part-case-field'||kind==='part-case-copy'?d.height??spec.h:spec.h;
+ const p=pen(),k=partScale(photo?{...d,h:undefined}:d,spec.w,spec.h);
+ if(!Number.isFinite(height)||height<=0||k*spec.w<6||k*spec.w>1280.01||k*height>720.01)throw Error('组件尺寸超出页面。');
  const accents={'063':'7EFFFF','007':'00CCE2','012':'AA5728','029':'037EF3','046':'25E781','045':'96271B','073':'FFAA15','078':'0070C0','120':'27CED7','100':'27FDFB'};
  spec.builder(p,d,d.accent||accents[spec.source.slice(0,3)]||(spec.light?'166CA1':cyan),d.ink||ink(spec.bg));
- return place(p.els,id,d.x??(1280-spec.w*k)/2,d.y??(720-spec.h*k)/2,k);
+ if(!nested)applyPartColors(p.els,d);
+ return place(p.els,id,d.x??(1280-spec.w*k)/2,d.y??(720-height*k)/2,k);
+}
+
+// The original gallery is unchanged until a caller supplies a palette.
+// Recolour native paints, including nested stops and rich text. Never replace
+// images, clipping paths, text content, gradient opacity or the member IDs.
+export function applyPartColors(elements,d){
+ const {accent,ink:fg,accentInk=accent,accent2=accent,surface=accent,bg=surface}=d;
+ if(!accent&&!fg)return;
+ const swatches=new Map();
+ for(const e of elements){
+  if(e.text){
+   const original=e.color;
+   if(fg)e.color=e.role==='backing'?d.faint||original:fg;
+   if(e.runs)e.runs=e.runs.map(r=>({...r,color:(r.color===original?fg:accentInk)||r.color}));
+   if(fg&&e.textFill?.type==='stripes')e.textFill={...e.textFill,color:fg};
+   if(fg&&e.textFill?.stops)e.textFill={...e.textFill,stops:e.textFill.stops.map(s=>({...s,color:fg}))};
+   if(e.type==='text')continue;
+  }
+  if(!accent)continue;
+  if(e.type==='line')e.color=accent;
+  if(e.lineColor&&e.lineColor!=='none')e.lineColor=accent;
+  if(e.shadow)e.shadow={...e.shadow,color:accent};
+  if(e.type!=='shape'||!e.fill||e.fill==='none'||e.fill==='slide-bg')continue;
+  const paint=original=>{
+   if(original===accent||original===fg||original===bg)return original;
+   if(swatches.has(original))return swatches.get(original);
+   if(e.role==='region'||e.role==='slice'){
+    // Keep map levels, pie slices and the matching legend distinguishable.
+    const n=swatches.size,from=accent,to=accent2!==accent?accent2:(bg!==accent?bg:'FFFFFF');
+    const t=(n%5)*.2;
+    const color=[0,2,4].map(i=>Math.round((1-t)*parseInt(from.slice(i,i+2),16)+t*parseInt(to.slice(i,i+2),16)).toString(16).padStart(2,'0')).join('').toUpperCase();
+    swatches.set(original,color);
+    return color;
+   }
+   if(e.role==='paper'||e.text||e.role==='panel' && /^F[0-9A-F]F[0-9A-F]/i.test(original))return surface;
+   return accent;
+  };
+  if(typeof e.fill==='string')e.fill=paint(e.fill);
+  else if(e.fill.stops){
+   const first=e.fill.stops[0].color;
+   e.fill={...e.fill,stops:e.fill.stops.map(s=>({...s,color:s.color===first?paint(first):accent2}))};
+  }
+ }
 }

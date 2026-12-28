@@ -1,4 +1,4 @@
-import { pen,place,fit,gradient as g,paint as c,ink,cut,wedge,slash,tray } from './draw.js';
+import { pen,place,fit,partScale,gradient as g,paint as c,ink,cut,wedge,slash,tray } from './draw.js';
 import {annulus} from './figures.js';
 
 // A source record contains measured boxes, primitive classes and colour
@@ -32,7 +32,7 @@ function sketch(nodes,sample,opt){
     for(let r=0;r<n;r++)t.rect(x,y+(r+.26)*h/n,w*(r===n-1?.72:.97),Math.max(1,h/n*.44),numeric?base:fg,{opacity:numeric?.96:.65,role:'line',...props});
    }
   }else if(kind==='photo'){
-   t.rect(x,y,w,h,g(145,c(base,.5),c('31537A',.78)),{role:'window',lineColor:base,lineWidth:1,...props});
+   t.rect(x,y,w,h,g(145,c(base,.5),c(opt.accent2||opt.accent||'31537A',.78)),{role:'window',lineColor:base,lineWidth:1,...props});
    t.shape(x,y,w,h,'M0 1000 L0 833 L355 386 L570 679 L730 512 L1000 850 L1000 1000 Z',fg,{opacity:.35,...props});
   }else if(kind==='plot'){
    for(let i=0;i<4;i++)t.rect(x+i*w/4,y+h*(.6-.15*i),w*.2,h*(.4+.15*i),base,{role:'bar'});
@@ -60,8 +60,9 @@ export function fromPage(sample,id,opts={},full=false){
  }
  const {x,y,k}=fit(els,1280,720,20);
  const originalWidth=Math.max(...els.map(e=>e.x+e.w))-Math.min(...els.map(e=>e.x));
- const scale=Math.min(k,(opts.w??Math.min(850,Math.max(300,originalWidth)))/Math.max(1,originalWidth));
- if(!Number.isFinite(scale)||scale<=0)throw Error('需要正宽度。');
+ const originalHeight=Math.max(...els.map(e=>e.y+e.h))-Math.min(...els.map(e=>e.y));
+ const size=opts.w==null&&opts.h==null&&opts.scale==null?{w:Math.min(850,Math.max(300,originalWidth))}:opts;
+ const scale=Math.min(k,partScale(size,Math.max(1,originalWidth),Math.max(1,originalHeight)));
  const dx=opts.x==null?640+(x-640)*scale/k:opts.x-scale*Math.min(...els.map(e=>e.x));
  const dy=opts.y==null?360+(y-360)*scale/k:opts.y-scale*Math.min(...els.map(e=>e.y));
  return place(els,id,dx,dy,scale);

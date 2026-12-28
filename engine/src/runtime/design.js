@@ -133,14 +133,14 @@ export class DesignPlans {
     }
     const plan = this.get(planId);
     if (!plan) throw new RuntimeError('NOT_FOUND', `design plan ${planId} not found`);
-    if (plan.status !== 'open') throw new RuntimeError('PLAN_CLOSED', `design plan ${planId} is ${plan.status}; make a new plan for new design work`);
     if (plan.agent_id !== agentId) throw new RuntimeError('FORBIDDEN', `design plan ${planId} belongs to ${plan.agent_id}`);
+    if (plan.status !== 'open') throw new RuntimeError('PLAN_CLOSED', `design plan ${planId} is ${plan.status}; make a new plan for new design work`);
     return plan;
   }
   touch(plan, res) {
     // Record only slides added through this plan. Existing and manually
     // authored slides must never acquire a new default color requirement.
-    const created=plan.task==='new_deck' && !plan.job_id ? new Set(plan.created_slides) : null;
+    const created=plan.task==='new_deck' ? new Set(plan.created_slides) : null;
     const s = new Set(plan.touched.slides), e = new Set(plan.touched.elements);
     for (const ev of res.events) {
       if (ev.op==='add_slide')created?.add(ev.slide_id);
@@ -151,18 +151,31 @@ export class DesignPlans {
     }
     if(created)plan.created_slides=[...created];
     plan.touched = { slides: [...s].slice(-MAX_TOUCHED), elements: [...e].slice(-MAX_TOUCHED) };
-    // A previous receipt is no longer proof about changed pages.
+    plan.revisions.push(res.revision);
+    this.invalidate(res, true);
+  }
+
+  // Human edits, undo and edits under another plan can change the same page.
+  // Closed receipts are historical records, never invalidate or rewrite them.
+  invalidate(res, save = false) {
     const changed = new Set(res.events.map(e => e.slide_id).filter(Boolean));
     const changedIds = new Set(res.events.map(e => e.element_id).filter(Boolean));
-    for (const app of plan.applications) {
-      if (app.slide_ids.some(id => changed.has(id)) || app.element_ids.some(id => changedIds.has(id))) {
+    const theme = res.events.some(e => e.op === 'set_deck');
+    for (const plan of this.plans) {
+      if (plan.status !== 'open') continue;
+      for (const app of plan.applications) {
+        if (!app.verify || !(theme || app.slide_ids.some(id => changed.has(id)) ||
+              app.element_ids.some(id => {
+                const hit = findElement(res.deck, id);
+                return changedIds.has(id) || !hit || changed.has(hit.slide.id);
+              }))) continue;
         app.verified = false;
         app.state = 'applied';
         delete app.verify;
+        save = true;
       }
     }
-    plan.revisions.push(res.revision);
-    this._save();
+    if (save) this._save();
   }
 
   recordUse(deck, { plan_id, recipe_id, slide_ids = [], element_ids = [], note = '', agent_id }, replayedTemplate = null) {
@@ -189,9 +202,11 @@ export class DesignPlans {
     return app;
   }
 
-  verify(deck, { plan_id, agent_id }, { assetExists } = {}) {
-    const plan = this._open(plan_id, agent_id);
-    const issues = validateDeck(deck, { assetExists }).issues.filter((i) => i.level === 'error');
+  verify(deck, { plan_id, agent_id }, { assetExists, layout, persist = true } = {}) {
+    const original = this.owned(plan_id, agent_id);
+    const readOnly = !persist || original.status === 'closed';
+    const plan = readOnly ? structuredClone(original) : original;
+    const issues = (layout ?? validateDeck(deck, { assetExists }).issues).filter((i) => i.level === 'error');
     for (const app of plan.applications) {
       const reasons = [];
       if (app.recipe_id.startsWith('community.') && (!app.template_id
@@ -199,6 +214,8 @@ export class DesignPlans {
         || templateResult(deck,app.slide_ids,app.element_ids)!==app.binding)) {
         reasons.push('模板版本、对象层级或参数已改变，需重新应用并检验。');
       }
+      const gone = app.slide_ids.filter((id) => !findSlide(deck, id));
+      if (gone.length) reasons.push(`slides gone: ${gone.join(', ')}`);
       const missing = app.element_ids.filter((id) => !findElement(deck, id));
       if (missing.length) reasons.push(`elements gone: ${missing.join(', ')}`);
       const slides = new Set([...app.slide_ids, ...app.element_ids.map((id) => findElement(deck, id)?.slide.id).filter(Boolean)]);
@@ -217,10 +234,10 @@ export class DesignPlans {
       }
       app.verified = !reasons.length;
       app.state = app.verified ? 'verified' : 'unverified';
-      app.verify = { at: new Date().toISOString(), reasons };
+      app.verify = { at: new Date().toISOString(), revision: deck.revision, reasons };
     }
-    this._save();
-    return this.receipt(plan);
+    if (!readOnly) this._save();
+    return { ...this.receipt(plan), verified_revision: deck.revision, ...(readOnly ? { read_only: true } : {}) };
   }
 
   /** Closing needs at least one applied recipe. Unverified uses are allowed but stay marked. */
@@ -250,10 +267,14 @@ export class DesignPlans {
       revisions: plan.revisions,
     };
   }
-  _open(plan_id, agent_id) {
+  owned(plan_id, agent_id) {
     const plan = this.get(plan_id);
     if (!plan) throw new RuntimeError('NOT_FOUND', `design plan ${plan_id} not found`);
-    if (agent_id && plan.agent_id !== agent_id) throw new RuntimeError('FORBIDDEN', `design plan ${plan_id} belongs to ${plan.agent_id}`);
+    if (!agent_id || plan.agent_id !== agent_id) throw new RuntimeError('FORBIDDEN', `design plan ${plan_id} belongs to ${plan.agent_id}`);
+    return plan;
+  }
+  _open(plan_id, agent_id) {
+    const plan = this.owned(plan_id, agent_id);
     if (plan.status !== 'open') throw new RuntimeError('PLAN_CLOSED', `design plan ${plan_id} is ${plan.status}`);
     return plan;
   }

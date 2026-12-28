@@ -64,9 +64,34 @@ export async function copyOnly() {
 // the authenticated Studio service. Its SSE state is shared by all open tabs.
 export function receiveConnection(state,provider = S.provider) {
   S.sessions[provider] = state;
-  if(provider!==S.provider)return;
+  if(provider!==S.provider){invalidate('route');return;}
   if (state?.listening || ['ready','working'].includes(state?.phase)) S.waking = '';
   invalidate('top', 'route', 'composer', 'feed');
+}
+
+// Keep only project/provider identifiers while switching. The new project
+// receives its own session and state from the server, never the previous UI's.
+export function connectionSource(){
+  const providers=['codex','dsh'].filter(p=>S.sessions[p]?.switchable && !S.sessions[p].listening);
+  return {from:S.projectId,providers,preferred:providers.includes(S.provider)?S.provider:null};
+}
+
+export async function inheritConnections(source,current){
+  const target=S.projectId;
+  if(!source || source.from===target)return;
+  await Promise.all(source.providers.map(async provider=>{
+    const before=S.sessions[provider];
+    if(!before || before.phase!=='off' || before.listening)return;
+    try{
+      const state=await api('/projects/'+encodeURIComponent(target)+'/'+provider+'-session',{
+        method:'POST',headers:{'x-zppt-client':'studio'},
+        body:JSON.stringify({action:'inherit',from:source.from})
+      });
+      if(current() && S.sessions[provider]===before)receiveConnection(state,provider);
+    }catch{
+      if(current())toast('未能恢复 '+(provider==='codex'?'Codex':'DeepSeek')+' 连接，请在当前作品中重试。',{kind:'err'});
+    }
+  }));
 }
 
 export async function changeConnection(action) {
@@ -109,7 +134,8 @@ export function renderConnection(ts) {
   const { phase, listening } = S.connection;
   const kind = S.connected ? ts.kind : 'linking';
   const waiting = S.jobs.filter(j => ['blocked', 'assigned', 'queued'].includes(j.status) && j.routing?.target_agent_id === ts.id).length;
-  const key = [S.projectId, S.provider, kind, phase, listening, waiting, ts.note, S.connection.step, ts.detail].join('|');
+  const parked=Math.min(waiting,S.connection.parked||0);
+  const key = [S.projectId, S.provider, kind, phase, listening, waiting, parked, ts.note, S.connection.step, ts.detail].join('|');
   if (status.dataset.key === key) return;
   status.dataset.key = key;
   const wasFocused = status.contains(document.activeElement) || more.contains(document.activeElement);
@@ -121,7 +147,8 @@ export function renderConnection(ts) {
   const canConnect = ['offline','error','manual'].includes(kind);
   const signIn=!dsh && S.connection.error==='login';
   const caption = signIn ? '登录 Codex' : kind === 'offline' ? '连接 ' + agent : kind === 'manual' ? '站内连接' : '重试';
-  const desc = canConnect && waiting ? `连接后将按顺序处理 ${waiting} 项已提交的任务。` : '';
+  const desc = canConnect && waiting ? `连接后将按顺序处理 ${waiting} 项已提交的任务。`
+    : parked ? `切换前的 ${parked} 项任务没有自动启动。需要处理时请重新指定助手。` : '';
   const noteText = S.connected ? [ts.note, desc].filter(Boolean).join(' ') : '连接恢复后会自动同步任务。';
   box.dataset.state = !dsh && ready && !external && !['edited','responded'].includes(S.connection.health?.state)
     ? S.connection.health?.state || 'local' : kind;

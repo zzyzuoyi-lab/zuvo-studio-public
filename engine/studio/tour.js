@@ -8,6 +8,7 @@
 import { S, $, esc, MOD, view, curSlide, api, toast } from './core.js';
 import * as A from './actions.js';
 import { isBackdrop } from './select.js';
+import { onboardingItem, startOnboarding } from './onboarding.js';
 
 const KEY = 'zppt.tours';
 const hooks = { switchProject: null, setTab: null };
@@ -175,7 +176,7 @@ export function tourStatus(id) {
 }
 
 // ---------------------------------------------------------------- engine
-let run = null; // { tour, i, ctx, skipped:Set, okAt, timer, raf }
+let run = null, intro = null;
 const events = [];
 const note = (kind, detail = {}) => { events.push({ kind, detail, at: Date.now() }); if (events.length > 50) events.shift(); };
 addEventListener('zppt:marquee', (e) => note('marquee', e.detail));
@@ -189,9 +190,16 @@ const spot = document.createElement('div'); spot.className = 'tour-spot';
 const card = document.createElement('div'); card.className = 'tour-card'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-live', 'polite');
 document.body.append(spot, card);
 
-export const activeTour = () => (run ? { id: run.tour.id, step: run.i, total: run.tour.steps.length } : null);
+export const activeTour = () => intro?.status() || (run ? { id: run.tour.id, step: run.i, total: run.tour.steps.length } : null);
 
-export async function startTour(id, { fromStep = 0, where = null } = {}) {
+export async function startTour(id, { fromStep = 0, where = null, automatic = false } = {}) {
+  if (id === 'onboarding') {
+    if (!S.store) return;
+    stopTour({keep:true});
+    intro = startOnboarding({card,spot,fromStep,automatic,placeTarget,setTab:hooks.setTab,stop:stopTour,
+      saved:progress().onboarding,save:patch=>saveProgress('onboarding',patch)});
+    return;
+  }
   const tour = TOURS.find((t) => t.id === id); if (!tour) return;
   stopTour({ keep: true });
   if (tour.practice && !inPractice() && where == null) return askWhere(tour, fromStep);
@@ -273,6 +281,7 @@ function finish() {
 }
 
 export function stopTour({ keep = false } = {}) {
+  if (intro) { intro.destroy(); intro=null; }
   if (run) { clearTimeout(run.timer); if (!keep) saveProgress(run.tour.id, { step: run.i, done: false, skipped: [...run.skipped] }); }
   run = null;
   spot.classList.remove('on'); card.className = 'tour-card'; card.innerHTML = '';
@@ -303,15 +312,20 @@ function draw() {
 
 // Follow the live control every tick: window resize, scrolling, panel toggles and canvas zoom/pan.
 function place() {
+  if (intro) { intro.place(); return; }
   if (!run || !card.classList.contains('on') || card.classList.contains('center')) return;
   const step = run.tour.steps[run.i];
   let t = null; try { t = step.target(run.ctx); } catch { t = null; }
+  placeTarget(t,step.lost);
+}
+
+function placeTarget(t,lostMessage) {
   const r = !t ? null : t.getBoundingClientRect ? t.getBoundingClientRect() : t;
   const visible = r && r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
   const lost = card.querySelector('.tour-lost');
   if (!visible) {
     spot.classList.remove('on');
-    if (lost) { lost.hidden = false; lost.textContent = step.lost || (q('#panel')?.classList.contains('collapsed') ? `要用的控件在右侧面板里。按 ${MOD} \\ 展开面板。` : '要找的控件现在不在屏幕上。'); }
+    if (lost) { lost.hidden = false; lost.textContent = lostMessage || (q('#panel')?.classList.contains('collapsed') ? `要用的控件在右侧面板里。按 ${MOD} \\ 展开面板。` : '要找的控件现在不在屏幕上。'); }
     Object.assign(card.style, { left: `${Math.round(innerWidth / 2 - card.offsetWidth / 2)}px`, top: `${Math.round(innerHeight / 2 - card.offsetHeight / 2)}px` });
     card.dataset.target = '';
     return;
@@ -337,7 +351,7 @@ addEventListener('resize', () => place());
 
 // Tutorial list for the help sheet.
 export function toursHtml() {
-  return `<div class="tour-list">${TOURS.map((t) => {
+  return onboardingItem(tourStatus('onboarding')) + `<div class="tour-list">${TOURS.map((t) => {
     const st = tourStatus(t.id);
     const act = st.kind === 'paused' ? `<button class="btn sm" data-tour="${t.id}" data-from="${st.step}">继续</button><button class="btn ghost sm" data-tour="${t.id}" data-from="0">重来</button>`
       : `<button class="btn sm" data-tour="${t.id}" data-from="0">${st.kind === 'done' ? '再做一遍' : '开始'}</button>`;

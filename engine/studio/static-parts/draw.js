@@ -39,11 +39,26 @@ export function place(els,id,x,y,scale=1){
  if(![x,y,scale].every(Number.isFinite)||scale<.02||scale>12)throw Error('组件位置或缩放无效。');
  return els.map((e,j)=>{
    const a={...e,id:id+'_'+(j+1),group:id,x:dec(x+e.x*scale),y:dec(y+e.y*scale),w:Math.max(.1,dec(e.w*scale)),h:Math.max(.1,dec(e.h*scale))};
-   for(const k of ['fontSize','width','radius','lineWidth','letterSpacing'])if(e[k]!=null)a[k]=dec(k==='fontSize'?clamp(e[k]*scale,4,400):e[k]*scale);
+   for(const k of ['fontSize','width','radius','lineWidth','letterSpacing','padding','softEdge','blur','depth']){
+     if(e[k]==null)continue;
+     const px=dec(e[k]*scale);
+     a[k]=k==='fontSize'?clamp(px,4,400):k==='softEdge'?clamp(px,1,134):
+       k==='letterSpacing'?clamp(px,-12,100):k==='depth'||k==='blur'?clamp(px,0,100):px;
+   }
+   if(e.textOutline)a.textOutline={...e.textOutline,width:clamp(dec(e.textOutline.width*scale),.01,24)};
    if(a.runs)a.runs=a.runs.map(r=>r.fontSize?{...r,fontSize:clamp(dec(r.fontSize*scale),4,400)}:r);
    if(a.shadow)a.shadow={...e.shadow,blur:clamp(e.shadow.blur*scale,0,200),distance:clamp(e.shadow.distance*scale,0,200)};
    return a;
  });
+}
+// Width and height describe a bounding box. Scale uniformly so a circle,
+// its label and its border keep the same proportions at every size.
+export function partScale(d,w,h){
+ for(const key of ['w','h','scale'])if(d[key]!=null&&(!Number.isFinite(d[key])||d[key]<=0))
+   throw Error('组件尺寸和缩放必须为正数。');
+ if(d.scale!=null && (d.w!=null||d.h!=null))throw Error('请用 scale 或 w、h 指定组件大小。');
+ if(d.w==null&&d.h==null)return d.scale??1;
+ return Math.min((d.w??Infinity)/w,(d.h??Infinity)/h);
 }
 export function fit(els,maxW,maxH,padding=0){
  const x=Math.min(...els.map(e=>e.x)),y=Math.min(...els.map(e=>e.y));

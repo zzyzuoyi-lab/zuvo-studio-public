@@ -1,9 +1,9 @@
 // 使用指南: how the Studio works, in the order people use it. Opened from the help
 // button, the empty feed, and once on first run.
-import { S, $, esc, MOD, openSheet, toast } from './core.js';
+import { S, $, esc, MOD, openSheet } from './core.js';
 import * as A from './actions.js';
 import { pickPptx } from './importer.js';
-import { toursHtml, bindTourList } from './tour.js';
+import { activeTour, startTour, stopTour, toursHtml, bindTourList } from './tour.js';
 
 const STEPS = (agent) => [
   ['准备一份演示文稿', `可以新建项目，或将 PPTX、HTML 拖到画布上导入。HTML 支持静态排版和内嵌图片，不运行网页脚本。导入后可继续编辑、交给 Agent 优化或导出为 PPTX。原文件保留。`],
@@ -14,11 +14,12 @@ const STEPS = (agent) => [
 ];
 
 export function guideSheet({ onShortcuts } = {}) {
+  if (activeTour()?.id==='onboarding') stopTour();
   const agent = A.fixedTarget()?.name || 'Agent';
   const ts = A.targetStatus();
   const conn = !ts ? '' : ['listening', 'working', 'idle'].includes(ts.kind)
     ? `<p class="guide-conn ok">${esc(ts.label)}。</p>`
-    : S.connection ? '<p class="guide-conn">在输入框上方选择 Codex 或 DeepSeek Harness，点击连接后直接提交任务。切换助手只影响之后发送的要求。</p>'
+    : S.connection ? '<p class="guide-conn">在右侧顶部选择助手。点击连接可检查本机 CLI。WorkBuddy 可使用桌面版内置命令。发送后先预览提案，再决定是否应用。</p>'
     : `<p class="guide-conn">${esc(agent)} 现在没连接。任务会先排队；点右侧的「打开 ${esc(agent)} 并复制指令」，在 ${esc(agent)} 里按 Enter，它就会开始接手。</p>`;
   const { host, close } = openSheet(`<h2>使用指南</h2>
     <h3 class="guide-h">跟着点一遍</h3>
@@ -35,12 +36,28 @@ export function guideSheet({ onShortcuts } = {}) {
   try { localStorage.setItem('zppt.guide.seen', '1'); } catch { /* private mode */ }
 }
 
-// First run: one quiet offer, never a modal on top of someone's work.
-export function offerGuideOnce(opts) {
-  let seen = false;
-  try { seen = localStorage.getItem('zppt.guide.seen') === '1'; } catch { seen = true; }
-  if (seen) return;
-  try { localStorage.setItem('zppt.guide.seen', '1'); } catch { /* private mode */ }
-  setTimeout(() => toast('第一次使用？跟着点一遍核心功能，每个只要几步', { action: { label: '选一个教程', fn: () => guideSheet(opts) }, ms: 12000 }), 800);
+// Start only on an idle editor. Never open a second overlay on an import,
+// replace a sheet or interrupt someone who started typing during startup.
+let pending;
+export function offerGuideOnce() {
+  pending?.abort();
+  const project = S.projectId;
+  if (!project || !S.store) return;
+  try { if (localStorage.getItem('zppt.guide.seen') === '1') return; } catch { return; }
+  const idle=pending=new AbortController();
+  const cancel=()=>idle.abort();
+  for(const event of ['pointerdown','keydown','input'])window.addEventListener(event,cancel,{capture:true,signal:idle.signal});
+  const timer=setTimeout(()=>{
+    cancel();
+    if (project!==S.projectId || !S.store || activeTour() || $('#sheet.on, #menu.on, .inline-editor') ||
+        document.activeElement?.matches('#app input,#app textarea,#app [contenteditable]') || S.store.pending.length ||
+        S.jobs.some(j=>['claimed','running'].includes(j.status))) return;
+    try {
+      if (localStorage.getItem('zppt.guide.seen') === '1') return;
+      localStorage.setItem('zppt.guide.seen','1');
+    } catch { return; }
+    startTour('onboarding',{automatic:true});
+  },520);
+  idle.signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
 }
 

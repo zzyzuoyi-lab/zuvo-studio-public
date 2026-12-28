@@ -299,7 +299,7 @@ export class TemplateLibrary {
     for(const f of files.values()){
       check(project.addAsset(f.name,Buffer.from(f.data,'base64'))===f.src,'素材指纹不一致');
     }
-    const res=project.apply(batch,{maxOps:MAX_OPS});
+    const res=project.apply(batch,{maxOps:MAX_OPS,templateInsert:!agent});
     let receipt=null;
     if(withRecipe){
       project.recordRecipeUse({plan_id:batch.plan_id,recipe_id:installed,slide_ids:slides,

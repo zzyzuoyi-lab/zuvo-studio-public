@@ -3,6 +3,8 @@
 import { pageCommand } from './page-command.js';
 import { filmOps, filmSetup } from './film.js';
 import { confirmPage, propose } from './review.js';
+import {cliLabel} from './connectors.js';
+import { cliProviders, isCli, usesReview } from './cli.js';
 import { taskImages } from './image-generation.js';
 import { S, esc, openSheet, TOKEN, api, view, curSlide, slideIndex, invalidate, toast, uid, clamp } from './core.js';
 
@@ -162,10 +164,13 @@ export const undo = () => history('undo');
 export const redo = () => history('redo');
 
 // ---------------------------------------------------------------- agent
-// 0.1 Beta: the server names one agent for the Studio (Codex). Every instruction goes to it
-// as a manual job; when it is not connected the job waits ("blocked"), never goes elsewhere.
+// The built-in picker can also target one-shot proposals. External fixed
+// routes always stay with the server's named agent.
+export const directTarget = id => ['codex','deepseek-harness','api-agent'].includes(id) || isCli(id);
 export function fixedTarget() {
   const id = S.studio?.target_agent_id;
+  if (isCli(S.provider) && S.sessions[S.provider] && ['codex','deepseek-harness'].includes(id))
+    return {id:S.provider,name:cliProviders[S.provider].name};
   if (S.provider === 'api' && S.sessions.api && ['codex','deepseek-harness'].includes(id)) return {id:'api-agent',name:'API'};
   if (S.sessions.dsh && ['codex','deepseek-harness'].includes(id)) return S.provider==='dsh'
     ? { id:'deepseek-harness', name:'DeepSeek Harness' } : { id:'codex',name:'Codex' };
@@ -180,10 +185,14 @@ export function targetStatus() {
   const sk = a?.skills?.find((s) => s.name === 'zuoyi-ppt');
   const outdated = sk?.status === 'outdated' ? `${t.name} 的 Skill 是 ${sk.version}，需要更新：运行 Install-Zuoyi-PPT.bat，再重启 ${t.name}。` : '';
   // A desktop session in another project is not a listener for this deck.
-  if (['codex','deepseek-harness','api-agent'].includes(t.id) && S.connection) {
+  if (directTarget(t.id) && S.connection) {
     const { phase, listening, error } = S.connection;
     const job = S.jobs.some(j => ['claimed', 'running'].includes(j.status) && j.claimed_by === t.id);
     const status = (kind, label, note = '') => ({ ...t, kind, label: t.name + ' ' + label, detail: label, note, warn: kind === 'error' });
+    if (isCli(t.id)) {
+      const kind=phase==='ready'?(S.connection.connected?'listening':'manual'):phase==='working'?'working':phase==='error'?'error':'connecting';
+      return status(kind,cliLabel(S.connection));
+    }
     if (phase === 'working') {
       const steps = { waiting: '等待响应', slow: '仍在等待', thinking: '分析要求', reading: '读取文稿', editing: '正在改', checking: '检查页面', settling: '正在收尾', retry: '重试请求', feedback: '有补充要求' };
       const help = { retry: (S.connection.health?.note || '正在重试模型请求。') + ' · ' + (S.connection.retries || 1) + '/3', slow: '响应比平时慢，可以继续等或取消本次任务。' };
@@ -292,8 +301,8 @@ export async function sendInstruction(text, { steer = false, attachments = [], r
       }
     });
   }
-  if (provider === 'api') {
-    if (steer) {toast('API 模式暂不支持插话。',{kind:'err'});return false;}
+  if (usesReview(provider)) {
+    if (steer) {toast('提案模式暂不支持插话。',{kind:'err'});return false;}
     return propose(text || '请根据附件提炼内容并生成可编辑的演示稿。',sc,attachments,reference,images);
   }
   const where = sc.kind === 'deck' ? { scope_kind: 'deck' }
@@ -312,7 +321,7 @@ export async function cancelJob(id) { try { await api(`/projects/${S.projectId}/
 export function activeJobs() { return S.jobs.filter((j) => ['queued', 'assigned', 'blocked', 'claimed', 'running', 'needs_input'].includes(j.status)); }
 export function agentOnline() {
   const t = fixedTarget();
-  if (['codex','deepseek-harness','api-agent'].includes(t?.id) && S.connection) {
+  if (directTarget(t?.id) && S.connection) {
     const status = targetStatus();
     const any = S.connected && ['listening', 'working'].includes(status.kind) ? t : null;
     return { working: status.kind === 'working' && any, listening: status.kind === 'listening' && any, any };

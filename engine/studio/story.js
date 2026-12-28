@@ -5,6 +5,7 @@ import {effectiveScope,select,setScope} from './actions.js';
 import {I} from './icons.js';
 import {familyOf} from './fonts.js';
 import {taskImages} from './image-generation.js';
+import {usesReview} from './cli.js';
 
 const poster=id=>'/api/showcase/'+id+'.jpg?token='+encodeURIComponent(TOKEN);
 const defaults={theme:'',copy:'',media:'online'};
@@ -76,7 +77,7 @@ export function storyEditor({initial,library,send}){
   const {theme='',copy='',media='online',target='keep',note:originalNote,...choice}=source;
   let ref=choice.recipe_id?choice:null;
   let items=[],last='',raf=0,timer=0,generation=0,suggestion=null;
-  const isApi=S.provider==='api';
+  const isApi=usesReview(S.provider);
   const images=taskImages(null,effectiveScope());
   const {host,close}=openSheet(`<div class="story-editor">
     <header><div><h2>用内容编排动画</h2><select id="storyScope" aria-label="编辑范围">
@@ -92,7 +93,7 @@ export function storyEditor({initial,library,send}){
       <div class="story-counter"><span>保留原文和数字</span><output></output></div>
       <label>补充要求<textarea id="storyNote" rows="2" placeholder="受众、氛围、出场顺序，或希望保留的部分">${esc(originalNote??input.value)}</textarea></label>
       <fieldset><legend>主图来源</legend>
-      ${isApi&&!images?'<p>API 模式使用已授权的图片附件。可先回输入框添加图片。</p>':
+      ${isApi&&!images?'<p>提案模式使用已授权的图片附件。可先回输入框添加图片。</p>':
       `<label><input type="radio" name="media" value="online" ${media==='local'?'':'checked'}>${isApi?'使用附件或所选生图模型':images?'联网找图或由 Agent 生图':'联网找图'}</label>
       <label><input type="radio" name="media" value="local" ${media==='local'?'checked':''}>仅使用已有素材</label>`}
       </fieldset>

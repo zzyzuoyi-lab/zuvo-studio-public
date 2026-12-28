@@ -83,5 +83,5 @@ export function themeFor(id) {
   // the direction's type system as theme roles (named faces such as "Segoe UI Light" become family + weight)
   const role = (name, bold) => { const p = parseFace(name, bold); return { face: p.fontFace, weight: p.fontWeight || (bold ? 700 : 400) }; };
   const type = { heading: role(d.f.displayCJK, d.displayBold), body: role(d.f.text), numeral: role(d.f.numeral, d.displayBold), caption: role(d.f.text) };
-  return { fontFace: d.f.text, type, colors: { primary: d.c.accent2, accent: d.c.accent, text: d.c.ink, muted: d.c.muted, background: d.c.bg } };
+  return { fontFace: d.f.text, type, colors: { ...d.c, primary: d.c.accent2, text: d.c.ink, background: d.c.bg } };
 }

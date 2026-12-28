@@ -2,7 +2,7 @@ import {promises as fs} from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import {findChrome} from './screenshot.js';
-import {withPage} from './print-browser.js';
+import {settlePage,withPage} from './print-browser.js';
 import {scenarioRuntime, scenarioConfig,isDeparture} from '../../studio/scenario.js';
 
 // Flatten only the initial face of the instrument for ordinary PowerPoint.
@@ -23,13 +23,13 @@ export async function controlShots(deck) {
         await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1.5,mobile:false});
         const init=el.scenario?'renderScenario':'renderDeparture';
         const arg=el.scenario?scenarioConfig(el.scenario):el.text;
-        const r=await call('Runtime.evaluate',{awaitPromise:true,expression:`(async()=>{
+        const r=await call('Runtime.evaluate',{expression:`(()=>{
           document.body.style.cssText="margin:0;width:100vw;height:100vh;overflow:hidden";
           ${scenarioRuntime()}
           ${init}(document.body,${JSON.stringify(arg)},false);
-          await document.fonts.ready; await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-        })()`});
+        })()`},'page');
         if(r.exceptionDetails)throw Error('交互组件封面未能绘制。');
+        await settlePage(call);
         const {data}=await call('Page.captureScreenshot',{format:'png',fromSurface:true});
         images.set(el.id,'image/png;base64,'+data);
       }

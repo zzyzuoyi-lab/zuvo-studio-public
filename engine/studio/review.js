@@ -1,11 +1,16 @@
 import { post, providerFields, bindCatalog } from './api-fields.js';
-import { $, S, esc, view, assetUrl, openSheet, invalidate, toast } from './core.js';
+import { $, S, api, esc, view, assetUrl, openSheet, invalidate, toast } from './core.js';
+import {beginTurn,chatOnly} from './cli-thread.js';
+import {cliPost,cliRejected,loginCli,renderCli as drawCli} from './connectors.js';
+import { cliProviders,isCli } from './cli.js';
+import {translate} from './locale.js';
 import { newCache, reconcile } from './reconcile.js';
 
 let credentials, controller, cancelSettings;
 export function resetApi() {
   cancelSettings?.();
   controller?.abort();
+  controller=null;
   credentials = null;
   S.sessions.api = {phase:'off'};
 }
@@ -45,8 +50,8 @@ export function confirmPage(command, onConfirm) {
   });
 }
 
-function apiState(value) {
-  S.sessions.api = value;
+function apiState(value,provider='api') {
+  S.sessions[provider] = value;
   invalidate('top','route','composer','feed');
 }
 export function apiSettings() {
@@ -80,17 +85,25 @@ export function apiSettings() {
 export function renderApi() {
   const busy = !!controller;
   const status = $('#routeStatus');
-  delete status.dataset.key;
+  // Background discovery for another assistant must not replace a focused
+  // API key button or interrupt a pointer click.
+  const key=JSON.stringify(['api',S.projectId,busy,credentials?.model,credentials?new URL(credentials.base).host:null]);
+  if(status.dataset.key===key)return;
+  status.dataset.key=key;
+  status.title='';
   $('#codexModels').hidden = $('#wakeBar').hidden = true;
   $('#routeNote').hidden = true;
+  $('#codexDock').dataset.provider='api';
   $('#codexDock').dataset.state = busy ? 'working' : credentials ? 'listening' : 'offline';
   status.className='route-status cx-status api-status';
   status.innerHTML = `<span class="cx-info"><b>${esc(credentials?.model || 'API Key')}</b><small>${busy ? '生成提案中' : credentials ? esc(new URL(credentials.base).host) + ' · 已验证' : '兼容 Chat Completions'}</small></span>
-    <button class="btn sm" id="configApi" type="button">${busy ? '取消' : credentials ? '更换' : '连接'}</button>
+    <button class="btn sm${!busy&&!credentials?' cx-primary':''}" id="configApi" type="button">${busy ? '取消' : credentials ? '更换' : '连接'}</button>
     ${!busy && credentials ? '<button type="button" class="btn sm ghost" id="forgetApi">断开</button>' : ''}`;
   $('#configApi').onclick=()=>busy ? controller?.abort() : apiSettings();
   if($('#forgetApi')) $('#forgetApi').onclick=()=>{resetApi();invalidate();};
 }
+
+export function renderCli(ts){drawCli(ts,()=>controller?.abort());}
 
 function confirmSharing(recipient,count){
   return new Promise(resolve=>{
@@ -101,38 +114,63 @@ function confirmSharing(recipient,count){
   });
 }
 export async function propose(text,scope,attachments=[],reference=null,images) {
-  if (!credentials) { apiSettings(); return false; }
-  if (scope.region) { toast('API 编辑请选中具体对象或页面。',{kind:'err'}); return false; }
+  const provider=S.provider, cli=isCli(provider)?cliProviders[provider]:null;
+  if (!cli && !credentials) { apiSettings(); return false; }
+  const chat=!!cli && !reference && !attachments.length && chatOnly(text);
+  if (!chat && scope.region) { toast('请选中具体对象或页面。',{kind:'err'}); return false; }
   if (controller) return false;
-  const project=S.projectId, config=credentials;
-  if(attachments.length && !await confirmSharing(new URL(config.base).host,attachments.length))return false;
-  if (S.projectId!==project || credentials!==config)return false;
+  const project=S.projectId, config=cli?null:credentials, revision=view().revision;
+  const submit=cli ? cliPost.bind(null,provider) : post;
+  if(attachments.length && !await confirmSharing(cli?translate(cli.name):new URL(config.base).host,attachments.length))return false;
+  if (S.projectId!==project || S.provider!==provider || (!cli && credentials!==config))return false;
+  const previous=S.connection;
+  const show=cli?beginTurn(text,chat):()=>{};
+  let responded=false,rejected=null,failed=null;
   const task=controller=new AbortController();
-  apiState({phase:'working',step:'thinking'});
+  apiState({...previous,phase:'working',step:chat?'chat':'thinking'},provider);
   try {
-    const result=await post(project,{...credentials,action:'propose',instruction:text,animation_brief:reference,
-      image_generation:images,scope,revision:view().revision,attachments,share:!!attachments.length},task.signal);
-    if(project!==S.projectId || task.signal.aborted)return false;
-    if(!result.id){toast(result.summary || '没有可应用的修改。',{ms:8000});return false;}
-    return await reviewPlan(project,result);
+    const result=await submit(project,chat?{action:'chat',instruction:text}:{...config,action:'propose',instruction:text,animation_brief:reference,
+      image_generation:cli?undefined:images,scope,revision,attachments,share:!!attachments.length},task.signal);
+    if(project!==S.projectId || task.signal.aborted){show('cancelled','已取消发送');return false;}
+    responded=true;
+    if(!result.id){
+      if(cli){show('answer',result.reply||result.summary||'没有可应用的修改。');return true;}
+      toast(result.summary||'没有可应用的修改。',{ms:8000});return false;
+    }
+    show('pending','等待确认修改');
+    const applied=await reviewPlan(project,result,submit,cli?.name || 'API');
+    show('complete',applied?'已应用修改':'未应用修改');
+    return applied;
   } catch(e) {
-    if(!task.signal.aborted) toast(e.message,{kind:'err',ms:8000});
+    if(cli && !task.signal.aborted){
+      rejected=cliRejected(previous,e);
+      failed={...previous,phase:'error',connected:false,error:e.info?.cliReason==='network'?'network':'request_failed'};
+      show('failure',e.message||'发送失败');
+    }else if(cli)show('cancelled','已取消发送');
+    else if(!task.signal.aborted)toast(e.message,{kind:'err',ms:8000});
     return false;
   } finally {
-    if(controller===task) { controller=null; if(project===S.projectId)apiState({phase:credentials?'ready':'off',model:credentials?.model}); }
+    if(controller===task) {
+      controller=null;
+      if(project===S.projectId){
+        const ready={...previous,installed:true,phase:'ready',connected:true,auth:'signed_in',error:'',providerStatus:undefined};
+        apiState(cli?(responded?ready:rejected||failed||(previous?.phase==='checking'?{phase:'off'}:previous)):{phase:credentials?'ready':'off',model:credentials?.model},provider);
+        if(rejected && provider===S.provider && !$('#sheet.on'))void loginCli(provider);
+      }
+    }
   }
 }
-function reviewPlan(project,result) {
+function reviewPlan(project,result,submit,name) {
   return new Promise(resolve=>{
     let committed=false, applying=false;
-    const {host,close}=openSheet(`<div class="review proposal"><span class="eyebrow">API · ${result.ops.length} 项修改</span>
+    const {host,close}=openSheet(`<div class="review proposal"><span class="eyebrow">${name} · ${result.ops.length} 项修改</span>
       <h2>确认修改</h2><p data-user>${esc(result.summary)}</p>
       <select id="reviewPage" aria-label="查看改动页"></select>
       <div class="diff-pages"><div>修改前<div class="review-page" id="beforePage"></div></div><div>修改后<div class="review-page" id="afterPage"></div></div></div>
       <details><summary>查看全部操作</summary><pre>${esc(JSON.stringify(result.ops,null,2))}</pre></details>
       <p class="dim">仅本次提案有效，文稿有变动时需重新生成。</p>
       <div class="sheet-acts"><button class="btn" data-close autofocus>放弃</button><button class="btn primary" id="approveApi">应用修改</button></div></div>`,
-      {onClose:()=>{if(!committed&&!applying)post(project,{action:'discard',id:result.id}).catch(()=>{});if(!applying)resolve(committed);},
+      {onClose:()=>{if(!committed&&!applying)submit(project,{action:'discard',id:result.id}).catch(()=>{});if(!applying)resolve(committed);},
        onEscape:()=>applying});
     const pick=$('#reviewPage',host);
     for(const id of result.ids){
@@ -152,7 +190,7 @@ function reviewPlan(project,result) {
       try {
         await S.store.settle();
         if(project!==S.projectId)return;
-        await post(project,{action:'apply',id:result.id});
+        await submit(project,{action:'apply',id:result.id});
         committed=true; toast('修改已应用，可按 Ctrl+Z 撤销。',{kind:'ok'});
       } catch(e){toast(e.message,{kind:'err'});}
       finally{applying=false;close();}

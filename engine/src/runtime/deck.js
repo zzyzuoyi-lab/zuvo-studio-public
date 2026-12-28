@@ -13,9 +13,9 @@ import {scenarioConfig} from '../../studio/scenario.js';
 //      op semantics,
 //   5. records an inverse batch for undo.
 
-import { displayWidth } from '../export/display-type.js';
+import { textLayout } from './text-layout.js';
 import {coverStyles,titleLayout} from '../../studio/cover-type.js';
-import { pitchTable } from './delivery.js';
+import { pitchTable, paintAt } from './delivery.js';
 import { pitchReview } from '../../studio/visual-review.js';
 import { tableStyles } from '../../studio/table-style.js';
 import { parsePath } from '../../studio/path.js';
@@ -23,7 +23,7 @@ import { validModel } from '../export/model3d.js';
 import { validateNative } from '../export/office.js';
 import { transitionByKind } from '../../studio/office-transitions.js';
 import { officeByKey } from '../../studio/office-presets.js';
-import { moveOffset, MAX_MOTIONS, MAX_DELAY, MOTION_EFFECTS as MOTION_EFFECT_LIST, DIAGONALS, DRIFT_DIRECTIONS, DRIFT_DISTANCES, DRIFT_DEFAULT, DRIFT_PX, driftPx, driftDuration, motionSequence } from '../../studio/motion.js';
+import { schedule, motionClass, moveOffset, MAX_MOTIONS, MAX_DELAY, MOTION_EFFECTS as MOTION_EFFECT_LIST, DIAGONALS, DRIFT_DIRECTIONS, DRIFT_DISTANCES, DRIFT_DEFAULT, DRIFT_PX, driftPx, driftDuration, motionSequence } from '../../studio/motion.js';
 
 export const SLIDE_W = 1280; // stage units = CSS px at 96 dpi -> 13.333in
 export const SLIDE_H = 720;  //                                   -> 7.5in
@@ -77,7 +77,11 @@ export function newDeck({ id, title = 'Untitled deck' } = {}) {
     size: { w: SLIDE_W, h: SLIDE_H },
     theme: {
       fontFace: 'Microsoft YaHei',
-      colors: { primary: '1F4E79', accent: 'E07A1F', text: '1F2328', muted: '6E7781', background: 'FFFFFF' },
+      colors: {
+        primary: '1F4E79', accent2: '1F4E79', accent: 'E07A1F', accentInk: '96440A', onAccent: '1F2328',
+        text: '1F2328', ink: '1F2328', muted: '6E7781', faint: '99A2AC', line: 'D0D7DE',
+        background: 'FFFFFF', bg: 'FFFFFF', surface: 'F6F8FA', scrim: 'FFFFFF',
+      },
     },
     revision: 0,
     seq: 0,
@@ -108,6 +112,31 @@ function normColor(v, label) {
   if (v === null || v === undefined || v === 'none') return v === 'none' ? 'none' : v;
   if (typeof v !== 'string' || !COLOR_RE.test(v)) fail('INVALID_OP', `${label} must be a 6-digit hex color`, { value: v });
   return v.replace('#', '').toUpperCase();
+}
+
+// Components use the art-direction names. Imported decks and the renderer
+// use their older aliases. A partial patch must keep both sets in sync and
+// preserve the user's extra swatches. The inverse removes newly added keys.
+function patchColors(current, patch, inverse) {
+  if (!patch || typeof patch !== 'object' || Array.isArray(patch))
+    fail('INVALID_OP', 'theme.colors must be an object of named 6-digit hex colors');
+  const colors = { ...current };
+  const write = (key, value) => {
+    if (!Object.hasOwn(current, key)) inverse[key] = null;
+    if (value === null) delete colors[key];
+    else colors[key] = value;
+  };
+  for (const [key, value] of Object.entries(patch)) {
+    if (!key.trim() || key.length > 100 || ['__proto__','prototype','constructor'].includes(key) ||
+        (value !== null && (typeof value !== 'string' || !COLOR_RE.test(value))))
+      fail('INVALID_OP', 'theme.colors requires named 6-digit hex colors');
+    write(key, value === null ? null : normColor(value, key));
+  }
+  for (const [canonical, alias] of [['text','ink'],['background','bg'],['primary','accent2']]) {
+    if (patch[canonical] != null && !Object.hasOwn(patch, alias)) write(alias, colors[canonical]);
+    else if (patch[alias] != null && !Object.hasOwn(patch, canonical)) write(canonical, colors[alias]);
+  }
+  return colors;
 }
 
 export function validateImageSrc(src) {
@@ -847,6 +876,7 @@ export function applyBatch(deck, batch, { maxOps = 500 } = {}) { // maxOps: serv
             before.theme = clone(next.theme);
             for (const k of ['type', 'motion_recipe', 'direction', 'competition']) if (k in (op.props.theme || {}) && !(k in before.theme)) before.theme[k] = null; // undo clears it again
             const t = { ...op.props.theme };
+            if ('colors' in t) t.colors = patchColors(next.theme.colors, t.colors, before.theme.colors);
             if ('type' in t) t.type = sanitizeType(t.type);
             if ('competition' in t && t.competition !== true && t.competition !== null)
               fail('INVALID_OP', 'theme.competition must be true or null');
@@ -926,22 +956,28 @@ export function typographyIssues(deck) {
   if (!TEXT_ROLES.every(role => type?.[role]?.face && type[role].weight)) {
     add('TYPE_SYSTEM', '为 heading / body / numeral / caption 指定字体和字重');
   }
-  const colors = new Set(Object.values(deck.theme.colors || {}).map(v => String(v).toUpperCase()));
+  const normalized = v => String(v).replace(/^#/, '').toUpperCase();
+  const colors = new Set(Object.values(deck.theme.colors || {}).map(normalized));
   const faces = new Set();
   for (const slide of deck.slides) {
     const text = slide.elements.filter(el => el.text?.trim() && !el.locked);
-    if (text.length < 2) continue;
     const inherited = text.filter(el => el.textRole && !el.fontFace);
-    if (inherited.length < text.length / 2) add('TYPE_ROLES', '主要文字应继承主题角色，移除不必要的字体覆盖', slide);
+    if (text.length >= 2 && inherited.length < text.length / 2) add('TYPE_ROLES', '主要文字应继承主题角色，移除不必要的字体覆盖', slide);
     const body = text.filter(el => el.textRole === 'body');
     const headings = text.filter(el => el.textRole === 'heading');
-    if (body.length && (!headings.length || Math.max(...headings.map(e => e.fontSize || 18)) < 1.25 * Math.min(...body.map(e => e.fontSize || 18)))) {
+    if (text.length >= 2 && body.length && (!headings.length || Math.max(...headings.map(e => e.fontSize || 18)) < 1.25 * Math.min(...body.map(e => e.fontSize || 18)))) {
       add('TYPE_HIERARCHY', '请突出标题层级，标题建议至少为正文字号的 1.25 倍', slide);
     }
     for (const el of text) {
-      faces.add(el.fontFace || type?.[el.textRole]?.face || deck.theme.fontFace);
-      for (const run of el.runs || []) if (run.fontFace) faces.add(run.fontFace);
-      if (el.color && !colors.has(el.color.toUpperCase())) add('TYPE_COLOR', '文字颜色未列入主题色板', slide, el);
+      const runs = el.runs?.length ? el.runs.filter(r => r.text?.trim()) : [el];
+      const inks = new Set();
+      for (const run of runs) {
+        const face = run.fontFace || el.fontFace || type?.[el.textRole]?.face || deck.theme.fontFace;
+        if (face) faces.add(face.toLowerCase());
+        const color = run.color || el.color;
+        if (!el.textFill && color && !colors.has(normalized(color))) inks.add(normalized(color));
+      }
+      if (inks.size) add('TYPE_COLOR', '文字颜色未列入主题色板（#' + [...inks].join('、#') + '）', slide, el);
     }
   }
   if (faces.size > 3) add('TYPE_FAMILIES', '请将字体组合控制在三个家族以内');
@@ -958,11 +994,22 @@ export function contrastRatio(a, b) {
   const [l1, l2] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (l1 + 0.05) / (l2 + 0.05);
 }
-// What is visually behind element i: its own fill, else the topmost filled
-// shape underneath that contains its centre, else the slide background.
+// Only discard a temporary mask if its exit has finished by the end of the
+// text's automatic entrance. Never presume a click or a later reveal occurred.
+function exitedBeforeReading(slide,mask,text){
+  if(!mask.motion||!text.motion||!motionList(mask).some(m=>motionClass(m.effect)==='exit'))return false;
+  const first=schedule(slide)[0];
+  if(!first||first.click)return false;
+  const appears=first.items.find(it=>it.id===text.id&&motionClass(it.effect)==='entr');
+  if(!appears)return false;
+  const done=appears.start+(appears.span??appears.duration);
+  const relevant=first.items.filter(it=>it.id===mask.id&&['entr','exit'].includes(motionClass(it.effect))&&it.start<=done);
+  const last=relevant.sort((a,b)=>b.start-a.start)[0];
+  return last&&motionClass(last.effect)==='exit'&&last.start+(last.span??last.duration)<=done;
+}
 // The colour behind an element's text: its own fill, then the filled shapes
 // under its centre, blended by their opacity, down to the slide background.
-function backdropOf(deck, slide, i) {
+export function backdropOf(deck, slide, i) {
   const el = slide.elements[i];
   const cx = el.x + el.w / 2, cy = el.y + el.h / 2;
   const layers = [];
@@ -996,10 +1043,11 @@ function backdropOf(deck, slide, i) {
   if (filled(el)) layers.push(el);
   for (let j = i - 1; j >= 0 && !(layers.length && alphaOf(layers[layers.length - 1]) >= 1 && toneOf(layers[layers.length - 1])); j--) {
     const u = slide.elements[j];
-    if(cx < u.x || cx > u.x+u.w || cy < u.y || cy > u.y+u.h)continue;
+    if(!filled(u)&&u.type!=='image'&&u.type!=='video')continue;
+    if(!paintAt(u,cx,cy)||exitedBeforeReading(slide,u,el))continue;
     // The fallback slide colour is not the pixel underneath text on a photo.
     // A solid shape above it still gives a known backdrop and stops the loop.
-    if((u.type==='image'||u.type==='video') && (u.opacity??1)>=.95 && !u.clip && u.fit!=='contain')return null;
+    if((u.type==='image'||u.type==='video') && (u.opacity??1)>=.95 && u.fit!=='contain')return null;
     if (filled(u)) layers.push(u);
   }
   const base = bgOf();
@@ -1116,7 +1164,7 @@ export function layerOf(e, slide) {
   return 'subject';
 }
 
-export function validateDeck(deck, { assetExists } = {}) {
+export function validateDeck(deck, { assetExists, workspaceFonts } = {}) {
   const issues = [];
   const push = (level, code, slide, element, message) => issues.push({ level, code, slide_id: slide?.id, element_id: element?.id, message });
   const seen = new Set();
@@ -1155,32 +1203,14 @@ export function validateDeck(deck, { assetExists } = {}) {
         if(!pan)push('warning', 'OUT_OF_BOUNDS', slide, el, `${el.id} extends beyond the slide (${el.x},${el.y},${el.w}x${el.h})`);
       }
       if ((el.type === 'text' || el.type === 'shape') && el.text) {
-        const base = el.fontSize || 18;
-        const pad = el.padding ?? (el.type === 'shape' ? 8 : 4);
-        // Per paragraph: line count at that paragraph's largest run size.
-        const paras = [[]];
-        for (const r of (el.runs?.length ? el.runs : [{ text: el.text }])) {
-          r.text.split('\n').forEach((piece, i) => { if (i > 0) paras.push([]); paras[paras.length - 1].push({ text: piece, size: r.fontSize || base }); });
-        }
-        let need = pad * 2;
-        let minSize = Infinity;
-        for (const para of paras) {
-          const size = Math.max(...para.map((r) => r.size));
-          const text = para.map((r) => r.text).join('');
-          minSize = Math.min(minSize, ...para.filter((r) => r.text.trim()).map((r) => r.size));
-          // width per run at that run's own size (mixed sizes: a 52 px numeral
-          // followed by a 15 px CJK unit is not 52 px wide per character)
-          const width = (el.letterSpacing || 0) * Math.max(0, [...text].length - 1) + para.reduce((w, r) => w + [...r.text].reduce((a, ch) => a + (/[⺀-￿]/.test(ch) ? r.size : r.size * 0.55), 0), 0);
-          // 竖排 (vertical): lines run down the box height and stack across its width
-          const along = el.vertical ? el.h : el.w;
-          const face=el.fontFace||deck.theme.type?.[el.textRole]?.face||deck.theme.fontFace;
-          const measured=!el.vertical && !el.runs?.length ? displayWidth(text,face,size,el.letterSpacing) : null;
-          const lines = measured!==null ? Math.max(1,Math.ceil(measured/Math.max(1,along-pad*2))) : para.length > 1 ? Math.max(1, Math.ceil(width / Math.max(1, along - pad * 2))) : estimateTextLines(text, size, along - pad * 2);
-          need += lines * size * (el.lineHeight || 1.25);
-        }
+        const { need, minSize, longest, tooWide } = textLayout(el, deck.theme, workspaceFonts);
         const room = el.vertical ? el.w : el.h;
-        if (!titleLayout(el) && need > room * 1.08) push('warning', 'TEXT_OVERFLOW', slide, el, `${el.id}: text needs ~${Math.round(need)}px ${el.vertical ? 'width' : 'height'}, box is ${room}px`);
+        if (!titleLayout(el) && (tooWide || need > room * 1.08)) push('warning', 'TEXT_OVERFLOW', slide, el, tooWide ?
+          `${el.id}: at least one glyph exceeds the available ${el.vertical ? 'height' : 'width'}` :
+          `${el.id}: text needs ~${Math.round(need)}px ${el.vertical ? 'width' : 'height'}, box is ${room}px`);
         if (minSize < 12) push('warning', 'SMALL_FONT', slide, el, `${el.id}: font size ${minSize}px (${minSize * 0.75}pt) is hard to read`);
+        if (el.type === 'text' && !el.vertical && longest > 5) push('warning', 'LONG_PARAGRAPH', slide, el,
+          `${el.id}: a paragraph runs to about ${longest} lines; keep paragraphs to 5 lines or fewer (split it, or cut words)`);
       }
       if (el.link && !deck.slides.some((s) => s.id === el.link.slide)) push('error', 'BROKEN_LINK', slide, el, `${el.id}: link target slide ${el.link.slide} does not exist`);
       if (el.type === 'video' && assetExists) for (const f of [el.src, el.poster]) if (f?.startsWith('assets/') && !assetExists(f)) push('error', 'MISSING_ASSET', slide, el, `${el.id}: ${f} not found`);
@@ -1222,13 +1252,6 @@ export function validateDeck(deck, { assetExists } = {}) {
         if (ratio < need) push('warning', 'LOW_CONTRAST', slide, el, `${el.id}: text #${fg} on #${bg} has contrast ${ratio.toFixed(2)} (needs ${need})`);
       }
     });
-    // T031 字体原则: a paragraph runs to at most 5 lines; longer ones get split or cut down
-    for (const el of slide.elements) {
-      if (el.type !== 'text' || el.vertical || !el.text?.trim()) continue;
-      const size = el.fontSize || 18, pad = el.padding ?? 4;
-      const n = Math.max(...el.text.split('\n').map((para) => (para.trim() ? estimateTextLines(para, size, el.w - pad * 2) : 0)));
-      if (n > 5) push('warning', 'LONG_PARAGRAPH', slide, el, `${el.id}: a paragraph runs to about ${n} lines; keep paragraphs to 5 lines or fewer (split it, or cut words)`);
-    }
     // H3: text boxes that overlap each other. Boxes parked wholly off the slide (平滑 staging: the next
     // item waits below the page, the last one leaves above it) cannot be seen, so they never collide.
     const onSlide = (e) => e.x < SLIDE_W && e.x + e.w > 0 && e.y < SLIDE_H && e.y + e.h > 0;

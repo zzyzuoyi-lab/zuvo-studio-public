@@ -1,3 +1,4 @@
+import {askStudio} from './notice.js';
 // Design Hub lives inside the Studio sheet. Credentials stay in memory for
 // this tab. All package content is rendered as data through Studio's renderer.
 import { $, $$, S, api, esc, TOKEN, openSheet, toast, view, slideIndex, assetUrl } from './core.js';
@@ -8,6 +9,7 @@ import { makeCover } from './hub-cover.js';
 import { kitLabels,kitLibraries } from './kit-links.js';
 import { compose } from './hub-compose.js';
 import { libraryView,makeStrip } from './hub-library.js';
+import { renderMembers } from './hub-members.js';
 import { gallery,quickActions,icon } from './hub-gallery.js';
 
 let login, activeTask;
@@ -39,7 +41,7 @@ const stateName={pending:'待审核',rejected:'已退回',published:'已上架'}
 const statusOf=r=>r.hidden?'已隐藏':r.withdrawn?'已撤回':stateName[r.status]||'';
 const coverImage=(src,alt)=>`<img class="hb-jpeg" src="${esc(src)}" alt="${esc(alt)}">`;
 const likes=r=>(r.liked?'♥ 已赞':'♡ 点赞')+'　'+Number(r.likes||0);
-const mib=n=>(n/1048576).toLocaleString('zh-CN',{maximumFractionDigits:1})+' MiB';
+
 
 export function openHub({onUse,library,initial={}}){
   let screen=0,filter='featured',query='',cat='',page=1,mode='local',draft,config,fromBuilder=false,tour=0;
@@ -444,25 +446,23 @@ export function openHub({onUse,library,initial={}}){
     const stamp=screen;
     const status=await community('status');
     if(screen!==stamp)return;
-    const fresh=status.local&&!status.initialized;
-    const setup=fresh;
-    const register=!setup&&tab==='register';
-    const label=setup?'创建本机社区':register?'受邀加入':'登录社区';
+    const register=tab==='register';
+    const label=register?'受邀注册':'登录社区';
+    const source=status.official?'Zuvo 云端社区':'自定义社区';
     render(`<div class="hb-login"><div class="hb-promo"><small>Z U V O　 /　 D E S I G N　 H U B</small>
       <h2>让下一份作品<br>从好设计出发</h2><p>分享可编辑的页面与动效，给设计点赞，把喜欢的模板用进自己的文稿。</p>
-      <div class="hb-scope">${status.local?'本机试用 · 仅限当前工作区':'邀请内测 · '+esc(status.host)}</div></div>
+      <div class="hb-scope">${source} · ${esc(status.host)}</div></div>
       <section><h2>${label}</h2>
-      <p>${setup?'首次创建的账号是管理员。可以在这里邀请测试成员、审核投稿。数据只保存在这台电脑。':
-        status.local?'账号和邀请只属于本机社区，不会连接云端。':'请输入此社区的账号。邀请码仅限首次注册使用。'}</p>
-      ${!fresh?bars(button('signin','账号登录',register?'plain':'current')+button('register','使用邀请码',register?'current':'plain')):''}
+      <p>${register?'请向社区管理员索取一次性邀请码。注册后将成为普通成员。':'使用此社区的账号登录。旧版本机账号无法登录云端，首次加入请使用邀请码注册。'}</p>
+      ${bars(button('signin','账号登录',register?'plain':'current')+button('register','使用邀请码',register?'current':'plain'))}
       ${register?field('invite','一次性邀请码','','autocomplete="off" maxlength="64"'):''}
       ${field('account','用户名','','autocomplete="off" maxlength="24" placeholder="2–24 个汉字、字母、数字或 _ -"')}
       ${field('password','密码','','type="password" autocomplete="off" maxlength="128" placeholder="至少 10 位"')}
-      ${register||setup?field('repeat','再次输入密码','','type="password" autocomplete="off" maxlength="128"'):''}
+      ${register?field('repeat','再次输入密码','','type="password" autocomplete="off" maxlength="128"'):''}
       ${button('enter',label,'gold wide')}
-      <details class="hb-old-login" ${/^(127\.0\.0\.1|localhost):/.test(status.host)&&!register?'open':''}><summary>使用旧版本机社区密钥</summary>
+      ${status.legacy&&!register?`<details class="hb-old-login" open><summary>使用旧版本机社区密钥</summary>
       ${field('token','社区密钥','','type="password" autocomplete="off" placeholder="仅用于旧版测试服务"')}
-      ${button('login','密钥连接','wide')}</details>
+      ${button('login','密钥连接','wide')}</details>`:''}
       ${button('offline','继续使用本地模板','wide plain')}</section></div>`);
     act('register',()=>signIn(next,'register'));
     act('signin',()=>signIn(next,'login'));
@@ -470,10 +470,10 @@ export function openHub({onUse,library,initial={}}){
       const password=el('password').value;
       if(!legacy){
         if(!val('account')||password.trim().length<10)throw Error('请填写用户名和至少 10 位密码。');
-        if((register||setup)&&password!==el('repeat').value)throw Error('两次密码不一致。');
+        if(register&&password!==el('repeat').value)throw Error('两次密码不一致。');
         if(register&&!val('invite'))throw Error('请输入管理员给你的一次性邀请码。');
       }
-      const result=await community(legacy?'login':setup?'setup':register?'register':'login',
+      const result=await community(legacy?'login':register?'register':'login',
         legacy?{token:val('token')}:{name:val('account'),password,invite:val('invite')});
       login=result;
       if(!root.isConnected)return;
@@ -561,38 +561,9 @@ export function openHub({onUse,library,initial={}}){
     const stamp=screen;
     const data=await community('admin');
     if(screen!==stamp)return;
-    render(grid('成员与邀请',login.local?'仅当前工作区有效。可退出后使用邀请码注册另一个本机账号。':'仅邀请成员可以访问此社区。',
-      `<div class="hb-admin">
-      <div><div class="hb-report">
-        <h3>存储空间</h3><p>${mib(data.used)} / ${mib(data.quota)}　·　每人上限 ${mib(data.perUser)}</p>
-        <progress value="${Number(data.used)}" max="${Number(data.quota)}"></progress>
-        <p>按有效模板和封面计量。历史版本占用额度，退回与撤回后释放。</p>
-        ${button('reviewQueue','查看待审核　'+Number(data.pending),'wide')}
-      </div><div class="hb-report">
-        <h3>邀请新成员</h3><p>邀请码 48 小时内有效，仅可注册一次。请私下交给受邀者。</p>
-        ${button('generate','生成邀请码','gold wide')}<div class="hb-code" aria-live="polite"></div>
-      </div></div>
-      <section class="hb-report"><h3>成员　${data.members.length}</h3>
-      ${data.members.map((u,i)=>`<div class="hb-person"><span><b>${esc(u.id)}</b>　${u.admin?'管理员':u.disabled?'已停用':'成员'}</span>
-        ${u.admin?'':button('member'+i,u.disabled?'恢复账号':'停用账号',u.disabled?'':'danger')}</div>`).join('')}</section></div>`,
-      button('return','返回社区')));
-    act('return',cloud);
-    act('reviewQueue',()=>{filter='pending';page=1;query=cat='';return cloud();});
-    act('generate',async()=>{
-      const {code}=await community('invite');
-      const slot=$('.hb-code',body);
-      if(!slot)return;
-      slot.innerHTML=field('code','仅在这里显示一次',code,'readonly')+button('copy','复制邀请码','wide');
-      act('copy',async()=>{
-        el('code').select();
-        try{await navigator.clipboard.writeText(code);toast('邀请码已复制',{kind:'ok'});}
-        catch{throw Error('已选中邀请码，请按 Ctrl+C 复制。');}
-      });
-    });
-    data.members.forEach((u,i)=>act('member'+i,async()=>{
-      if(!u.disabled&&!confirm('停用 '+u.id+' 并注销其全部会话？已发布作品仍保留。'))return;
-      await community('member',{name:u.id,disabled:!u.disabled});await adminPanel();
-    }));
+    if(!login?.admin)return;
+    renderMembers({body,render,act,button,data,login,community,back:cloud,refresh:adminPanel,
+      review:()=>{filter='pending';page=1;query=cat='';return cloud();}});
   }
   async function pilotDetail(row,version){
     const stamp=screen;
@@ -673,11 +644,11 @@ export function openHub({onUse,library,initial={}}){
     transfer('download',showLocal);transfer('useOnline',use);
     act('update',()=>publish(null,d));
     act('withdraw',async()=>{
-      if(!confirm('撤回会移除所有版本的模板文件和封面，已下载的副本仍可用。确定撤回？'))return;
+      if(!await askStudio('撤回作品','撤回会移除所有版本的模板文件和封面，已下载的副本仍可用。确定撤回？',{danger:true,label:'撤回'}))return;
       await community('withdraw',{id:d.id,confirm:d.id});await cloud();
     });
     act('report',async()=>{
-      const reason=prompt('请描述需要核实的内容，请勿填写私人信息。');
+      const reason=await askStudio('举报作品','请描述需要核实的内容，请勿填写私人信息。',{value:'',limit:500,label:'提交'});
       if(reason){await community('report',{...params,reason});toast('举报已提交',{kind:'ok'});}
     });
     const moderate=async(operation,reason='')=>{
@@ -722,10 +693,10 @@ export function openHub({onUse,library,initial={}}){
     act('useOnline',async()=>use(await community('download',params)));
     act('update',()=>publish(null,detail));
     act('withdraw',async()=>{
-      if(!confirm('撤回后其他用户将不能再下载任何版本。已下载的副本仍可用。确认撤回？'))return;
+      if(!await askStudio('撤回作品','撤回后其他用户将不能再下载任何版本。已下载的副本仍可用。确认撤回？',{danger:true,label:'撤回'}))return;
       await community('withdraw',{id:row.id,confirm:row.id});await cloud();
     });
-    act('report',async()=>{const reason=prompt('请描述需要核实的内容，请勿填写私人信息。');if(reason){await community('report',{id:row.id,reason});toast('举报已提交。',{kind:'ok'});}});
+    act('report',async()=>{const reason=await askStudio('举报作品','请描述需要核实的内容，请勿填写私人信息。',{value:'',limit:500,label:'提交'});if(reason){await community('report',{id:row.id,reason});toast('举报已提交。',{kind:'ok'});}});
     act('hide',async()=>{await community('moderate',{id:row.id,operation:'hide'});await cloud();});
     act('feature',async()=>{await community('moderate',{id:row.id,operation:detail.featured?'unfeature':'feature'});await showOnline(row);});
   }

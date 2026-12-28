@@ -10,6 +10,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {chartWorkbook} from './runtime/extract.js';
 import {pdfPrinter} from './export/pdf.js';
+import {videoWarnings} from './export/video-profile.js';
 import {prepareExport} from './export/queue.js';
 import {qualityService} from './export/quality.js';
 import { commitStage } from './runtime/live.js';
@@ -38,6 +39,7 @@ import { wakeCodex } from './app/codex-wake.js';
 import { attachmentName } from '../studio/export-names.js';
 import { saveCopy } from './app/save-copy.js';
 import { ApiAgent } from './bridge/api-agent.js';
+import { cliWriter } from './bridge/cli-agent.js';
 import { prepareJobImages } from './bridge/image-generation.js';
 import { interactivePackages } from './export/interactive-package.js';
 import { StudioDsh, dshState } from './bridge/studio-dsh.js';
@@ -113,7 +115,7 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
   let skillVersion = null;
   try { skillVersion = fs.readFileSync(path.join(ROOT, 'skills', 'zuoyi-ppt', 'VERSION'), 'utf8').trim(); } catch { /* skill not shipped */ }
   const registry = new AgentRegistry({ file: path.join(home, '.zppt', 'agents.json'), skillVersion });
-  const store = new Store(projectsDir || path.join(home, 'projects'), { registry, recipeGate });
+  const store = new Store(projectsDir || path.join(home, 'projects'), { registry, recipeGate, workspaceFonts });
   const sweeper = setInterval(() => { try { store.sweep(); } catch (e) { console.error('sweep', e); } }, 5000);
   sweeper.unref();
   // Reuse the previous token so open Studio tabs and agents reconnect after a restart.
@@ -407,6 +409,17 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
         }
         throw new RuntimeError('NOT_FOUND', 'unknown agents route');
       }
+      // The creation sheet can check an installation before any project exists.
+      // Only locate files here. Running a CLI requires a separate Studio action.
+      if (url.pathname==='/api/cli-agent/status' && req.method==='POST') {
+        if (!builtins || !req.headers['x-zppt-token'] || transport!=='studio' ||
+            req.headers.origin!=='http://'+req.headers.host)
+          throw new RuntimeError('FORBIDDEN','请在本机 Studio 中检测助手。');
+        const input=await readJson(req,8192);
+        const cli=cliWriter(input.provider,{token,path:input.path,home,projectsDir:store.root,refresh:input.refresh===true});
+        res.setHeader('Cache-Control','no-store');
+        return send(res,200,await cli.status);
+      }
       // /api/import/pptx: a new project from a PowerPoint file (ADR-008).
       // APP-018 image pipeline: capabilities and open-licence search (no project needed)
       if (parts[1] === 'images' && parts[2] === 'capabilities' && req.method === 'GET') return send(res, 200, await imageCapabilities());
@@ -517,7 +530,7 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
         const {name,body}=await readUpload(req,existing?1:640*1024*1024,'导出文件');
         return send(res,200,await saveCopy({home,project,name,bytes:existing?null:body,choose:chooseSave,signal}));
       }
-      if (sub === 'api-agent' && parts.length === 4 && m === 'POST') {
+      if ((sub === 'api-agent' || sub === 'cli-agent') && parts.length === 4 && m === 'POST') {
         if (!builtins || !req.headers['x-zppt-token'] || transport !== 'studio' ||
             req.headers.origin !== 'http://' + req.headers.host)
           throw new RuntimeError('FORBIDDEN', '请在本机 Studio 中使用 API。');
@@ -525,8 +538,20 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
         const input = await readJson(req, 32768);
         if (input.action==='propose' && input.animation_brief)
           input.animation_brief=resolveBrief(input.animation_brief,motionLibrary(),gallery,project.deck,input.instruction,['slide','selection'].includes(input.scope?.kind));
-        const result = await apiAgent.handle(project, input, signal);
+        const cli = sub === 'cli-agent' ? cliWriter(input.provider,{token,path:input.path,refresh:input.refresh===true,home,projectDir:project.dir,projectsDir:store.root}) : null;
         res.setHeader('Cache-Control','no-store');
+        if(cli && input.action==='login' && input.interactive===true && input.provider==='doubao'){
+          // Only the requesting, authenticated Studio window receives the temporary QR.
+          res.writeHead(200,{'content-type':'application/x-ndjson; charset=utf-8','x-content-type-options':'nosniff'});
+          const emit=value=>{if(!signal.aborted&&!res.destroyed)res.write(JSON.stringify(value)+'\n');};
+          try{
+            emit({phase:'starting'});
+            const state=await cli.connect(signal,true,undefined,qr=>emit({qr}),()=>emit({phase:'verifying'}));
+            emit({state});
+          }catch{emit({state:{reason:'login_failed'}});}
+          return res.end();
+        }
+        const result = await apiAgent.handle(project, input, signal, cli);
         return send(res, 200, result);
       }
       if ((sub === 'codex-session' || sub === 'dsh-session') && parts.length === 4 && m === 'POST') {
@@ -535,7 +560,15 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
             (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host)) {
           return send(res, 403, { error: { code: 'FORBIDDEN', message: '请在本机 Studio 中连接 Agent。' } });
         }
-        const { action, selection, verify } = await readJson(req, 4096);
+        const { action, selection, verify, from } = await readJson(req, 4096);
+        if(action==='inherit' || action==='restore'){
+          if(transport!=='studio' || req.headers.origin!=='http://'+req.headers.host)
+            throw new RuntimeError('FORBIDDEN','请从本机 Studio 切换连接。');
+          if(action==='inherit' && (typeof from!=='string' || !/^[a-z0-9][a-z0-9-]{0,47}$/.test(from) || from===project.id))
+            throw new RuntimeError('INVALID','请指定原作品。');
+          const options={action,from};
+          return send(res,200,agent===codex?codex.connect(project,false,false,options):dsh.connect(project,options));
+        }
         const greet = agent===codex && verify===true && transport==='studio' && req.headers.origin==='http://'+req.headers.host;
         if (action==='login' && agent===codex && transport!=='bridge' && transport!=='mcp' && transport!=='cli')
           return send(res,200,codex.connect(project,true,greet));
@@ -636,7 +669,7 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
         if (actor.kind === 'agent' && actor.id) registry.touch(actor.id, { transport });
         let ops;
         const direction = b.direction || (Object.hasOwn(DIRECTIONS, project.deck.theme.direction) ? project.deck.theme.direction : 'deep-field');
-        try { ops = catalogOps(b.slide_id, b.kind, { id: b.id, project, newSlide:b.add_slide, inherit:actor.kind==='agent', direction, data: b.data || (b.sample ? samples(direction)[b.kind] : {}), background: b.background }); }
+        try { ops = catalogOps(b.slide_id, b.kind, { id: b.id, project, newSlide:b.add_slide, inherit:actor.kind==='agent', direction, theme:b.direction?themeFor(direction):undefined, data: b.data || (b.sample ? samples(direction)[b.kind] : {}), background: b.background }); }
         catch (e) { throw new RuntimeError('INVALID_OP', e.message); }
         const gatePlan=actor.kind==='agent'&&project.design.get(b.plan_id||project.jobs.find(j=>j.id===b.job_id)?.design_plan_id);
         if(gatePlan?.task==='new_deck' && Object.hasOwn(visualCatalog,b.kind) &&
@@ -645,8 +678,10 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
           // theme colour. Keep the change in the same undoable transaction.
           const colors={...project.deck.theme.colors},known=new Set(Object.values(colors));
           for(const {element:e}of ops){
-            if(e?.type==='text' && /^[A-F0-9]{6}$/i.test(e.color) && !known.has(e.color)&&!Object.hasOwn(colors,'ink'+e.color)){
-              colors['ink'+e.color]=e.color;
+            if(!e?.text&&!e?.runs)continue;
+            for(const color of [e.color,...(e.runs||[]).map(r=>r.color)]){
+              if(/^[A-F0-9]{6}$/i.test(color) && !known.has(color)&&!Object.hasOwn(colors,'ink'+color))
+                colors['ink'+color]=color;
             }
           }
           if(Object.keys(colors).length>Object.keys(project.deck.theme.colors).length)
@@ -704,6 +739,7 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
       }
       if (sub === 'validate' && m === 'GET') {
         const review=project.validate({review:true});
+        for(const warning of videoWarnings(project))review.issues.push(warning);
         if(project.deck.slides.some(s=>s.elements.some(e=>e.scenario||e.link))){
           const revision=project.deck.revision;
           const current=interactions.status(project);
@@ -757,6 +793,7 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
       }
       if (sub === 'export' && m === 'POST') {
         const v = project.validate();
+        v.issues.push(...videoWarnings(project));
         const force = url.searchParams.get('force') === '1';
         if (!v.ok && !force) return send(res, 422, { error: { code: 'VALIDATION_FAILED', message: 'fix validation errors before export', issues: v.issues } });
         const mode=url.searchParams.get('titles')==='outline'?'outline':'pptx';
@@ -770,8 +807,16 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
         return sendFile(req,res,file,mime,{'content-disposition':attachmentName(project.deck.title,path.extname(file)),'cache-control':'no-store'});
       }
 
-      if (sub === 'slides' && parts[5] === 'render.png' && m === 'GET') {
-        const png = await screenshotSlide({ port: server.address().port, token, project: project.id, slide: parts[4] });
+      if (sub === 'slides' && parts.length===6 && ['render.png','render.json'].includes(parts[5]) && m === 'GET') {
+        const {revision,theme,slides}=project.deck;
+        const slide=slides.find(s=>s.id===parts[4]);
+        if(!slide)throw new RuntimeError('NOT_FOUND','文稿中没有指定的页面。',{stage:'project'});
+        // A screenshot only needs one page. Exclude notes, jobs and unrelated slides.
+        if(parts[5]==='render.json'){
+          const {id,background,elements}=slide;
+          return send(res,200,{revision,theme,slide:{id,background,elements}});
+        }
+        const png = await screenshotSlide({ port: server.address().port, token, project: project.id, slide: parts[4], signal: abortOn(req,res) });
         return send(res, 200, png, { 'content-type': 'image/png' });
       }
 

@@ -1,7 +1,7 @@
 // Server-internal capability. JSON submissions cannot supply this key. The
 // instance is recorded only after the native builder's entire batch commits.
 export const builtComponent = Symbol('component from catalog');
-export const componentRule='新稿至少在同一页用两种不同内置组件搭配。先用 zppt_list_components 选型，再分两次用 zppt_add_component，传不同的 kind 与 id，保留可见的分组。静态小件 part-* 的 data 可传 x、y、w、accent、ink 和短标题。已有页面用 background:false。也可用 mix-* 一次放入按实测关系编排的多个部件，组合按实际成员核验。重复相同类型、只填分组名、隐藏或已删除都不计。';
+export const componentRule='新稿至少在同一页用两种不同内置组件搭配。先用 zppt_list_components 选型，再分两次用 zppt_add_component，传不同的 kind 与 id，保留可见的分组。静态小件 part-* 的 data 可传 x、y、w、h 或 scale 等比缩放，传 accent、ink 覆盖主题配色。已有页面用 background:false。也可用 mix-* 一次放入按实测关系编排的多个部件，组合按实际成员核验。重复相同类型、只填分组名、隐藏或已删除都不计。';
 export function recordComponents(plan,result,components){
  if(!components?.length)return;
  const adds=new Map(result.events.filter(e=>e.op==='add_element').map(e=>[e.element_id,e.after]));

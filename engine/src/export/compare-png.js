@@ -228,3 +228,8 @@ export function comparePng(referenceBytes, actualBytes) {
   }
   return { diff, meanError: error / (w * h * 765), changedFraction: changed / (w * h), regions: regions(tiles, cols, rows, w, h) };
 }
+/** A bounded static PNG decoder for local raster readers. */
+export function decodePngRgb(bytes) {
+  const image = parse(bytes);
+  return {width:image.width, height:image.height, rgb:pixels(image)};
+}

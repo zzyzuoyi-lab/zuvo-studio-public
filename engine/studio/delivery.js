@@ -79,6 +79,7 @@ export function deliverySheet({exportDeck,goTimeline}) {
   ];
   const {host,close}=openSheet(`<div class="deliver"><span class="eyebrow">${view().slides.length} 页 · r${view().revision}</span>
     <h2>导出与放映</h2>${options.map(([id,icon,title,type,desc])=>`<button data-delivery="${id}">${icon}<strong>${title}</strong><b>${type}</b><small>${desc}</small></button>`).join('')}
+    ${view().slides.some(s=>s.elements.some(e=>e.type==='video'))?'<p class="dim" data-video-note><strong>手机播放</strong>本稿含视频。手机预览可能只显示封面。建议用 720p H.264 视频，必要时另存 MP4，或用 PDF 分享静态页面。</p>':''}
     <p class="dim" role="status" id="deliveryStatus">网页使用本机字体及已打包字体，不包含本地导入的字体文件。</p>
     <div class="sheet-acts"><button class="btn" data-close>关闭</button></div></div>`);
   const status=$('#deliveryStatus',host);

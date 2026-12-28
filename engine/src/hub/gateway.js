@@ -1,6 +1,5 @@
 import crypto from 'node:crypto';
-import path from 'node:path';
-import fs from 'node:fs';
+import {DEFAULT_HUB_ORIGIN} from './origin.js';
 import {check,clean,hash,json,issue,MAX_BYTES,sourceId,unpack,pack,raster} from './codec.js';
 
 // A Studio account is scoped to a browser tab. HTTP origins are operator-configured,
@@ -8,24 +7,13 @@ import {check,clean,hash,json,issue,MAX_BYTES,sourceId,unpack,pack,raster} from 
 export class CommunityClient {
   constructor(lib,origin){
     this.lib=lib;
-    this.origin=origin||null;
-    this.pilotRoot=path.join(lib.root,'../hub-pilot');
+    // An unset/empty setting must never grant local owner privileges.
+    this.origin=origin?.trim()||DEFAULT_HUB_ORIGIN;
     this.accounts=new Map();
     this.prepared=new Map();
   }
-  async local(){
-    if(!this.localServer){
-      this.localServer=import('./pilot.js').then(m=>m.startPilot({root:this.pilotRoot})).catch(e=>{
-        this.localServer=null;
-        if(e.code==='ERR_UNKNOWN_BUILTIN_MODULE')issue('本机试用请使用 Node.js 22.13+ 或新版桌面包');
-        issue('无法打开试用数据库，请检查工作区写入权限和磁盘空间');
-      });
-    }
-    return this.localServer;
-  }
   async close(){
     this.accounts.clear();this.prepared.clear();
-    if(this.localServer)await (await this.localServer).close();
   }
   async request(origin,token,endpoint,{method='GET',headers={},body,download=false,cover=false,retry=method==='GET'}={}){
     check(URL.canParse(origin),'社区地址无效');
@@ -49,7 +37,7 @@ export class CommunityClient {
     }catch(e){
       if(e.code==='INVALID')throw e;
       if(retry)return again();
-      issue('社区服务不可用，请稍后重试。本地模板仍可使用。');
+      issue('社区服务不可用，请检查网络后重试。本地模板仍可使用。');
     }
     if(!r.ok){
       if(retry&&[502,503,504].includes(r.status))return again();
@@ -83,25 +71,29 @@ export class CommunityClient {
     const now=Date.now();
     for(const [id,session] of this.accounts)if(session.expires<now)this.forget(id);
     for(const [id,r]of this.prepared)if(r.expires<now)this.prepared.delete(id);
-    if(action==='status'){
-      const configured=!!this.origin;
-      return {local:!configured,host:configured&&URL.canParse(this.origin)?new URL(this.origin).host:'',initialized:configured||fs.existsSync(path.join(this.pilotRoot,'hub.sqlite'))&&!(await this.local()).needsOwner()};
-    }
-    if(['login','register','setup'].includes(action)){
+    const origin=this.origin;
+    if(action==='setup')issue('客户端不能创建管理员。注册请使用社区管理员发放的邀请码。','FORBIDDEN');
+    if(['status','login','register'].includes(action)){
+      check(URL.canParse(origin),'社区地址配置无效，请检查 ZUVO_HUB_URL。');
+      const url=new URL(origin);
+      const loopback=['127.0.0.1','localhost','[::1]'].includes(url.hostname);
+      check(!url.username&&!url.password&&!url.search&&!url.hash&&url.pathname==='/'&&
+        (url.protocol==='https:'||loopback&&url.protocol==='http:'),'社区地址无效，远程服务必须使用 HTTPS');
+      const official=url.origin===DEFAULT_HUB_ORIGIN;
+      if(action==='status')return {local:false,host:url.host,initialized:true,official,legacy:loopback};
       const legacy=action==='login'&&typeof b.token==='string';
-      check(action!=='setup'||!this.origin,'远端社区需管理员邀请码');
+      check(!legacy||loopback,'请使用账号和密码登录云端社区。');
       check(this.accounts.size<100,'登录会话过多');
-      const local=!legacy&&!this.origin?await this.local():null;
-      const origin=this.origin||local?.url||'http://127.0.0.1:4718';
-      if(action==='setup')check(local.needsOwner(),'已创建管理员，请登录');
+      const invite=typeof b.invite==='string'?b.invite.trim():'';
+      if(action==='register')check(invite&&invite.length<=64,'请输入管理员发放的一次性邀请码。');
       const me=legacy?await this.request(origin,b.token,'me'):
-        await this.request(origin,null,action==='login'?'login':'register',{method:'POST',
-          body:json({name:b.name,password:b.password,invite:action==='setup'?local.ownerCode():b.invite})});
+        await this.request(origin,null,action,{method:'POST',
+          body:json({name:b.name,password:b.password,...(action==='register'?{invite}:{})})});
       const token=legacy?b.token:me.token;
       check(typeof me.id==='string'&&typeof token==='string');
       const session=crypto.randomBytes(32).toString('hex');
       this.accounts.set(session,{token,origin,pilot:!!me.pilot,expires:now+8*3600*1000});
-      return {session,user:me.id,admin:!!me.admin,pilot:!!me.pilot,local:!!local};
+      return {session,user:me.id,admin:!!me.admin,pilot:!!me.pilot,local:false,official,host:url.host};
     }
     const credential=this.accounts.get(key);
     if(action==='logout'){

@@ -12,6 +12,7 @@ import { jobImages } from './image-generation.js';
 import { discoverModels, discoveryError, followDefault, identifier, supports } from './codex-models.js';
 import { PACKAGE_VERSION } from '../identity.js';
 import { RuntimeError } from '../runtime/deck.js';
+import { ProjectSessions, switchState } from './session-switch.js';
 
 export const prompt = [
   'You are the active zuoyi-ppt Studio agent. Work only on the provided job in the current project.',
@@ -74,6 +75,19 @@ export function launchCodex({profile,database,...options}) {
 
 export const studioProfile=home=>path.join(home,'.zppt','codex-profile');
 
+// An explicit connection may use a custom provider. Never assume that is
+// interchangeable with the official login when opening another project.
+function accountRoute(account,config,isolated){
+  if(!['chatgpt','chatgptAuthTokens','apiKey'].includes(account?.type) ||
+     (config?.model_provider || 'openai')!=='openai')return null;
+  const base=config?.model_providers?.openai?.base_url || config?.openai_base_url || process.env.OPENAI_BASE_URL;
+  if(base && !/^https:\/\/api\.openai\.com(?:\/v1)?\/?$/i.test(base))return null;
+  const id=crypto.createHash('sha256').update(JSON.stringify([
+    account.type,account.accountId||account.id||account.email||null,isolated
+  ])).digest('hex');
+  return {id,isolated};
+}
+
 function reason(err) {
   if (err?.code === 'PROFILE_UNAVAILABLE') return 'storage';
   if (err?.code === 'ENOENT') return 'missing';
@@ -104,7 +118,7 @@ export function codexState(project) {
     state.models = { ...s.catalog, selection: s.selection, defaults: s.defaults };
     if (s.nativeImageGen !== undefined) state.nativeImageGen = s.nativeImageGen;
   }
-  return state;
+  return {...state,...switchState(s)};
 }
 
 const notify = p => p.emit('codex-session', codexState(p));
@@ -119,22 +133,15 @@ export class StudioCodex {
     this.database = path.join(home,'.zppt','codex-state');
     this.getInfo = getInfo;
     this.create = create;
-    this.open = new Set();
+    this.open = new ProjectSessions('codex',eligible);
   }
 
-  connect(project, login = false, verify = false) {
+  connect(project, login = false, verify = false, options) {
     const s = project.codex;
     if (s && this.open.has(s)) return codexState(project);
-    // One idle embedded session is enough for the active project. A running
-    // job keeps its own thread until it finishes or the user cancels it.
-    for (const other of this.open) {
-      if (!other.active && !other.project.jobs.some(eligible) &&
-          other.project.listenerCount('codex-session') === 0) other.close();
-    }
     if (codexState(project).listening || project.jobs.some(j => j.lease?.agent_id === 'codex')) return codexState(project);
     const session = new Session(this, project);
-    this.open.add(session);
-    project.codex = session;
+    if(!this.open.attach(project,session,options))return codexState(project);
     notify(project);
     session.start(login, verify).catch(e => session.close(reason(e)));
     return codexState(project);
@@ -143,7 +150,7 @@ export class StudioCodex {
   disconnect(project) {
     const s = project.codex;
     if (s?.active) throw new RuntimeError('JOB_ACTIVE', '请先取消正在执行的任务，或等它完成。');
-    s?.close();
+    this.open.disconnect(project);
     if (project.codex === s) project.codex = null;
     notify(project);
     return codexState(project);
@@ -185,6 +192,7 @@ class Session {
         else if (e.job.stage || e.job.revisions?.length) this.progress('editing');
         if (owned(this, e.job) && e.job.pending_feedback?.length) this.forwardFeedback(e.job);
       }
+      if(e.op==='job' && !this.active)this.manager.open.trim();
       this.schedule();
     };
   }
@@ -210,10 +218,11 @@ class Session {
 
   async start(login, verify) {
     const { manager, project } = this;
-    fs.mkdirSync(manager.cwd, { recursive: true });
+    const cwd=path.join(manager.cwd,crypto.createHash('sha256').update(project.id).digest('hex').slice(0,22));
+    fs.mkdirSync(cwd, { recursive: true });
     // A database write error does not imply that the user's account is missing.
     // Never change CODEX_HOME while trying to recover shared sign-in.
-    this.isolated=login || fs.existsSync(path.join(manager.profile,'auth.json'));
+    this.isolated=this.link.route?.isolated ?? (login || fs.existsSync(path.join(manager.profile,'auth.json')));
     this.localDatabase=!this.isolated && fs.existsSync(manager.database);
     if(login) {
       this.isolated=true;
@@ -229,7 +238,7 @@ class Session {
     const toolsModule=import('./project-tools.js');
     let rpc;
     for(;;){
-      rpc=this.rpc=manager.create({cwd:manager.cwd,profile:this.isolated?manager.profile:null,
+      rpc=this.rpc=manager.create({cwd,profile:this.isolated?manager.profile:null,
         database:this.localDatabase?manager.database:null,callTool:args=>this.tools.invoke(args)});
       try {
         await rpc.request('initialize',{clientInfo:{name:'zuoyi-ppt',title:'Zuvo Studio',version:PACKAGE_VERSION},capabilities:{experimentalApi:true}},{timeoutMs:60000});
@@ -265,6 +274,8 @@ class Session {
     this.refresh();
     const settings = await rpc.request('config/read', { includeLayers: false });
     if (this.closed) return;
+    const route=accountRoute(account.account,settings.config,this.isolated);
+    if(this.automatic && (!route || (this.link.route && route.id!==this.link.route.id)))return this.close('unavailable');
     // A provider can advertise Images support while a CLI API-key session
     // has no hosted image_gen tool. Never expose account details to the UI.
     this.nativeImageGen = account.account?.type === 'chatgpt' && settings.config?.features?.image_generation !== false;
@@ -279,7 +290,7 @@ class Session {
     const servers = Object.keys(settings.config?.mcp_servers || {});
     const disabled = Object.fromEntries(servers.map(key => [key, { enabled: false }]));
     this.threadOptions = {
-      ephemeral: true, cwd: manager.cwd, sandbox: 'read-only', approvalPolicy: 'never',
+      ephemeral: true, cwd, sandbox: 'read-only', approvalPolicy: 'never',
       developerInstructions: prompt, dynamicTools: tools.definitions,
       config: { mcp_servers: disabled, features: { shell_tool: false, multi_agent: false, apps: false, image_generation:false } },
     };
@@ -287,7 +298,7 @@ class Session {
     if (this.closed) return;
     this.defaultThread = started.id;
     this.defaults = started.configured;
-    if (verify) {
+    if (verify && !this.automatic) {
       clearTimeout(this.timer);
       this.step='hello';
       notify(project);
@@ -306,9 +317,11 @@ class Session {
     }
     if (codexState(project).listening || project.jobs.some(j => j.lease?.agent_id === 'codex')) return this.close();
     clearTimeout(this.timer);
+    this.link.route=route;
     this.phase = 'ready';
     this.step = null;
     project.on('event', this.onEvent);
+    manager.open.trim(this);
     notify(project);
     this.schedule();
   }
@@ -395,10 +408,10 @@ class Session {
 
   async dispatch() {
     const p = this.project;
-    if (!p.jobs.some(eligible) || p.registry.get('codex')?.active_jobs.length) return;
+    if (!p.jobs.some(this.accepts) || p.registry.get('codex')?.active_jobs.length) return;
     // Leave the registry and the document revision alone when no job needs a turn.
     p.heartbeat({ agent_id: 'codex', name: 'Codex', state: 'idle', session_id: this.session }, 'bridge');
-    const next = p.claimNext('codex', this.session, eligible);
+    const next = p.claimNext('codex', this.session, this.accepts);
     if (!next) return;
     const { job, context } = next;
     const requested = job.codex_model?.requested || followDefault;
@@ -591,6 +604,7 @@ class Session {
     if (!this.closed) {
       this.phase = 'ready';
       this.step = null;
+      this.manager.open.trim(this);
       notify(this.project);
       this.schedule();
     }

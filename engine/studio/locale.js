@@ -1,4 +1,6 @@
 import en from './en.js';
+import cliEnglish from './cli-en.js';
+Object.assign(en,cliEnglish);
 
 const key='zuvo.ui.language';
 const values=new WeakMap();
@@ -7,6 +9,13 @@ try {lang=localStorage.getItem(key) || (window.chrome?.webview&&!navigator.langu
 const attrs=['title','aria-label','placeholder'];
 const skip='.zp-stage,.zp-el,.bubble,.mini,script,style,code,[contenteditable],#projName,#stage,#cxChoice,#cxModel option:not(:first-child),.hb-card b,.hx-entry-text,[data-user],.attach-name,pre';
 const patterns=[
+  [/^已导入 (\d+) 页$/,'Imported $1 slides'],
+  [/^视频为 (\d+×\d+)，.*4K.*$/,'The $1 video may lag or fail to open on mobile. Save a 720p or 1080p H.264 copy.'],
+  [/^停用 (.+) 并注销其全部会话？已发布作品仍保留。$/,'Disable $1 and sign out all sessions? Published items will be kept.'],
+  [/^将统一 (\d+) 个图表的配色和图形样式。自选字体将保留，可撤销。$/,'Apply colors and styles to $1 charts? Fonts are preserved. You can undo this.'],
+  [/^(豆包 CLI|腾讯 WorkBuddy CLI|API) · (\d+) 项修改$/,(_,who,n)=>(en[who]||who)+' · '+n+(n==='1'?' change':' changes')],
+  [/^(豆包 CLI|腾讯 WorkBuddy CLI) (.+)$/,(_,who,what)=>en[who]+' '+(en[what]||what)],
+  [/^第 (\d+) 页 · (.+)$/,'Slide $1 · $2'],[/^新页面 · (.+)$/,'New slide · $1'],
   [/^(\d+) 款$/,'$1 templates'],
   [/^分离部件图 · (\d+) 张可用$/,'Separate parts · $1 available'],
   [/^已关联 (\d+) 个文件 · 匹配 (\d+) · 跳过 (\d+) 项$/,'$1 files · $2 matches · $3 skipped'],
@@ -69,7 +78,7 @@ export function translate(s) {
   if(k.includes('　·　')&&!k.startsWith('源版本'))return k.split('　·　').map(w=>en[w]||w).join(' · ');
   let v=en[k];
   if(!v) for(const [re,to] of patterns)if(re.test(k)){v=k.replace(re,to);break}
-  return v?s.replace(k,()=>v):s;
+  return v?s.replace(k,()=>v.replace(/豆包 CLI|腾讯 WorkBuddy CLI/g,w=>en[w])):s;
 }
 function update(node,attr) {
   const value=attr?node.getAttribute(attr):node.data;

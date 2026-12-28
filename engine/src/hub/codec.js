@@ -190,8 +190,21 @@ export function stepsFor(scene) {
   return groups;
 }
 
+// A template contains a palette snapshot, whereas set_deck normally merges
+// edits and supplies aliases. Explicit deletion markers keep newer defaults
+// out of both a legacy replay and a new deck. The saved scene and digest stay intact.
+const initialSwatches=Object.keys(newDeck().theme.colors);
+const requiredSwatches=['primary','accent','text','muted','background'];
+function snapshotTheme(theme){
+  const colors=theme.colors;
+  check(record(colors)&&requiredSwatches.every(k=>Object.hasOwn(colors,k)),'模板主题缺少必要颜色');
+  const missing=initialSwatches.filter(k=>!Object.hasOwn(colors,k));
+  if(!missing.length)return theme;
+  return {...theme,colors:{...Object.fromEntries(missing.map(k=>[k,null])),...colors}};
+}
+
 export function operations(scene,steps,{theme=true,index,into,atomic=false}={}) {
-  const ops=theme?[{op:'set_deck',props:{theme:scene.theme}}]:[];
+  const ops=theme?[{op:'set_deck',props:{theme:snapshotTheme(scene.theme)}}]:[];
   const slides=new Map(scene.slides.map(s=>[s.id,s]));
   const objects=new Map(scene.slides.flatMap(s=>s.elements.map(e=>[e.id,e])));
   let at=index;

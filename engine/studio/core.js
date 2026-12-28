@@ -270,7 +270,10 @@ let toastTimer = 0;
 export function toast(msg, { kind = 'info', action = null, ms = 3600 } = {}) {
   const host = $('#toast');
   host.className = `toast ${kind}`;
-  host.innerHTML = `<span class="toast-msg">${esc(msg)}</span>${action ? `<button class="toast-act">${esc(action.label)}</button>` : ''}`;
+  const mark=kind==='ok'?'M4 9l3 3 7-7':kind==='err'?'M5 5l8 8M13 5l-8 8':kind==='warn'?'M9 4v6m0 3v.1':'M9 8v5m0-8v.1';
+  host.setAttribute('aria-live',kind==='err'?'assertive':'polite');
+  host.innerHTML = `<svg viewBox="0 0 18 18" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="8" opacity=".25"/><path d="${mark}"/></svg><span class="toast-msg">${esc(msg)}</span>${action ? `<button class="toast-act">${esc(action.label)}</button>` : ''}<button class="toast-end" type="button" aria-label="关闭">×</button>`;
+  $('.toast-end',host).onclick=()=>hide();
   if (action) $('.toast-act', host).onclick = () => { hide(); action.fn(); };
   host.offsetWidth; // restart the enter transition
   host.classList.add('on');
@@ -336,6 +339,7 @@ export function openMenu(items, at, { align = 'start', className = '' } = {}) {
 // ---------------------------------------------------------------- sheet (modal)
 export function openSheet(html, { onClose, onEscape } = {}) {
   const host = $('#sheet');
+  $('#toast')?.classList.remove('on');
   host.innerHTML = `<div class="sheet-card" role="dialog" aria-modal="true">${html}</div>`;
   host.classList.add('on');
   const close = () => { host.classList.remove('on'); removeEventListener('keydown', onKey, true); onClose?.(); };

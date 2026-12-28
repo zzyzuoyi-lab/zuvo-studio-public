@@ -25,6 +25,7 @@ import { presetPath, custGeomPath, flipPath, hasPreset, STROKE_ONLY } from './ge
 import { captureModel, glbSafe, validModel } from '../export/model3d.js';
 import { transitionSpec } from '../../studio/office-transitions.js';
 import { animationSummary, readSlideMotions, shapeID } from './motion.js';
+import { METAFILE_LIMITS, metafilePreview } from './metafile.js';
 
 const { local, kids, kid, walk, find, findAll, attr, zipXml, relsOf } = ooxml;
 
@@ -58,7 +59,11 @@ class Report {
 // ------------------------------------------------------------------ small helpers
 const r1 = (v) => Math.round(v * 10) / 10;
 const num = (v, d = 0) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
+const fraction = (v, fallback = 0) => typeof v === 'string' && v.endsWith('%')
+  ? num(v.slice(0,-1), fallback * 100) / 100 : num(v, fallback * 100000) / 100000;
+const unit = v => Math.min(1, Math.max(0, v));
 const truthy = (v) => v === '1' || v === 'true' || v === 'on';
+const off = v => v === '0' || v === 'false' || v === 'off';
 const rattr = (el, name) => { if (!el) return undefined; for (const [k, v] of Object.entries(el.attrs)) if (k.includes(':') && local(k) === name) return v; return undefined; };
 const CJK = /[㐀-鿿豈-﫿　-〿＀-￯]/;
 
@@ -93,9 +98,12 @@ function colorChoice(c, ctx, phClr) {
   let hex = null;
   if (n === 'srgbClr') hex = (attr(c, 'val') || '').toUpperCase();
   else if (n === 'sysClr') hex = (attr(c, 'lastClr') || (attr(c, 'val') === 'window' ? 'FFFFFF' : '000000')).toUpperCase();
-  else if (n === 'prstClr') hex = PRESET[attr(c, 'val')] || '000000';
-  else if (n === 'scrgbClr') hex = rgbToHex(['r', 'g', 'b'].map((k) => (num(attr(c, k)) / 100000) * 255));
-  else if (n === 'hslClr') hex = rgbToHex(hslToRgb([num(attr(c, 'hue')) / 21600000, num(attr(c, 'sat')) / 100000, num(attr(c, 'lum')) / 100000]));
+  else if (n === 'prstClr') hex = PRESET[attr(c, 'val')];
+  else if (n === 'scrgbClr') hex = rgbToHex(['r', 'g', 'b'].map(k => {
+    const v=unit(fraction(attr(c, k)));
+    return 255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055);
+  }));
+  else if (n === 'hslClr') hex = rgbToHex(hslToRgb([num(attr(c, 'hue')) / 21600000, unit(fraction(attr(c, 'sat'))), unit(fraction(attr(c, 'lum')))]));
   else if (n === 'schemeClr') {
     const v = attr(c, 'val');
     if (v === 'phClr') hex = phClr || null;
@@ -105,9 +113,11 @@ function colorChoice(c, ctx, phClr) {
   let rgb = hexToRgb(hex), alpha = 1;
   for (const m of c.children || []) {
     if (!m.name) continue;
-    const v = num(attr(m, 'val')) / 100000;
+    const v = fraction(attr(m, 'val'));
     switch (local(m.name)) {
-      case 'alpha': alpha = v; break;
+      case 'alpha': alpha = unit(v); break;
+      case 'alphaMod': alpha = unit(alpha * v); break;
+      case 'alphaOff': alpha = unit(alpha + v); break;
       case 'lumMod': { const hsl = rgbToHsl(rgb); hsl[2] *= v; rgb = hslToRgb(hsl); break; }
       case 'lumOff': { const hsl = rgbToHsl(rgb); hsl[2] = Math.min(1, Math.max(0, hsl[2] + v)); rgb = hslToRgb(hsl); break; }
       case 'tint': rgb = rgb.map((x) => 255 - (255 - x) * v); break;
@@ -116,7 +126,7 @@ function colorChoice(c, ctx, phClr) {
       default: break;
     }
   }
-  return { hex: rgbToHex(rgb), alpha };
+  return { hex: rgbToHex(rgb), alpha: Math.round(alpha * 100000) / 100000 };
 }
 const COLOR_TAGS = new Set(['srgbClr', 'schemeClr', 'sysClr', 'prstClr', 'scrgbClr', 'hslClr']);
 const firstColor = (el) => (el?.children || []).find((c) => c.name && COLOR_TAGS.has(local(c.name))) || null;
@@ -128,9 +138,13 @@ function fillOf(parent, ctx, slideNo, rels, { keepGradient = false } = {}) {
     if (!c.name) continue;
     switch (local(c.name)) {
       case 'noFill': return { kind: 'none' };
-      case 'solidFill': { const col = colorChoice(firstColor(c), ctx); return col ? { kind: 'solid', ...col } : null; }
+      case 'solidFill': {
+        const col = colorChoice(firstColor(c), ctx);
+        if (!col) ctx.report.note(slideNo, '纯色填充无法解析，已使用继承颜色或无填充');
+        return col ? { kind: 'solid', ...col } : null;
+      }
       case 'gradFill': {
-        const stops = findAll(c, 'gs').sort((a, b) => num(attr(a, 'pos')) - num(attr(b, 'pos')));
+        const stops = findAll(c, 'gs').sort((a, b) => fraction(attr(a, 'pos')) - fraction(attr(b, 'pos')));
         const col = stops.length ? colorChoice(firstColor(stops[0]), ctx) : null;
         const gradient = keepGradient ? gradientOf(c, stops, ctx) : null;
         if (!gradient) ctx.report.note(slideNo, '渐变填充改成了渐变的第一个颜色');
@@ -147,7 +161,7 @@ function fillOf(parent, ctx, slideNo, rels, { keepGradient = false } = {}) {
       }
       case 'blipFill': {
         const media = blipMedia(c, rels, ctx, slideNo);
-        return media ? { kind: 'image', media, cropped: hasCrop(c) } : null;
+        return media ? { kind: 'image', media, source: c } : null;
       }
       case 'grpFill': return { kind: 'group' };
       default: break;
@@ -162,7 +176,7 @@ function gradientOf(g, stops, ctx) {
   for (const st of stops) {
     const col = colorChoice(firstColor(st), ctx);
     if (!col) return null;
-    out.push({ color: col.hex, pos: Math.round(Math.min(1, Math.max(0, num(attr(st, 'pos')) / 100000)) * 1000) / 1000, ...(col.alpha < 0.999 ? { opacity: Math.round(col.alpha * 1000) / 1000 } : {}) });
+    out.push({color:col.hex,pos:unit(fraction(attr(st,'pos'))),...(col.alpha < 1 ? {opacity:col.alpha} : {})});
   }
   const path = kid(g, 'path');
   if (path) return { type: 'radial', stops: out };
@@ -175,9 +189,14 @@ function shadowOf(spPr, ctx, k) {
   if (!sh) return null;
   const col = colorChoice(firstColor(sh), ctx) || { hex: '000000', alpha: 0.4 };
   const size = num(attr(sh, 'sx'), 100000) / 100000;
+  const px = key => {
+    const v = r1(num(attr(sh, key)) * k / EMU_PX);
+    if (v < 0 || v > 200) ctx.report.note(ctx.slideNo,'阴影尺寸超出支持范围，已限制在 0–200 像素');
+    return Math.min(200, Math.max(0,v));
+  };
   return {
-    color: col.hex, opacity: Math.round(col.alpha * 100) / 100,
-    blur: r1((num(attr(sh, 'blurRad')) / 9525) * k), distance: r1((num(attr(sh, 'dist')) / 9525) * k),
+    color: col.hex, opacity: col.alpha,
+    blur: px('blurRad'), distance: px('dist'),
     angle: Math.round(num(attr(sh, 'dir')) / 60000) % 360, size: Math.min(2, Math.max(0.5, Math.round(size * 100) / 100)),
   };
 }
@@ -213,10 +232,6 @@ function nameAndMorph(name) {
   const m = name && MORPH_NAME.exec(name);
   return m ? { morph: m[1] } : name ? { name } : {};
 }
-function hasCrop(blipFill) {
-  const s = kid(blipFill, 'srcRect');
-  return !!s && ['l', 't', 'r', 'b'].some((k) => num(attr(s, k)) !== 0);
-}
 const IMAGE_EXT = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg']);
 const VIDEO_EXT = new Set(['mp4', 'm4v', 'webm', 'mov']);
 function blipMedia(blipFill, rels, ctx, slideNo) {
@@ -224,15 +239,53 @@ function blipMedia(blipFill, rels, ctx, slideNo) {
   if (!blip) return null;
   const embed = rattr(blip, 'embed');
   if (!embed) { if (rattr(blip, 'link')) ctx.report.note(slideNo, '链接到外部文件的图片没有导入'); return null; }
-  const target = rels[embed]?.target;
+  return imageMedia(rels[embed]?.target,ctx,slideNo);
+}
+
+// Both ordinary pictures and static OLE previews pass relationship
+// targets here. Virtual names can never replace a real part in the archive.
+function imageMedia(target,ctx,slideNo) {
   if (!target || !ctx.zip.file(target)) { ctx.report.note(slideNo, '有图片在文件里找不到，已跳过'); return null; }
   const ext = target.split('.').pop().toLowerCase();
+  if (ext==='wmf'||ext==='emf') {
+    let entry=ctx.vectors.get(target);
+    if (!entry) {
+      if (ctx.vectors.size>=METAFILE_LIMITS.files) {
+        ctx.report.note(slideNo,'本稿矢量预览数量超限，已跳过后续预览');
+        return null;
+      }
+      let name;
+      do {name='ppt/media/zuvo-metafile-'+(++ctx.vectorIndex)+'.svg';} while(ctx.zip.file(name));
+      entry={name,target,kind:ext,slides:new Set()};
+      ctx.vectors.set(target,entry);
+      ctx.virtual.set(name,entry);
+      ctx.media.add(name);
+    }
+    entry.slides.add(slideNo);
+    return entry.name;
+  }
   if (!IMAGE_EXT.has(ext)) {
     ctx.report.note(slideNo, `${ext.toUpperCase()} 格式的图片浏览器不能显示，没有导入（可在 PowerPoint 里另存为 PNG 后再导入）`);
     return null;
   }
   ctx.media.add(target);
   return target;
+}
+
+// Limit inflation as well as parsed records. A ZIP header's advertised size
+// alone is not a memory bound for a malformed compressed entry.
+function vectorBytes(file,max,deadline,signal){
+  return new Promise((resolve,reject)=>{
+    const stream=file.internalStream('nodebuffer'),chunks=[];
+    let size=0;
+    stream.on('data',chunk=>{
+      size+=chunk.length;
+      if(size>max||performance.now()>deadline||signal?.aborted) {
+        stream.pause();
+        reject(new Error('预览超过限制'));
+      } else chunks.push(chunk);
+    }).on('error',reject).on('end',()=>resolve(Buffer.concat(chunks,size))).resume();
+  });
 }
 
 // ------------------------------------------------------------------ geometry
@@ -265,31 +318,65 @@ function phOf(el) {
   const nv = kid(el, 'nvSpPr') || kid(el, 'nvPicPr') || kid(el, 'nvGraphicFramePr') || kid(el, 'nvCxnSpPr');
   const ph = find(nv, 'ph');
   if (!ph) return null;
-  return { type: attr(ph, 'type') || 'obj', idx: attr(ph, 'idx') };
+  const type = attr(ph, 'type');
+  return { type: type || 'obj', idx: attr(ph, 'idx'), explicit: !!type };
 }
 const phFamily = (t) => (t === 'ctrTitle' || t === 'title' ? 'title' : ['body', 'obj', 'subTitle'].includes(t) ? 'body' : t);
 function findPh(tree, ph, { master = false } = {}) {
   if (!tree || !ph) return null;
   const cands = [...walk(tree)].filter((e) => ['sp', 'pic', 'graphicFrame'].includes(local(e.name)) && phOf(e));
   if (!master && ph.idx !== undefined) { const byIdx = cands.find((e) => phOf(e).idx === ph.idx); if (byIdx) return byIdx; }
+  if (!master && !ph.explicit && ph.idx === undefined) {
+    const first = cands.find(e => (phOf(e).idx ?? '0') === '0');
+    if (first) return first;
+  }
   return cands.find((e) => phOf(e).type === ph.type) || cands.find((e) => phFamily(phOf(e).type) === phFamily(ph.type)) || null;
+}
+
+function placeholderChain(el, env) {
+  const source = phOf(el);
+  const layout = source && !env.inherited ? findPh(env.layoutTree,source) : null;
+  // The slide often stores just idx. Its layout supplies the actual
+  // placeholder family used to find the right master style and position.
+  const ph = layout && !source.explicit ? phOf(layout) : source;
+  const master = ph && !env.inherited ? findPh(env.masterTree,ph,{master:true}) : null;
+  return { ph, master, chain:[el,layout,master].filter(Boolean) };
+}
+
+function fontPixels(points, scale, ctx) {
+  const px = r1(points * scale * 4 / 3);
+  if (px < 4 || px > 400) ctx.report.note(ctx.slideNo, '字号经页面和文本框缩放后超出范围，已限制在 4–400 像素');
+  return Math.max(4,Math.min(400,px));
 }
 
 function mergeRPr(out, rPr, ctx) {
   if (!rPr) return out;
-  const spc = attr(rPr,'spc'); if (spc !== undefined) out.letterSpacing = Math.max(-12, Math.min(100, r1(num(spc)/75)));
-  const sz = attr(rPr, 'sz'); if (sz !== undefined) out.sz = num(sz) / 100;
+  const spc = attr(rPr,'spc'); if (spc !== undefined) out.letterSpacing = num(spc)/75;
+  const sz = attr(rPr, 'sz');
+  if (sz !== undefined) {
+    if (num(sz)>0) out.sz = num(sz)/100;
+    else ctx.report.note(ctx.slideNo, '无效的字号已改用继承字号或默认字号');
+  }
   const b = attr(rPr, 'b'); if (b !== undefined) out.b = truthy(b);
   const i = attr(rPr, 'i'); if (i !== undefined) out.i = truthy(i);
   const u = attr(rPr, 'u'); if (u !== undefined) out.u = u !== 'none';
   for (const c of rPr.children || []) {
     if (!c.name) continue;
     const n = local(c.name);
-    if (n === 'solidFill') { delete out.textFill; const col = colorChoice(firstColor(c), ctx); if (col) out.color = col.hex; }
+    if (n === 'solidFill') {
+      const col = colorChoice(firstColor(c), ctx);
+      if (!col) { ctx.report.note(ctx.slideNo,'文字颜色无法解析，已使用继承颜色或主题文字色'); continue; }
+      delete out.textFill;
+      out.color = col.hex;
+      if (col.alpha === 0) out.textFill='none';
+      else if (col.alpha < 1) out.textFill={type:'linear',angle:0,
+        stops:[0,1].map(pos=>({pos,color:col.hex,opacity:col.alpha}))};
+    }
     else if (n === 'gradFill') {
       const stops = findAll(c, 'gs');
       const gradient = gradientOf(c, stops, ctx);
       if (gradient) out.textFill = gradient;
+      else { delete out.textFill; ctx.report.note(ctx.slideNo,'文字渐变不支持，改用首个可用颜色'); }
       const col = stops[0] && colorChoice(firstColor(stops[0]),ctx);
       if (col) out.color = col.hex;
     } else if (n === 'pattFill' && attr(c,'prst')==='dkHorz' && attr(find(kid(c,'bgClr'),'alpha'),'val')==='0') {
@@ -313,7 +400,11 @@ function mergeRPr(out, rPr, ctx) {
     else if (n === 'ln') {
       const col = colorChoice(firstColor(kid(c, 'solidFill')),ctx);
       const width = r1(num(attr(c,'w'),0) / 9525);
-      if (col && width > 0 && width <= 24) out.textOutline = {color:col.hex,width};
+      if (kid(c,'noFill')||col?.alpha===0)delete out.textOutline;
+      else if (col && width > 0) {
+        out.textOutline = {color:col.hex,width:Math.min(24,width)};
+        if(width>24)ctx.report.note(ctx.slideNo,'文字描边超出范围，已限制在 24 像素');
+      }
     }
     else if (n === 'latin') { const t = attr(c, 'typeface'); if (t) out.latin = t; }
     else if (n === 'ea') { const t = attr(c, 'typeface'); if (t) out.ea = t; }
@@ -326,7 +417,11 @@ function mergePPr(out, pPr, ctx) {
   for (const c of pPr.children || []) {
     if (!c.name) continue;
     const n = local(c.name);
-    if (n === 'lnSpc') { const p = kid(c, 'spcPct'); if (p) out.lnSpc = num(attr(p, 'val')) / 100000; }
+    if (n === 'lnSpc') {
+      const pct = kid(c,'spcPct'), pts = kid(c,'spcPts');
+      if (pct) { out.lnSpc = fraction(attr(pct,'val')); delete out.lnPoints; }
+      else if (pts) { out.lnPoints = num(attr(pts,'val')) / 100; delete out.lnSpc; }
+    }
     else if (n === 'buNone') out.bullet = false;
     else if (n === 'buChar' || n === 'buAutoNum' || n === 'buBlip') out.bullet = true;
     else if (n === 'defRPr') mergeRPr(out, c, ctx);
@@ -339,6 +434,7 @@ function levelProps(chain, lvl, ctx) {
   for (const entry of [...chain].reverse()) {
     if (!entry) continue;
     if (!entry.name) { Object.assign(out, entry); continue; }
+    mergePPr(out, kid(entry, 'defPPr'), ctx);
     mergePPr(out, kid(entry, `lvl${lvl + 1}pPr`), ctx);
   }
   return out;
@@ -346,8 +442,9 @@ function levelProps(chain, lvl, ctx) {
 function fontName(p, text, ctx) {
   const pick = (f) => (f && f.startsWith('+') ? ctx.themeFont(f) : f) || null;
   const ea = pick(p.ea), latin = pick(p.latin);
-  if (CJK.test(text) && ea) return ea;
-  return latin || ea || ctx.fonts.minorEa || ctx.fonts.minorLatin || null;
+  if (CJK.test(text)) return ea || (p.latin?.startsWith('+') && ctx.themeFont(p.latin.replace(/-lt$/, '-ea'))) ||
+    latin || ctx.fonts.minorEa || ctx.fonts.minorLatin || null;
+  return latin || ea || ctx.fonts.minorLatin || ctx.fonts.minorEa || null;
 }
 
 // txBody -> paragraphs of styled runs, with element-level text frame settings.
@@ -355,10 +452,9 @@ function readText(txBody, chain, bodyPrs, ctx, tf) {
   const paras = [];
   const bp = {};
   for (const b of [...bodyPrs].reverse()) if (b) for (const [k, v] of Object.entries(b.attrs)) bp[local(k)] = v;
-  const own = bodyPrs[0];
-  let fontScale = 1;
-  const norm = own && kid(own, 'normAutofit');
-  if (norm && attr(norm, 'fontScale')) fontScale = num(attr(norm, 'fontScale'), 100000) / 100000;
+  const fit = bodyPrs.find(b=>kid(b,'normAutofit')||kid(b,'noAutofit')||kid(b,'spAutoFit'));
+  const norm = kid(fit, 'normAutofit');
+  const fontScale = fraction(attr(norm,'fontScale'),1);
   for (const p of kids(txBody, 'p')) {
     const pPr = kid(p, 'pPr');
     const lvl = Math.min(8, num(attr(pPr, 'lvl')));
@@ -373,12 +469,15 @@ function readText(txBody, chain, bodyPrs, ctx, tf) {
         runs.push({ text: t, ...mergeRPr({ ...base }, kid(c, 'rPr'), ctx) });
       } else if (n === 'br') runs.push({ text: '\n', ...mergeRPr({ ...base }, kid(c, 'rPr'), ctx) });
     }
-    const endProps = mergeRPr({ ...base }, kid(p, 'endParaRPr'), ctx);
-    paras.push({ runs, algn: base.algn, bullet: base.bullet, lnSpc: base.lnSpc, end: endProps });
+    const lnSpc = base.lnPoints ? base.lnPoints/(runs[0]?.sz||base.sz||18) : base.lnSpc;
+    paras.push({ runs, algn: base.algn, bullet: base.bullet, lnSpc });
   }
-  const s = tf.fontScale;
-  const toPx = (sz) => Math.max(4, Math.min(400, r1(((sz || 18) * fontScale * 4) / 3 * s)));
-  for (const para of paras) for (const r of [...para.runs, para.end]) { r.px = toPx(r.sz); r.font = fontName(r, r.text || '', ctx); }
+  const s = tf.fontScale * (fontScale > 0 ? fontScale : 1);
+  for (const para of paras) for (const r of para.runs) {
+    r.px = fontPixels(r.sz || 18,s,ctx);
+    r.font = fontName(r,r.text,ctx);
+    if (r.letterSpacing !== undefined) r.letterSpacing=Math.max(-12,Math.min(100,r1(r.letterSpacing*s)));
+  }
   return { paras, bodyPr: bp };
 }
 
@@ -396,7 +495,9 @@ function textFields(text, ctx, slideNo, defaults) {
   const out = { fontSize: px, color: color || ctx.scheme('tx1') || '000000' };
   for (const property of ['textFill','textOutline','letterSpacing']) {
     const style = all[0][property];
-    if (style && all.every(r => JSON.stringify(r[property]) === JSON.stringify(style))) out[property] = style;
+    if (all.every(r => JSON.stringify(r[property]) === JSON.stringify(style))) {
+      if (style) out[property] = style;
+    } else ctx.report.note(slideNo,'同一文本框内的特殊填充、描边或字距不同，保留文字并合并为统一样式');
   }
   if (font) Object.assign(out, parseFace(font, b)); // 'Microsoft YaHei Light' -> family + fontWeight 300
   if (b) out.bold = true;
@@ -418,10 +519,23 @@ function textFields(text, ctx, slideNo, defaults) {
   });
   // Trailing empty paragraphs are layout noise in PowerPoint; drop them.
   while (runs.length && !runs[runs.length - 1].text.trim()) runs.pop();
-  const plain = runs.map((r) => r.text).join('');
-  if (plain.length > 20000) { ctx.report.note(slideNo, '超长文本截断到 20000 字'); return null; }
-  out.text = plain;
-  if (runs.some((r) => Object.keys(r).length > 1)) out.runs = runs;
+  const compact = [];
+  let remaining = 20000;
+  for (const run of runs) {
+    const cut = run.text.length > remaining;
+    if (cut) {
+      run.text = run.text.slice(0,remaining).replace(/[\uD800-\uDBFF]$/,'');
+      ctx.report.note(slideNo,'超长文本已截断至最多 20000 个字符');
+    }
+    const prev = compact.at(-1);
+    if (prev && ['fontSize','fontFace','fontWeight','bold','italic','underline','color'].every(k=>prev[k]===run[k])) prev.text+=run.text;
+    else if (run.text) compact.push(run);
+    remaining -= run.text.length;
+    if (cut) break;
+  }
+  out.text = compact.map(r=>r.text).join('');
+  if (compact.length > 500) ctx.report.note(slideNo,'同一文本框超过 500 段文字格式，保留文字并改用主要样式');
+  else if (compact.some(r=>Object.keys(r).length>1)) out.runs=compact;
   const nonEmpty = paras.filter((p) => p.runs.some((r) => r.text.trim()));
   const algn = nonEmpty[0]?.algn;
   out.align = ALIGN[algn] || defaults.align || 'left';
@@ -433,7 +547,7 @@ function textFields(text, ctx, slideNo, defaults) {
   const lIns = bodyPr.lIns !== undefined ? num(bodyPr.lIns) : 91440;
   out.padding = r1(Math.max(0, (lIns / EMU_PX) * defaults.scale));
   if (bodyPr.vert === 'eaVert' || bodyPr.vert === 'wordArtVertRtl') out.vertical = true;
-  else if (bodyPr.vert && bodyPr.vert !== 'horz') ctx.report.note(slideNo, '竖排文字改成了横排');
+  else if (bodyPr.vert && !['horz','vert','vert270'].includes(bodyPr.vert)) ctx.report.note(slideNo, '此文字方向暂不支持，已改为横排');
   if (num(bodyPr.numCol, 1) > 1) ctx.report.note(slideNo, '分栏文本合成了一栏');
   return out;
 }
@@ -455,7 +569,7 @@ function lineOf(spPr, style, ctx, scale) {
   let color = null, width = null, dash = 'solid', none = false, head = false, tail = false;
   if (style) {
     const ref = kid(style, 'lnRef');
-    if (ref && num(attr(ref, 'idx')) > 0) { const col = colorChoice(firstColor(ref), ctx); if (col) color = col.hex; width = 12700; }
+    if (ref && num(attr(ref, 'idx')) > 0) { const col = colorChoice(firstColor(ref), ctx); if (col?.alpha) color = col.hex; width = 12700; }
   }
   if (ln) {
     if (attr(ln, 'w') !== undefined) width = num(attr(ln, 'w'));
@@ -463,7 +577,18 @@ function lineOf(spPr, style, ctx, scale) {
       if (!c.name) continue;
       const n = local(c.name);
       if (n === 'noFill') none = true;
-      else if (n === 'solidFill') { const col = colorChoice(firstColor(c), ctx); if (col) { color = col.hex; none = false; } }
+      else if (n === 'solidFill') {
+        const col = colorChoice(firstColor(c), ctx);
+        if (col) {
+          color = col.hex;
+          none = col.alpha === 0;
+          if (!none && col.alpha < 1) {
+            const fg = hexToRgb(color), bg = hexToRgb(ctx.background || 'FFFFFF');
+            color = rgbToHex(fg.map((v,j) => col.alpha*v + (1-col.alpha)*bg[j]));
+            ctx.report.note(ctx.slideNo,'半透明线条已按页面底色合成为近似颜色');
+          }
+        }
+      }
       else if (n === 'gradFill') { const gs = findAll(c, 'gs')[0]; const col = gs && colorChoice(firstColor(gs), ctx); if (col) { color = col.hex; none = false; } }
       else if (n === 'prstDash') { const v = attr(c, 'val') || 'solid'; dash = v === 'solid' ? 'solid' : /dot/i.test(v) && !/dash/i.test(v) ? 'dot' : 'dash'; }
       else if (n === 'headEnd') head = (attr(c, 'type') || 'none') !== 'none';
@@ -478,27 +603,25 @@ function styleRefColor(style, name, ctx) {
   const ref = kid(style, name);
   if (!ref) return null;
   if (name !== 'fontRef' && num(attr(ref, 'idx')) === 0) return null;
-  return colorChoice(firstColor(ref), ctx)?.hex || null;
+  return colorChoice(firstColor(ref), ctx);
 }
 
 // ------------------------------------------------------------------ element readers
 function readSp(sp, env) {
-  const { ctx, tf, slideNo, rels, layoutTree, masterTree, inherited } = env;
+  const { ctx, tf, slideNo, rels } = env;
   const nv = kid(sp, 'nvSpPr') || kid(sp, 'nvCxnSpPr');
   const cNvPr = kid(nv, 'cNvPr');
   if (truthy(attr(cNvPr, 'hidden'))) return [];
   const name = attr(cNvPr, 'name') || undefined;
-  const ph = phOf(sp);
-  const layoutPh = ph && !inherited ? findPh(layoutTree, ph) : null;
-  const masterPh = ph && !inherited ? findPh(masterTree, ph, { master: true }) : null;
-  const chain = [sp, layoutPh, masterPh].filter(Boolean);
+  const {ph,master,chain} = placeholderChain(sp,env);
   let xf = null;
   for (const s of chain) { xf = xfrmOf(s); if (xf) break; }
   if (!xf) { ctx.report.note(slideNo, '有对象没有位置信息，已跳过'); return []; }
   const spPr = kid(sp, 'spPr');
-  const style = kid(sp, 'style');
-  const geom = kid(spPr, 'prstGeom');
-  const prst = geom ? attr(geom, 'prst') : kid(spPr, 'custGeom') ? 'custom' : 'rect';
+  const style = chain.map(s=>kid(s,'style')).find(Boolean);
+  const geometry = chain.map(s=>kid(s,'spPr')).find(s=>kid(s,'prstGeom')||kid(s,'custGeom'));
+  const geom = kid(geometry, 'prstGeom');
+  const prst = geom ? attr(geom, 'prst') : kid(geometry, 'custGeom') ? 'custom' : 'rect';
   const b = box(xf, tf);
   const scale = tf.fontScale;
 
@@ -517,37 +640,63 @@ function readSp(sp, env) {
     if (start) el.arrowStart = true;
     if (end) el.arrowEnd = true;
     if (flip) el.flipV = true;
-    delete el.rot;
-    if (b.rot) ctx.report.note(slideNo, '旋转的线条按未旋转的位置导入');
+    // Both the Studio renderer and the PowerPoint writer rotate around the centre.
     return [el];
   }
 
   // Fill: own spPr > style fillRef; the master/layout placeholder's spPr for placeholders.
   const bgFill = truthy(attr(sp, 'useBgFill'));
   let fill = bgFill ? { kind: 'slide-bg' } : fillOf(spPr, ctx, slideNo, rels, { keepGradient: true });
-  if (!fill && ph) for (const s of chain.slice(1)) { fill = fillOf(kid(s, 'spPr'), ctx, slideNo, env.phRels); if (fill) break; }
-  if (!fill && style) { const c = styleRefColor(style, 'fillRef', ctx); if (c) fill = { kind: 'solid', hex: c, alpha: 1 }; }
-  if (fill?.kind === 'group') fill = env.groupFill || null;
-  let line = lineOf(spPr, style, ctx, scale);
-
-  // Picture-filled shape -> image
-  if (fill?.kind === 'image') {
-    ctx.report.counts.images += 1;
-    const el = { type: 'image', ...b, media: fill.media, fit: fill.cropped ? 'cover' : 'stretch' };
-    if (name) el.name = name;
-    if (fill.cropped) ctx.report.note(slideNo, '裁剪过的图片改成了“填满”显示，裁剪位置可能不同');
-    return [el];
+  if (!fill && ph) for (const s of chain.slice(1)) {
+    fill = fillOf(kid(s,'spPr'),ctx,slideNo,s===master?env.masterRels:env.phRels,{keepGradient:true});
+    if (fill) break;
   }
+  if (!fill && style) { const c = styleRefColor(style, 'fillRef', ctx); if (c) fill = { kind: 'solid', ...c }; }
+  if (fill?.kind === 'group') fill = env.groupFill || null;
+  const line = lineOf(chain.map(s=>kid(s,'spPr')).find(p=>kid(p,'ln')),style,ctx,scale);
 
   // Text
   const txBody = kid(sp, 'txBody');
   const lstChain = [];
-  for (const s of chain) { const l = kid(kid(s, 'txBody'), 'lstStyle'); if (l) lstChain.push(l); if (s === sp && style) { const fc = styleRefColor(style, 'fontRef', ctx); if (fc) lstChain.push({ color: fc }); } }
-  if (ph) lstChain.push(phFamily(ph.type) === 'title' ? ctx.txStyles.title : phFamily(ph.type) === 'body' ? ctx.txStyles.body : ctx.txStyles.other);
+  for (const s of chain) {
+    const l = kid(kid(s,'txBody'),'lstStyle');
+    if (l) lstChain.push(l);
+    const ref = kid(kid(s,'style'),'fontRef');
+    if (ref) {
+      const fc = colorChoice(firstColor(ref),ctx);
+      const family = {major:'mj',minor:'mn'}[attr(ref,'idx')];
+      lstChain.push({...(fc?{color:fc.hex}:{}),...(family?{latin:'+'+family+'-lt',ea:'+'+family+'-ea'}:{})});
+    }
+  }
+  const family = phFamily(ph?.type);
+  lstChain.push(family==='title'?ctx.txStyles.title:family==='body'?ctx.txStyles.body:ctx.txStyles.other);
   lstChain.push(ctx.defaultText);
   const bodyPrs = chain.map((s) => kid(kid(s, 'txBody'), 'bodyPr'));
   const isShape = prst !== 'rect' || !!line;
-  const text = txBody ? textFields(readText(txBody, lstChain, bodyPrs, { ...ctx,textRels:rels,slideNo }, tf), ctx, slideNo, { scale, align: isShape ? 'center' : 'left', valign: isShape ? 'middle' : 'top' }) : null;
+  const content = txBody && readText(txBody, lstChain, bodyPrs, { ...ctx,textRels:rels,slideNo }, tf);
+  const text = content ? textFields(content,ctx,slideNo,{scale,align:isShape?'center':'left',valign:isShape?'middle':'top'}) : null;
+  const direction=content?.bodyPr.vert;
+  if(text && (direction==='vert'||direction==='vert270')){
+    if (!isShape && !fill) {
+      // Western vertical text rotates as a unit, unlike upright East Asian text.
+      const {x,y,w,h,rot=0}=b;
+      Object.assign(b,{x:r1(x+(w-h)/2),y:r1(y+(h-w)/2),w:h,h:w,rot:(rot+(direction==='vert'?90:270))%360});
+    }else ctx.report.note(slideNo,'形状内独立旋转的文字已改成横排');
+  }
+  if (fill?.kind === 'image') {
+    ctx.report.counts.images++;
+    const image={type:'image',...b,media:fill.media,fit:'stretch',...nameAndMorph(name),...linkOf(cNvPr,rels)};
+    picturePaint(image,fill.source,ctx,slideNo);
+    if (prst==='ellipse'||prst==='roundRect') image.clip=prst;
+    else if (prst!=='rect') ctx.report.note(slideNo,'图片填充形状的轮廓已简化为矩形');
+    if (line) ctx.report.note(slideNo,'图片填充形状的描边未保留');
+    if (!text) return [image];
+    const group='grp'+ctx.groupSeq++;
+    image.group=group;
+    ctx.report.counts.groups++;
+    ctx.report.note(slideNo,'图片填充与文字拆分为一组可编辑对象');
+    return [image,{type:'text',...b,...text,group,...linkOf(cNvPr,rels)}];
+  }
   let solid = fill?.kind === 'solid' || fill?.kind === 'slide-bg' ? fill : null;
   if (!text && !solid && !line) return []; // empty placeholder prompt or invisible frame
 
@@ -556,7 +705,7 @@ function readSp(sp, env) {
   const flipped = xf.flipH || xf.flipV;
   if (prst === 'custom') {
     try {
-      const cg = custGeomPath(kid(spPr, 'custGeom'), xf.cx, xf.cy);
+      const cg = custGeomPath(kid(geometry, 'custGeom'), xf.cx, xf.cy);
       if (cg) { path = cg.d; if (!cg.filled) solid = null; }
     } catch { /* guide formulas we do not evaluate */ }
     if (!path) ctx.report.note(slideNo, '有自由形状无法读取轮廓，改成了矩形');
@@ -570,10 +719,11 @@ function readSp(sp, env) {
 
   const rich = solid && (solid.kind === 'slide-bg' || solid.gradient || solid.pattern);
   const k = xf.cx ? b.w / (xf.cx / 9525) : 1;
-  const extra = { ...nameAndMorph(name), ...linkOf(cNvPr, rels), ...rot3dOf(spPr), ...softEdgeOf(spPr, k), ...(shadowOf(spPr, ctx, k) ? { shadow: shadowOf(spPr, ctx, k) } : {}) };
+  const shadow=shadowOf(spPr,ctx,k);
+  const extra = { ...nameAndMorph(name), ...linkOf(cNvPr, rels), ...rot3dOf(spPr), ...softEdgeOf(spPr, k), ...(shadow ? { shadow } : {}) };
   const depth = r1(num(attr(kid(spPr,'sp3d'),'extrusionH'),0) * k / 9525);
   if (depth > 0 && depth <= 100) extra.depth = depth;
-  if (rich || extra.shadow || extra.depth) {
+  if (rich || extra.shadow || extra.depth || extra.softEdge) {
     // slide-bg, gradients and shadows live on shapes
     const el = shapeEl(shape, b, solid, line, undefined, text, xf, geom, ctx, slideNo);
     if (path) el.path = path;
@@ -581,7 +731,7 @@ function readSp(sp, env) {
   }
   if (!isShape || (prst === 'custom' && !path && !solid && !line)) {
     if (!text) return [Object.assign(shapeEl('rect', b, solid, null, undefined, null, xf, geom, ctx, slideNo), extra)];
-    if (solid && solid.alpha < 0.99) {
+    if (solid && solid.alpha < 1) {
       // Text elements have no fill opacity; a rectangle shape keeps it and holds the same text.
       return [Object.assign(shapeEl('rect', b, solid, null, undefined, text, xf, geom, ctx, slideNo), extra)];
     }
@@ -598,7 +748,7 @@ function shapeEl(shape, b, solid, line, name, text, xf, geom, ctx, slideNo) {
   const el = { type: 'shape', ...b, shape, fill: solid?.kind === 'slide-bg' ? 'slide-bg' : solid?.gradient ? solid.gradient : solid ? solid.hex : 'none' };
   if (name) el.name = name;
   if (solid?.pattern) el.pattern = solid.pattern;
-  if (solid?.gradient) { /* stop opacities carry the transparency */ } else if (solid && solid.alpha < 0.99) el.opacity = r1(solid.alpha * 100) / 100;
+  if (!solid?.gradient && solid?.alpha < 1) el.opacity = solid.alpha;
   if (line) { el.lineColor = line.color; el.lineWidth = line.width; } else el.lineColor = 'none';
   if (shape === 'roundRect') {
     const gd = findAll(kid(geom, 'avLst'), 'gd').find((g) => attr(g, 'name') === 'adj');
@@ -609,8 +759,36 @@ function shapeEl(shape, b, solid, line, name, text, xf, geom, ctx, slideNo) {
   return el;
 }
 
+function picturePaint(el, fill, ctx, slideNo) {
+  const sr = kid(fill,'srcRect');
+  if (sr) {
+    const raw = ['l','t','r','b'].map(k=>[k,fraction(attr(sr,k))]);
+    const crop = Object.fromEntries(raw.filter(([,v])=>v>0));
+    if (raw.some(([,v])=>v<0)) ctx.report.note(slideNo,'图片裁剪框包含外扩留白，已保留可用的裁剪位置');
+    if ((crop.l||0)+(crop.r||0)>.995 || (crop.t||0)+(crop.b||0)>.995) {
+      el.fit='cover';
+      ctx.report.note(slideNo,'图片裁剪范围过小，改成了“填满”显示');
+    } else if (Object.keys(crop).length) el.crop=crop;
+  }
+  const blip=kid(fill,'blip');
+  let alpha=1;
+  for (const fx of blip?.children||[]) {
+    if (!fx.name) continue;
+    const kind=local(fx.name);
+    if (kind==='alphaModFix') alpha=unit(alpha*fraction(attr(fx,'amt'),1));
+    if (kind==='alphaRepl') alpha=unit(fraction(attr(fx,'a'),1));
+    if (kind==='clrChange') {
+      const from=colorChoice(firstColor(kid(fx,'clrFrom')),ctx);
+      const to=colorChoice(firstColor(kid(fx,'clrTo')),ctx);
+      if (from && to?.alpha===0 && !el.transparentColor) el.transparentColor=from.hex;
+      else ctx.report.note(slideNo,'不支持此图片颜色替换，已保留原图颜色');
+    }
+  }
+  if (alpha<1) el.opacity=Math.round(alpha*100000)/100000;
+}
+
 function readPic(pic, env) {
-  const { ctx, tf, slideNo, rels, layoutTree, masterTree, inherited } = env;
+  const { ctx, tf, slideNo, rels } = env;
   const cNvPr = kid(kid(pic, 'nvPicPr'), 'cNvPr');
   if (truthy(attr(cNvPr, 'hidden'))) return [];
   const nvPr = kid(kid(pic, 'nvPicPr'), 'nvPr');
@@ -622,23 +800,13 @@ function readPic(pic, env) {
     if (target && VIDEO_EXT.has(ext) && ctx.zip.file(target)) { ctx.media.add(target); movie = target; }
     else ctx.report.note(slideNo, '视频没有导入（只支持嵌入的 MP4 / M4V / WebM / MOV），只保留了封面图');
   } else if (find(nvPr, 'audioFile')) ctx.report.note(slideNo, '音频没有导入');
-  let xf = xfrmOf(pic);
-  const ph = phOf(pic);
-  if (!xf && ph && !inherited) for (const s of [findPh(layoutTree, ph), findPh(masterTree, ph, { master: true })]) { xf = s && xfrmOf(s); if (xf) break; }
-  if (!xf) return [];
+  const xf = xfrmOf(pic) || placeholderChain(pic,env).chain.slice(1).map(xfrmOf).find(Boolean);
+  if (!xf) { ctx.report.note(slideNo,'有图片没有位置信息，已跳过'); return []; }
   const blipFill = kid(pic, 'blipFill');
   const media = blipFill && blipMedia(blipFill, rels, ctx, slideNo);
   if (!media) return [];
   ctx.report.counts.images += 1;
-  const cropped = hasCrop(blipFill);
   const el = { type: 'image', ...box(xf, tf), media, fit: 'stretch' };
-  if (cropped) { // keep the exact crop (a:srcRect, 1/1000 %; negative = padding, not supported)
-    const sr = kid(blipFill, 'srcRect');
-    const f = (k) => Math.max(0, num(attr(sr, k), 0) / 100000);
-    const c = Object.fromEntries(['l', 't', 'r', 'b'].map((k) => [k, Math.round(f(k) * 100000) / 100000]).filter(([, v]) => v));
-    if (Object.keys(c).length && (c.l || 0) + (c.r || 0) <= 0.995 && (c.t || 0) + (c.b || 0) <= 0.995) el.crop = c;
-    else { el.fit = 'cover'; ctx.report.note(slideNo, '裁剪过的图片改成了“填满”显示，裁剪位置可能不同'); }
-  }
   Object.assign(el, nameAndMorph(attr(cNvPr, 'name')), linkOf(cNvPr, rels), rot3dOf(kid(pic, 'spPr')));
   if (movie) {
     const v = { type: 'video', x: el.x, y: el.y, w: el.w, h: el.h, ...(el.rot ? { rot: el.rot } : {}), media: movie, posterMedia: media, fit: 'cover', ...nameAndMorph(attr(cNvPr, 'name')), ...linkOf(cNvPr, rels), ...rot3dOf(kid(pic, 'spPr')) };
@@ -667,11 +835,7 @@ function readPic(pic, env) {
   if (find(blipEl, 'grayscl')) el.grayscale = true;
   const duo = find(blipEl, 'duotone');
   if (duo) { const cs = kids(duo, 'srgbClr').map((x) => attr(x, 'val')).filter((v) => /^[0-9A-Fa-f]{6}$/.test(v || '')); if (cs.length === 2) el.duotone = cs.map((v) => v.toUpperCase()); }
-  const cc = find(blipEl, 'clrChange');
-  const key = cc && attr(find(kid(cc, 'clrFrom'), 'srgbClr'), 'val');
-  if (key && /^[0-9A-Fa-f]{6}$/.test(key)) el.transparentColor = key.toUpperCase();
-  const amt = attr(find(kid(blipFill, 'blip'), 'alphaModFix'), 'amt');
-  if (amt !== undefined && num(amt, 100000) < 99000) el.opacity = Math.round(num(amt) / 1000) / 100;
+  picturePaint(el,blipFill,ctx,slideNo);
   const sh = shadowOf(kid(pic, 'spPr'), ctx, xf.cx ? el.w / (xf.cx / 9525) : 1);
   if (sh) el.shadow = sh;
   Object.assign(el, softEdgeOf(kid(pic, 'spPr'), xf.cx ? el.w / (xf.cx / 9525) : 1));
@@ -692,14 +856,73 @@ function readPic(pic, env) {
   return [el];
 }
 
+// Diagram drawings contain the final positions of the editable shapes. Different
+// Office versions store their relationship on either the slide or the data part.
+async function readDiagram(gd, xf, env) {
+  const {ctx,tf,slideNo,rels}=env;
+  const data=rels[rattr(find(gd,'relIds'),'dm')];
+  if (!data?.target || !data.type?.endsWith('/diagramData')) return [];
+  const doc=await partXml(ctx,data.target);
+  const id=attr(find(doc,'dataModelExt'),'relId');
+  const own=await relsCached(ctx,data.target);
+  const drawing=[own[id],rels[id],relOfType(own,'/diagramDrawing')].find(r=>r?.target && r.type?.endsWith('/diagramDrawing'));
+  const elements=[];
+  if (drawing) {
+    const tree=find(await partXml(ctx,drawing.target),'spTree');
+    const localEnv={...env,rels:await relsCached(ctx,drawing.target),inGroup:true,motionTargets:null,
+      tf:{...tf,bx:tf.bx+tf.ax*xf.x,by:tf.by+tf.ay*xf.y}};
+    // Only drawing primitives. A diagram must never load another diagram/frame.
+    for (const item of tree?.children||[]) {
+      if (!item.name) continue;
+      const n=local(item.name);
+      if (n==='sp' || n==='cxnSp') elements.push(...readSp(item,localEnv));
+      if (n==='pic') elements.push(...readPic(item,localEnv));
+    }
+  }
+  if (elements.length) {
+    if (!env.inGroup && elements.length>1) {
+      const group='grp'+ctx.groupSeq++;
+      for (const e of elements) e.group=group;
+      ctx.report.counts.groups++;
+    }
+    ctx.report.note(slideNo,'SmartArt 已转为可编辑对象，自动布局与连接关系不再联动');
+  } else {
+    const text=kids(find(doc,'ptLst'),'pt').filter(pt=>[undefined,'node','asst'].includes(attr(pt,'type')))
+      .map(pt=>findAll(kid(pt,'t'),'t').map(t=>t.children.map(c=>c.text||'').join('')).join('').trim()).filter(Boolean).join('\n');
+    if (text) {
+      elements.push({type:'text',...box(xf,tf),text:text.slice(0,20000),fontSize:18,color:ctx.scheme('tx1')||'222222'});
+      ctx.report.note(slideNo,'SmartArt 缺少绘图缓存，仅保留节点文字');
+      if(text.length>20000)ctx.report.note(slideNo,'SmartArt 节点文字超长，保留前 20000 个字符');
+    }
+  }
+  return elements;
+}
+
+// Embedded binaries are never opened. Prefer a modern inline preview, then the
+// image linked by this object's VML shape id (common for Equation Editor).
+async function olePreview(gd,env) {
+  const {ctx,rels,slideNo}=env, obj=find(gd,'oleObj');
+  let image=rels[rattr(find(obj,'blip'),'embed')];
+  const spid=attr(obj,'spid');
+  const vml=relOfType(rels,'/vmlDrawing');
+  if (!image?.target && spid && vml) {
+    const tree=await partXml(ctx,vml.target);
+    const shape=findAll(tree,'shape').find(s=>attr(s,'id')===spid || rattr(s,'spid')===spid);
+    const data=kid(shape,'imagedata');
+    const ids=await relsCached(ctx,vml.target);
+    image=ids[rattr(data,'relid')||rattr(data,'id')];
+  }
+  return image?.type?.endsWith('/image') && image.target ? imageMedia(image.target,ctx,slideNo) : null;
+}
+
 async function readFrame(gf, env) {
   const { ctx, tf, slideNo, rels } = env;
   const cNvPr = kid(kid(gf, 'nvGraphicFramePr'), 'cNvPr');
   if (truthy(attr(cNvPr, 'hidden'))) return [];
-  const xf = xfrmOf(gf);
+  const xf = xfrmOf(gf) || placeholderChain(gf,env).chain.slice(1).map(xfrmOf).find(Boolean);
   const gd = find(gf, 'graphicData');
   const uri = attr(gd, 'uri') || '';
-  if (!xf) return [];
+  if (!xf) {ctx.report.note(slideNo,'图表或表格没有位置信息，已跳过');return [];}
   const b = box(xf, tf);
   delete b.rot;
   const name = attr(cNvPr, 'name');
@@ -715,8 +938,19 @@ async function readFrame(gf, env) {
     if (el && name) el.name = name;
     return el ? [el] : [];
   }
-  if (uri.includes('/diagram')) ctx.report.note(slideNo, 'SmartArt 没有导入（可以在 PowerPoint 里先“转换为形状”）');
-  else if (uri.includes('ole')) ctx.report.note(slideNo, '嵌入的 OLE 对象没有导入');
+  if (uri.includes('/diagram')) {
+    const elements=await readDiagram(gd,xf,env);
+    if (elements.length) return elements;
+    ctx.report.note(slideNo, 'SmartArt 没有可读的绘图或文字，可在 PowerPoint 中转为形状后导入');
+  } else if (uri.endsWith('/ole')) {
+    const media=await olePreview(gd,env);
+    if (media) {
+      ctx.report.counts.images++;
+      ctx.report.note(slideNo,'嵌入对象仅导入静态预览，无法编辑公式或源文件');
+      return [{type:'image',...b,media,fit:'stretch',...nameAndMorph(name)}];
+    }
+    ctx.report.note(slideNo,'嵌入对象缺少可显示的预览图，已跳过');
+  }
   else ctx.report.note(slideNo, '有不支持的对象没有导入');
   return [];
 }
@@ -803,18 +1037,20 @@ async function readChart(part, b, env) {
     const lit = ref && (kid(ref, 'strLit') || kid(ref, 'numLit'));
     return lit ? kids(lit, 'pt').map((pt) => (kid(pt, 'v')?.children || []).map((t) => t.text || '').join('')) : [];
   };
-  const series = [];
-  let categories = null;
+  const series = [],xyData=[];
+  let categories = null,independentAxes=false;
   const colors = [];
   for (const ser of kids(g, 'ser')) {
     const tx = kid(ser, 'tx');
     const name = tx ? (cache(kid(tx, 'strRef'))[0] ?? (kid(tx, 'v')?.children || []).map((t) => t.text || '').join('')) : '';
-    const vals = cache(kid(ser,xy?'yVal':'val')).map(v=>num(v,0));
+    const rawValues=cache(kid(ser,xy?'yVal':'val'));
+    const vals=rawValues.map(v=>num(v,0));
     if(xy){
-      const xs=cache(kid(ser,'xVal')).map(v=>String(v));
-      if(categories&&JSON.stringify(xs)!==JSON.stringify(categories)){
-        ctx.report.note(slideNo,'散点系列的 X 坐标不一致，未合并数据');return null;
-      }
+      const xs=cache(kid(ser,'xVal')).map(v=>String(v??''));
+      if ((categories && JSON.stringify(xs)!==JSON.stringify(categories)) ||
+          xs.length!==rawValues.length || [...xs,...rawValues].some(v=>!String(v??'').trim()||!Number.isFinite(Number(v))))
+        independentAxes=true;
+      xyData.push({xs,ys:rawValues,sizes:kind==='bubble'?cache(kid(ser,'bubbleSize')):[]});
       categories=xs;
     }
     if (!categories) {
@@ -832,6 +1068,21 @@ async function readChart(part, b, env) {
     }
   }
   if (!series.length || !series.some((s) => s.values.length)) { ctx.report.note(slideNo, '有图表没有缓存数据，没有导入'); return null; }
+  if (independentAxes) {
+    // This chart model shares X across series. Preserve the real coordinates,
+    // including empty cells, instead of aligning unrelated points or adding zeros.
+    const lengths=xyData.map(p=>Math.max(p.xs.length,p.ys.length,p.sizes.length));
+    const count=lengths.reduce((a,b)=>a+b,0);
+    if(count>500){ctx.report.note(slideNo,'散点坐标不一致且超出表格容量，未导入此图表');return null;}
+    const bubble=kind==='bubble';
+    const rows=[bubble?['系列','X','Y','大小']:['系列','X','Y']];
+    xyData.forEach(({xs,ys,sizes},k)=>{
+      for(let i=0;i<lengths[k];i++)rows.push([series[k].name,xs[i]??'',ys[i]??'',...(bubble?[sizes[i]??'']:[])]);
+    });
+    ctx.report.counts.tables++;
+    ctx.report.note(slideNo,'散点或气泡图无法共用数值 X 轴，原始坐标已保留为可编辑表格');
+    return {type:'table',...b,rows,header:true,fontSize:Math.max(4,Math.min(20,Math.floor(b.h/rows.length*.58)))};
+  }
   const n = Math.max(categories?.length || 0, ...series.map((s) => s.values.length));
   categories = Array.from({ length: n }, (_, i) => categories?.[i] ?? String(i + 1));
   for (const s of series) while (s.values.length < n) s.values.push(0);
@@ -878,7 +1129,7 @@ async function readChart(part, b, env) {
     }catch{ /* Unrecognized theme extensions do not replace the workbook's data. */ }
   }
   const rPr = find(find(x, 'txPr'), 'defRPr');
-  if (rPr && attr(rPr, 'sz')) el.fontSize = Math.max(4, Math.min(400, r1((num(attr(rPr, 'sz')) / 100) * 4 / 3 * env.tf.fontScale)));
+  if (rPr && attr(rPr, 'sz')) el.fontSize = fontPixels(num(attr(rPr,'sz'))/100,env.tf.fontScale,ctx);
   // Keep source values, series colours and axes. Compatible Office charts
   // should use the same responsive editor and hit geometry as new charts.
   if(!el.chartTheme&&!chartProblem({...el,chartTheme:'consulting'}))el.chartTheme='consulting';
@@ -923,6 +1174,7 @@ async function readTree(tree, env, out) {
         }
       } else if (n === 'contentPart') env.ctx.report.note(env.slideNo, '墨迹没有导入');
     } catch (err) {
+      if (err instanceof ImportError && ['TOO_LARGE','CANCELLED'].includes(err.code)) throw err;
       env.ctx.report.note(env.slideNo, `有对象读取失败，已跳过（${String(err.message || err).slice(0, 80)}）`);
     } finally {
       if (env.motionTargets) {
@@ -931,9 +1183,10 @@ async function readTree(tree, env, out) {
         if (id !== null) {
           const name = attr(props, 'name')?.slice(0, 200);
           const targets = env.motionTargets;
+          const group=n==='grpSp'||(['sp','graphicFrame'].includes(n) && out.length>start+1 && !!out[start]?.group);
           targets.set(id, targets.has(id) ? { name, ambiguous: true }
-            : { name, group: n === 'grpSp', paragraphs: kids(kid(el, 'txBody'), 'p').length,
-                element: out.length === start + 1 || (n === 'grpSp' && !env.inGroup && out[start]?.group) ? out[start] : null });
+            : { name, group, paragraphs: kids(kid(el, 'txBody'), 'p').length,
+                element: out.length === start + 1 || (group && !env.inGroup && out[start]?.group) ? out[start] : null });
         }
       }
     }
@@ -986,7 +1239,7 @@ function bgOf(doc, ctx, slideNo, rels) {
   const bg = find(find(doc, 'cSld'), 'bg');
   if (!bg) return null;
   const bgPr = kid(bg, 'bgPr');
-  if (bgPr) return fillOf(bgPr, ctx, slideNo, rels);
+  if (bgPr) return fillOf(bgPr, ctx, slideNo, rels, {keepGradient:true});
   const ref = kid(bg, 'bgRef');
   if (ref) { const c = colorChoice(firstColor(ref), ctx); return c ? { kind: 'solid', ...c } : null; }
   return null;
@@ -1030,13 +1283,16 @@ export async function parsePackageParts(zip,{limits=importLimits(),filename='',s
   const names = Object.keys(zip.files);
   if (names.length > limits.max_entries) throw new ImportError('TOO_LARGE', '文件里的部件太多');
   if (names.some((n) => /vbaProject\.bin$/i.test(n))) throw new ImportError('UNSUPPORTED_TYPE', '带宏的演示文稿（.pptm）不能导入。请另存为 .pptx 后再导入');
-  const ctx = { zip, limits, parts: new Map(), report: new Report(), media: new Set(), groupSeq: 1 };
+  const ctx = { zip, limits, parts: new Map(), report: new Report(), media: new Set(), groupSeq: 1,
+    vectors:new Map(),virtual:new Map(),vectorIndex:0 };
   const pres = await partXml(ctx, 'ppt/presentation.xml');
   if (!pres) throw new ImportError('UNSUPPORTED_TYPE', '不是 PowerPoint 演示文稿（缺少 ppt/presentation.xml）');
 
   // Slide size -> stage transform (letterboxed, centred).
   const sz = find(pres, 'sldSz');
   const cx = num(attr(sz, 'cx'), 12192000), cy = num(attr(sz, 'cy'), 6858000);
+  if (cx<1||cy<1||!Number.isSafeInteger(cx)||!Number.isSafeInteger(cy))
+    throw new ImportError('INVALID','演示文稿页面尺寸无效');
   const sw = cx / EMU_PX, sh = cy / EMU_PX;
   const s = Math.min(SLIDE_W / sw, SLIDE_H / sh);
   const tf0 = { ax: s / EMU_PX, ay: s / EMU_PX, bx: (SLIDE_W - sw * s) / 2, by: (SLIDE_H - sh * s) / 2, fontScale: s };
@@ -1055,10 +1311,14 @@ export async function parsePackageParts(zip,{limits=importLimits(),filename='',s
     const mRels = await relsCached(ctx, masterPart);
     const themeRel = relOfType(mRels, '/theme');
     const theme = themeRel ? await partXml(ctx, themeRel.target) : null;
-    const colors = {};
+    const colors = Object.create(null);
     const scheme = find(theme, 'clrScheme');
-    for (const c of scheme?.children || []) if (c.name) { const ch = firstColor(c); if (ch) colors[local(c.name)] = local(ch.name) === 'sysClr' ? (attr(ch, 'lastClr') || '000000') : (attr(ch, 'val') || '000000'); }
-    const map = {};
+    for (const c of scheme?.children || []) if (c.name && local(c.name)!=='extLst') {
+      const color=colorChoice(firstColor(c),{scheme:key=>colors[key]});
+      if (color) colors[local(c.name)]=color.hex;
+      else ctx.report.note(ctx.slideNo,'母版主题颜色无法解析，已使用默认颜色');
+    }
+    const map = Object.create(null);
     for (const [k, v] of Object.entries(kid(m, 'clrMap')?.attrs || {})) map[local(k)] = v;
     const fontScheme = find(theme, 'fontScheme');
     const fontOf = (tag, script) => {
@@ -1076,11 +1336,19 @@ export async function parsePackageParts(zip,{limits=importLimits(),filename='',s
     masters.set(masterPart, info);
     return info;
   }
-  function useMaster(info) {
+  function useMaster(info,layout,slide) {
+    let map=info.map;
+    for (const doc of [layout,slide]){
+      const override=find(doc,'clrMapOvr');
+      if (kid(override,'masterClrMapping')) map=info.map;
+      const custom=kid(override,'overrideClrMapping');
+      if (custom) map={...map,...custom.attrs};
+    }
     ctx.scheme = (v) => {
       const alias = { bg1: 'lt1', tx1: 'dk1', bg2: 'lt2', tx2: 'dk2' };
-      const key = info.map[v] || alias[v] || v;
-      return (info.colors[key] || info.colors[alias[key]] || '').toUpperCase() || null;
+      const key = map[v] || alias[v] || v;
+      const color=info.colors[key]||info.colors[alias[key]];
+      return typeof color==='string' && /^[0-9A-F]{6}$/.test(color)?color:null;
     };
     ctx.fonts = info.fonts;
     ctx.themeFont = (ref) => {
@@ -1099,6 +1367,7 @@ export async function parsePackageParts(zip,{limits=importLimits(),filename='',s
   for (let i = 0; i < sldIds.length; i++) {
     cancelled();
     const slideNo = i + 1;
+    ctx.slideNo=slideNo;
     const part = presRels[rattr(sldIds[i], 'id')]?.target;
     const doc = part && await partXml(ctx, part);
     if (!doc) { ctx.report.note(slideNo, '这一页在文件里找不到，已跳过'); continue; }
@@ -1109,18 +1378,27 @@ export async function parsePackageParts(zip,{limits=importLimits(),filename='',s
     const masterPart = relOfType(layoutRels, '/slideMaster')?.target;
     const master = masterPart ? await masterInfo(masterPart) : { tree: null, colors: {}, map: {}, fonts: {}, txStyles: {}, rels: {} };
     firstMaster ||= master;
-    useMaster(master);
+    useMaster(master,layout,doc);
     const layoutTree = find(find(layout, 'cSld'), 'spTree');
     // p:timing media nodes: which picture loops (repeatCount) or is muted
     const timing = find(doc, 'timing');
     const mediaNodes = new Map(findAll(timing, 'cMediaNode').map((m) => [attr(find(m, 'spTgt'), 'spid'), { loop: attr(kid(m, 'cTn'), 'repeatCount') === 'indefinite', mute: truthy(attr(m, 'mute')) }]));
-    const env = { ctx, tf: tf0, slideNo, rels, layoutTree, masterTree: master.tree, inherited: false, phRels: layoutRels, mediaNodes };
+    const env = { ctx, tf: tf0, slideNo, rels, layoutTree, masterTree: master.tree, inherited: false, phRels: layoutRels, masterRels:master.rels, mediaNodes };
     const elements = [];
 
     // Background: slide > layout > master.
     let bg = bgOf(doc, ctx, slideNo, rels) || bgOf(layout, ctx, slideNo, layoutRels) || bgOf(master.doc, ctx, slideNo, master.rels);
     let background = ctx.scheme('bg1') || 'FFFFFF', backgroundMedia = null;
-    if (bg?.kind === 'solid') background = bg.hex;
+    if (bg?.gradient) {
+      // The deck background field is a solid or a photograph. Keep gradient
+      // geometry and transparency on an editable, locked bottom layer.
+      elements.push({type:'shape',shape:'rect',x:r1(tf0.bx),y:r1(tf0.by),w:r1(sw*s),h:r1(sh*s),
+        name:'版式：渐变背景',locked:true,layer:'background',fill:bg.gradient,lineColor:'none'});
+      ctx.report.counts.inherited++;
+    } else if (bg?.kind === 'solid') {
+      const base=hexToRgb(background);
+      background=bg.alpha===1?bg.hex:rgbToHex(hexToRgb(bg.hex).map((v,j)=>v*bg.alpha+base[j]*(1-bg.alpha)));
+    }
     else if (bg?.kind === 'image') {
       // a picture background stays the slide background, so 幻灯片背景填充 shapes keep showing it
       backgroundMedia = bg.media;
@@ -1128,7 +1406,8 @@ export async function parsePackageParts(zip,{limits=importLimits(),filename='',s
     }
 
     // Master and layout decorations (non-placeholder shapes), unless hidden for this slide/layout.
-    const showMaster = attr(doc.children.find((c) => c.name), 'showMasterSp') !== '0' && attr(layout?.children.find((c) => c.name), 'showMasterSp') !== '0';
+    ctx.background=background;
+    const showMaster = !off(attr(doc.children.find((c) => c.name), 'showMasterSp')) && !off(attr(layout?.children.find((c) => c.name), 'showMasterSp'));
     const deco = [];
     const decoTree = async (tree, treeRels) => {
       if (!tree) return;
@@ -1148,7 +1427,7 @@ export async function parsePackageParts(zip,{limits=importLimits(),filename='',s
     // Title: the slide's title placeholder text.
     let title = '';
     for (const sp of findAll(find(find(doc, 'cSld'), 'spTree'), 'sp')) {
-      const ph = phOf(sp);
+      const ph = placeholderChain(sp,env).ph;
       if (ph && phFamily(ph.type) === 'title') { title = findAll(sp, 't').map((t) => (t.children || []).map((c) => c.text || '').join('')).join('').trim(); if (title) break; }
     }
     // No title placeholder (decks made outside PowerPoint's layouts): the largest short text.
@@ -1170,7 +1449,7 @@ export async function parsePackageParts(zip,{limits=importLimits(),filename='',s
       for (const sp of findAll(nx, 'sp')) if (phOf(sp)?.type === 'body') for (const p of findAll(kid(sp, 'txBody'), 'p')) parts.push(findAll(p, 't').map((t) => (t.children || []).map((c) => c.text || '').join('')).join(''));
       notes = parts.join('\n').replace(/\r\n?/g, '\n').replace(/\n+$/, '').slice(0, 20000);
     }
-    if (attr(doc.children.find((c) => c.name), 'show') === '0') ctx.report.note(slideNo, '这一页在原文件里是隐藏页，导入后会正常显示');
+    if (off(attr(doc.children.find((c) => c.name), 'show'))) ctx.report.note(slideNo, '这一页在原文件里是隐藏页，导入后会正常显示');
     const transition = transitionOf(doc);
     if (find(doc, 'transition') && !transition) ctx.report.note(slideNo, '此页面切换超出支持范围');
 
@@ -1198,7 +1477,10 @@ export async function parsePackageParts(zip,{limits=importLimits(),filename='',s
     deckTheme = { colors: {} };
     const font = firstMaster.fonts.minorEa || firstMaster.fonts.minorLatin;
     if (font) deckTheme.fontFace = font;
-    for (const [k, v] of [['primary', 'accent1'], ['accent', 'accent2'], ['text', 'tx1'], ['background', 'bg1']]) { const c = pick(v); if (c) deckTheme.colors[k] = c; }
+    for (const [k, v] of [['primary','accent1'],['accent2','accent1'],['accent','accent2'],['text','tx1'],['ink','tx1'],['background','bg1'],['bg','bg1']]) {
+      const c=pick(v);
+      if (c) deckTheme.colors[k]=c;
+    }
   }
   // Title: docProps/core.xml dc:title, else the file name.
   const core = await partXml(ctx, 'docProps/core.xml').catch(() => null);
@@ -1207,10 +1489,39 @@ export async function parsePackageParts(zip,{limits=importLimits(),filename='',s
 
   // Media: read the bytes once, bounded.
   const media = new Map();
-  let total = 0;
+  let total = 0,vectorBytesUsed=0,vectorOutput=0,vectorMs=0;
   for (const name of ctx.media) {
-    const f = zip.file(name);
+    cancelled();
+    const vector=ctx.virtual.get(name);
+    const f = zip.file(vector?.target||name);
     const size = f?._data?.uncompressedSize ?? 0;
+    if(vector) {
+      const m=METAFILE_LIMITS;
+      const note=message=>{for(const page of vector.slides)ctx.report.note(page,vector.kind.toUpperCase()+' '+message);};
+      const max=Math.min(m.bytes,m.total-vectorBytesUsed,limits.media_bytes-total);
+      if(!f||size>max||max<=0||vectorMs>=m.totalMs||vectorOutput>=m.outputTotal) {
+        note('静态预览超过大小或处理时间限制，已跳过');
+        continue;
+      }
+      const start=performance.now(),deadline=start+Math.min(m.ms,m.totalMs-vectorMs);
+      try {
+        const input=await vectorBytes(f,max,deadline,signal);
+        vectorBytesUsed+=input.length;
+        const {bytes,partial}=metafilePreview(input,vector.kind,{deadline,signal});
+        if (vectorOutput+bytes.length>m.outputTotal || total+Math.max(input.length,bytes.length)>limits.media_bytes) {
+          note('静态预览超出本稿媒体总量限制，已跳过');
+          continue;
+        }
+        vectorOutput+=bytes.length;
+        total+=Math.max(input.length,bytes.length);
+        media.set(name,bytes);
+        note(partial?'已转换为静态预览，部分图形或特殊字形可能不同，请核对原稿':'已转换为静态矢量预览，文字外观依赖本机字体');
+      } catch {
+        cancelled();
+        note('预览损坏、不支持或超出安全限制，已跳过。可在原稿中改用 PNG');
+      } finally { vectorMs+=performance.now()-start; }
+      continue;
+    }
     const big = VIDEO_EXT.has(name.split('.').pop().toLowerCase()) ? 200 : 40;
     if (!f || size > big * MB) { ctx.report.note(0, `文件 ${name.split('/').pop()} 超过 ${big} MB，没有导入`); continue; }
     total += size;
@@ -1222,6 +1533,7 @@ export async function parsePackageParts(zip,{limits=importLimits(),filename='',s
   // Bind after dropping unavailable media so reported targets really exist.
   const motionSource = new WeakMap();
   const animationPages = slides.map((sl, index) => {
+    if(sl.backgroundMedia && !media.has(sl.backgroundMedia))delete sl.backgroundMedia;
     sl.elements = sl.elements.filter(e => (e.type !== 'image' && e.type !== 'video') || media.has(e.media));
     for (const e of sl.elements) if(e.model3d && !media.has(e.model3d.media)) delete e.model3d;
     const { timing, targets, slide } = motionInputs[index];
@@ -1231,6 +1543,8 @@ export async function parsePackageParts(zip,{limits=importLimits(),filename='',s
     }
     return readSlideMotions(timing, targets, { w: sw * s, h: sh * s }, slide, motionSource);
   });
+  ctx.report.counts.elements=slides.reduce((n,sl)=>n+sl.elements.length,0);
+  ctx.report.counts.images=slides.reduce((n,sl)=>n+Number(!!sl.backgroundMedia)+sl.elements.filter(e=>e.type==='image'||e.type==='video').length,0);
 
   // APP-023c: edit memory (our own exports), document properties and sections (any file).
   for (const sl of slides) sl.fp = slideFingerprint(sl);

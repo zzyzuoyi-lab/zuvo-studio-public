@@ -1,3 +1,5 @@
+import {threadItems,turnMarkup} from './cli-thread.js';
+import {issueContent} from './notice.js';
 import {bindWindow,presentInPlace} from './window.js';
 import { exportName } from './export-names.js';
 import { saveDownload, nativeWindow } from './save.js';
@@ -22,8 +24,10 @@ import * as ATT from './attach.js';
 import {openCoverEditor} from './cover-editor.js';
 import {openCallouts} from './callouts.js';
 import {renderMaterials,materialsSheet} from './materials-folder.js';
-import { wakeHtml, bindWake, receiveConnection, renderConnection } from './wake.js';
-import { apiSettings, renderApi, resetApi } from './review.js';
+import { wakeHtml, bindWake, receiveConnection, renderConnection, connectionSource, inheritConnections } from './wake.js';
+import { apiSettings, renderApi, renderCli, resetApi } from './review.js';
+import { bindConnectors, discoverCli, showInstallHint } from './connectors.js';
+import { cliOptions, isCli, usesReview } from './cli.js';
 import { renderImages, resetImages, taskImages } from './image-generation.js';
 import { deliverySheet,reviewQuality } from './delivery.js';
 import { setupTimeline } from './timeline.js';
@@ -45,6 +49,7 @@ $('#exportBtn').innerHTML = `${I.download}<span>导出</span>`;
 $('#panelBtn').innerHTML = I.sidebar; $('#panelBtn').title = `收起 / 展开面板（${MOD}+\\）`;
 $('#helpBtn').innerHTML = I.book; $('#helpBtn').title = '使用指南（?）';
 $('#composerSend').innerHTML = I.send;
+bindConnectors();
 
 // ---------------------------------------------------------------- boot & sync
 let deletedProjects=[],deletingId=null;
@@ -74,13 +79,16 @@ async function boot() {
 const safeGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 
-let snapshotGeneration = 0;
-async function openProject(id) {
+let snapshotGeneration = 0, projectGeneration = 0, switchingFrom = null;
+async function openProject(id, generation=++projectGeneration) {
+  const current=()=>generation===projectGeneration && S.projectId===id;
+  if(S.projectId && S.projectId!==id) switchingFrom ??= connectionSource();
   S.es?.close(); S.es = null; S.connected = false;
   S.live = null; S.flash.clear(); S.sessions = {}; S.waking = '';
   resetApi();
   resetImages();
   if (S.projectId && S.projectId !== id) {
+    S.store=null; S.jobs=[]; S.agents=[]; S.materials=null;
     S.animationBrief=null;
     ATT.resetForProject(); $('#composerInput').value=''; autosize();
   }
@@ -90,22 +98,28 @@ async function openProject(id) {
   openedProject(id);
   history.replaceState(null, '', `?project=${encodeURIComponent(id)}`);
   $('#app').classList.remove('no-project');
-  if (!await resync()) return;
+  if (!await resync() || !current()) return;
+  // Register the boundary for earlier jobs before the new-project form can
+  // submit its freshly authored brief. The actual handshake continues on SSE.
+  await inheritConnections(switchingFrom,current);
+  if(!current())return;
+  switchingFrom=null;
   connect();
   fitView();
   histStale = true; if (histShown()) { histStale = false; HX.refreshHistory({ soon: false }); }
 }
 
 async function resync() {
-  const generation = ++snapshotGeneration;
-  const snap = await api(`/projects/${S.projectId}`);
-  if (generation !== snapshotGeneration || (S.store?.base.id === snap.deck.id && S.seq > snap.seq)) return false;
+  const generation = ++snapshotGeneration,project=S.projectId;
+  const snap = await api(`/projects/${project}`);
+  if (generation !== snapshotGeneration || project!==S.projectId || (S.store?.base.id === snap.deck.id && S.seq > snap.seq)) return false;
   if (S.store?.base.id === snap.deck.id) S.store.resetBase(snap.deck);
   else S.store = new DeckStore(snap.deck, { onChange: () => invalidate('canvas', 'rail', 'panel', 'top', 'live', 'composer'), onError: storeError });
   S.materials=snap.materials || null;
-  S.sessions = {codex:snap.codex, dsh:snap.dsh, api:S.sessions.api || {phase:'off'}};
-  const provider = safeGet('zuvo.agent.' + S.projectId);
-  S.provider = provider === 'api' && snap.dsh ? 'api' : snap.dsh && (provider ? provider === 'dsh' : snap.studio?.target_agent_id === 'deepseek-harness') ? 'dsh' : 'codex';
+  S.sessions = {codex:snap.codex, dsh:snap.dsh, api:S.sessions.api || {phase:'off'},
+    doubao:S.sessions.doubao || {phase:'off'},workbuddy:S.sessions.workbuddy || {phase:'off'}};
+  const provider = safeGet('zuvo.agent.' + S.projectId) || switchingFrom?.preferred;
+  S.provider = usesReview(provider) && snap.dsh ? provider : snap.dsh && (provider ? provider === 'dsh' : snap.studio?.target_agent_id === 'deepseek-harness') ? 'dsh' : 'codex';
   S.jobs = snap.jobs; S.agents = snap.agents; S.seq = snap.seq; S.studio = snap.studio || null; S.practice = snap.practice === true;
   receiveStage(snap.live_stage);
   const working = S.jobs.find(j => j.stage?.state === 'working' && ['claimed', 'running'].includes(j.status));
@@ -115,6 +129,7 @@ async function resync() {
       !S.selection.length && !S.region && !isTyping() && !$('#composerInput').value.trim()) S.slideId = snap.live_stage.slide_id;
   S.selection = S.selection.filter((id) => curSlide()?.elements.some((e) => e.id === id));
   invalidate();
+  if(snap.dsh)discoverCli();
   return true;
 }
 function storeError(e) {
@@ -374,14 +389,23 @@ setupImport({
   prepareInstruction:(instruction,provider)=>{
     input.value=instruction;autosize();setTab('agent',{open:true});
     if(provider==='api'&&S.provider==='api')apiSettings();
+    else if(isCli(provider)&&S.provider===provider)toast('优化要求已填好，请核对发送范围后发送。');
     else toast('请选择并连接项目助手，然后发送已填好的优化要求。');
   },
   refreshProjects: async () => { try { S.projects = (await api('/projects')).projects; } catch {} },
   openProject: (id) => switchProject(id),
 });
 bindDropImport();
-async function switchProject(id) { await S.store?.settle(); S.store = null; S.projects = (await api('/projects')).projects; await openProject(id); }
-setupTours({ switchProject: (id) => switchProject(id) });
+async function switchProject(id) {
+  const generation=++projectGeneration;
+  await S.store?.settle();
+  if(generation!==projectGeneration)return;
+  const {projects}=await api('/projects');
+  if(generation!==projectGeneration)return;
+  S.projects=projects;
+  await openProject(id,generation);
+}
+setupTours({ switchProject: (id) => switchProject(id), setTab });
 // 创建 PPT: a name (pre-filled, editable) and, optionally, what the deck is about. With a
 // brief the new project gets one whole-deck job, so an Agent builds it from page one.
 function defaultProjectId() {
@@ -393,15 +417,16 @@ function defaultProjectId() {
 }
 function newProjectSheet() {
   const { host, close } = openSheet(`<div class="np-heading"><div><span class="eyebrow" data-studio-version>Zuvo Studio</span><h2>创建 PPT</h2></div><button class="lang-switch" type="button" data-lang-switch>EN</button></div>
-    <button type="button" id="npImport" class="new-import">${I.upload}<strong>打开现有 PPTX</strong>
+    <div class="np-imports"><button type="button" id="npImport" class="new-import">${I.upload}<strong>打开现有 PPTX</strong>
       <small>作为独立项目导入，保留原文件</small><span>↗</span></button>
-    <button type="button" id="npHtml" class="new-import">${I.upload}<strong>导入 HTML</strong><small>还原为可编辑页面，可交给 Agent 优化</small><span>↗</span></button>
+    <button type="button" id="npHtml" class="new-import"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/></svg><strong>导入 HTML</strong><small>还原为可编辑页面，可交给 Agent 优化</small><span>↗</span></button></div>
     <form id="npForm"><label class="np-label" for="npId">文稿名称</label>
     <input id="npId" maxlength="120" autocomplete="off" spellcheck="false" placeholder="未命名演示文稿" value="${esc(defaultProjectId())}">
     <div class="np-assistant" ${S.studio && !['codex','deepseek-harness'].includes(S.studio.target_agent_id)?'hidden':''}>
       <label for="npAgent">项目助手</label>
-      <select id="npAgent"><option value="codex">Codex</option><option value="dsh">DeepSeek Harness</option><option value="api">API Key</option></select>
+      <select id="npAgent"><option value="codex">Codex</option><option value="dsh">DeepSeek Harness</option><option value="api">API Key</option>${cliOptions}</select>
     </div>
+    <p class="dim" id="npCliNote" hidden>CLI 使用终端登录的账号，发送可能消耗额度。请先预览提案，再应用修改。</p>
     <label class="np-pitch"><input type="checkbox" id="npPitch"><b>国赛路演</b><span>按项目组织论点、实物和测算</span></label>
     <label class="np-label" for="npBrief">交给 Agent 生成（可选）</label><textarea id="npBrief" autofocus spellcheck="false" placeholder="比如：给投资人讲我们的深海机器人，10 页左右，要有动画"></textarea>
     <p class="field-err" id="npErr"></p>
@@ -415,8 +440,13 @@ function newProjectSheet() {
   api('/health').then(({version})=>{ if (badge.isConnected && version) badge.textContent = 'Zuvo Studio　'+version; }).catch(()=>{});
   inp.onfocus=()=>inp.select();
   assistant.value = S.studio?.target_agent_id==='deepseek-harness' || (!S.studio && nativeWindow()) ? 'dsh' : S.provider || 'codex';
-  const label = () => { go.textContent = brief.value.trim() ? '创建并交给 Agent' : '创建空白 PPT'; };
-  label(); brief.addEventListener('input', label);
+  const label = () => {
+    const cli=isCli(assistant.value);
+    $('#npCliNote',host).hidden=!cli;
+    go.textContent = brief.value.trim() ? (cli?'创建并发送给所选 CLI':'创建并交给 Agent') : '创建空白 PPT';
+  };
+  showInstallHint(assistant);
+  label(); brief.addEventListener('input', label); assistant.addEventListener('change',label);
   inp.addEventListener('input', () => { $('#npErr', host).textContent = ''; });
   $('#npForm', host).onsubmit = async (ev) => {
     ev.preventDefault();
@@ -424,7 +454,7 @@ function newProjectSheet() {
     const slug = title.toLowerCase().replace(/[\s_]+/g, '-');
     const id = /^[a-z0-9][a-z0-9-]{0,47}$/.test(slug) && !deletedProjects.some(p=>p.id===slug) ? slug : defaultProjectId();
     const text = brief.value.trim(), pitch = $('#npPitch',host).checked;
-    go.disabled = true;
+    go.disabled = assistant.disabled = true;
     try {
       await api('/projects', { method: 'POST', body: JSON.stringify({ id, title }) });
       if(!assistant.parentElement.hidden) safeSet('zuvo.agent.'+id,assistant.value);
@@ -436,9 +466,15 @@ function newProjectSheet() {
         await store.settle();
         if (S.store !== store || !view().theme.competition) return;
       }
+      if (!text) offerGuideOnce({onShortcuts:shortcutsSheet});
       if (text && assistant.value === 'api') { A.setScope('deck'); input.value=text; autosize(); setTab('agent',{open:true}); apiSettings(); }
+      else if (text && isCli(assistant.value)) {
+        A.setScope('deck'); input.value=text; autosize(); setTab('agent',{open:true});
+        if (S.provider===assistant.value) await send();
+        else toast('请重新选择项目助手后发送。',{kind:'err'});
+      }
       else if (text) { A.setScope('deck'); if (await A.sendInstruction(text)) toast('已创建，整份 PPT 交给 Agent 生成。'); }
-    } catch (e) { go.disabled = false; $('#npErr', host).textContent = e.info?.code === 'EXISTS' ? '已经有同名项目了，换一个名字。' : e.message; }
+    } catch (e) { go.disabled = assistant.disabled = false; $('#npErr', host).textContent = e.info?.code === 'EXISTS' ? '已经有同名项目了，换一个名字。' : e.message; }
   };
 }
 // Open-licence image search sheet (APP-018)
@@ -545,7 +581,9 @@ async function exportDeck(force = false) {
     const name=exportName(view().title,'pptx');
     if(!await saveDownload(r.name,null,project))return;
     const extra = [r.motion?.native ? `${r.motion.native} 个原生动画` : '', r.motion?.html_only?.length ? `${r.motion.html_only.length} 个只在网页演示里有` : '', r.issues.length ? `${r.issues.length} 条提示` : ''].filter(Boolean).join('，');
-    if (!nativeWindow()) toast(`已导出 ${name}${extra ? `（${extra}）` : ''}`, { kind: 'ok', ms: 5200, action: r.issues.length ? { label: '看提示', fn: () => issuesSheet(r.issues, false) } : null });
+    const mediaNotes=r.issues.filter(i=>i.code==='VIDEO_HIGH_RESOLUTION'||i.code==='VIDEO_NO_POSTER');
+    if(mediaNotes.length)toast('文稿已导出，建议核对手机播放效果。',{kind:'warn',ms:9000,action:{label:'查看建议',fn:()=>{if(project===S.projectId)issuesSheet(mediaNotes,false);}}});
+    else if (!nativeWindow()) toast(`已导出 ${name}${extra ? `（${extra}）` : ''}`, { kind: 'ok', ms: 5200, action: r.issues.length ? { label: '看提示', fn: () => issuesSheet(r.issues, false) } : null });
     addLog('sys', `导出 ${name}`);
     if(project===S.projectId&&view().revision===r.revision)
       void reviewQuality({automatic:true,revision:r.revision,exportId:r.export_id});
@@ -562,11 +600,9 @@ function issuesSheet(issues, blocking) {
   const v = view();
   const page = (id) => { const i = v.slides.findIndex((s) => s.id === id); return i >= 0 ? `第 ${i + 1} 页` : ''; };
   const strict = issues.some(i=>i.blocking || i.code==='DELIVERY_COPY');
-  const { host, close } = openSheet(`<h2>${blocking ? '导出前需要处理' : '检查结果'}</h2>
-    <p class="dim">${strict?'点击问题定位到对应页面。请修正构图，移除备注、披露和缺少依据的整条主张。':blocking ? '下面的错误会让 PPTX 出问题。可以先修好，也可以仍然导出。' : '这些是提示，不影响导出。'}</p>
-    <ul class="issues">${issues.map((i, k) => `<li class="${i.level}" data-k="${k}"><i></i><span><b>${esc(page(i.slide_id))}</b> ${esc(i.message)}</span></li>`).join('') || '<li>没有问题。</li>'}</ul>
+  const { host, close } = openSheet(`${issueContent(issues,page,blocking,strict)}
     <div class="sheet-acts"><button class="btn" id="visualReview" ${!S.slideId?'disabled':''}>审阅当前画面</button><button class="btn" data-close>${blocking ? '先去修改' : '好'}</button>${blocking && !strict ? '<button class="btn primary" id="forceExp">仍然导出</button>' : ''}</div>`);
-  $$('.issues li[data-k]', host).forEach((li) => li.onclick = () => { const it = issues[+li.dataset.k]; close(); if (it.slide_id) { A.gotoSlide(it.slide_id); if (it.element_id) A.select([it.element_id]); } });
+  $$('.issues li[data-k]', host).forEach((li) => $('button',li).onclick = () => { const it = issues[+li.dataset.k]; close(); if (it.slide_id) { A.gotoSlide(it.slide_id); if (it.element_id) A.select([it.element_id]); } });
   $('#visualReview',host).onclick=async e=>{
     const pageId=S.slideId,project=S.projectId,revision=v.revision,button=e.currentTarget;
     button.disabled=true;button.textContent='正在检查画面…';
@@ -639,10 +675,11 @@ const feed = $('#feed');
 let feedSig = '';
 onRender('feed', () => {
   const items = [
+    ...threadItems(),
     ...S.jobs.map((j) => ({ t: Date.parse(j.created_at), kind: 'job', j })),
     ...S.messages.map((m) => ({ t: Date.parse(m.ts), kind: 'msg', m })),
   ].sort((a, b) => a.t - b.t).slice(-60);
-  const sig = String(!!view()?.slides.length) + S.provider + (S.connection?.phase === 'working' ? S.connection.step : '') + JSON.stringify(items.map((i) => i.kind === 'job' ? [i.j.id, i.j.status, i.j.codex_model, i.j.dsh_model, i.j.messages?.length, i.j.claimed_by, i.j.revisions?.length, i.j.stage, i.j.pending_feedback, i.j.quality_review, i.j.messages?.at(-1)?.ts, i.j.assignment?.agent_id, i.j.blocked?.message, i.j.attachments?.length] : [i.m.seq])) + (S.projectId || '') + Math.floor(Date.now() / 30000);
+  const sig = String(!!view()?.slides.length) + S.provider + (S.connection?.phase === 'working' ? S.connection.step : '') + JSON.stringify(items.map((i) => i.kind === 'cli' ? ['cli',i.seq] : i.kind === 'job' ? [i.j.id, i.j.status, i.j.codex_model, i.j.dsh_model, i.j.messages?.length, i.j.claimed_by, i.j.revisions?.length, i.j.stage, i.j.pending_feedback, i.j.quality_review, i.j.messages?.at(-1)?.ts, i.j.assignment?.agent_id, i.j.blocked?.message, i.j.attachments?.length] : [i.m.seq])) + (S.projectId || '') + Math.floor(Date.now() / 30000);
   if (sig === feedSig) return;
   feedSig = sig;
   const atEnd = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 40;
@@ -657,7 +694,7 @@ onRender('feed', () => {
     const who = ts ? ts.name : 'Agent';
     const status = ts ? (['listening', 'working', 'idle'].includes(ts.kind) ? `${esc(ts.name)} 已连接，会按顺序处理。` : '')
       : (any ? `${esc(any.name)} 已连接，会按顺序处理。` : '现在没有 Agent 连接。指令会先排队，Agent 连上后接着做。');
-    if (['codex','deepseek-harness','api-agent'].includes(ts?.id) && S.connection) {
+    if (A.directTarget(ts?.id) && S.connection) {
       feed.innerHTML = `<div class="cx-empty">
         <div class="assist-glyph">${I.spark}</div>
         <h3>${v?.slides.length ? '从这一页开始' : '想做一份怎样的 PPT？'}</h3>
@@ -679,6 +716,7 @@ onRender('feed', () => {
   }
   const firstBlocked = items.find((it) => it.kind === 'job' && it.j.status === 'blocked' && it.j.routing?.mode === 'manual' && it.j.routing.target_agent_id === A.fixedTarget()?.id)?.j.id;
   feed.innerHTML = items.map((it) => {
+    if (it.kind === 'cli') return turnMarkup(it);
     if (it.kind === 'msg') return `<div class="msg-agent"><div class="who">${esc(agentName(it.m.message.agent_id) || it.m.message.role)}<time>${relTime(it.m.ts)}</time></div><div class="bubble">${esc(it.m.message.text)}</div></div>`;
     const j = it.j;
     const active = ['queued', 'assigned', 'blocked', 'claimed', 'running', 'needs_input'].includes(j.status);
@@ -718,7 +756,7 @@ onRender('feed', () => {
   $$('[data-go]', feed).forEach((b) => b.onclick = () => showJob(S.jobs.find((j) => j.id === b.dataset.go)));
   bindWake(feed);
   ATT.hydrate(feed);
-  if (atEnd) scrollFeedEnd();
+  if (atEnd || items.at(-1)?.kind==='cli' && items.at(-1).phase==='pending') scrollFeedEnd();
 });
 function scrollFeedEnd() { feed.scrollTop = feed.scrollHeight; }
 function showJob(j) {
@@ -751,11 +789,11 @@ onRender('composer', () => {
     $('.scope-pick', box).addEventListener('click', (ev) => openScopeMenu(ev.currentTarget));
   }
   const { working, listening } = A.agentOnline();
-  $('#steerWrap').hidden = !working || S.provider === 'api';
+  $('#steerWrap').hidden = !working || usesReview(S.provider);
   const who = A.fixedTarget()?.name || 'Agent';
   input.placeholder = sc.kind === 'deck' ? (view()?.slides.length ? `告诉 ${who} 整份 PPT 要怎么改…` : `告诉 ${who} 这份 PPT 讲什么、给谁看…`)
     : sc.kind === 'slides' ? `告诉 ${who} 这几页要怎么改…`
-      : n || S.region ? `告诉 ${who} 怎么改选中的部分…` : listening || working ? `告诉 ${who} 这一页要怎么改…` : `先写下来，${who} 连上后会接着做…`;
+      : n || S.region ? `告诉 ${who} 怎么改选中的部分…` : listening || working || isCli(S.provider) ? `告诉 ${who} 这一页要怎么改…` : `先写下来，${who} 连上后会接着做…`;
 });
 // Scope is a visible, explicit choice: the Agent never gets more than what is picked here.
 function openScopeMenu(anchor) {
@@ -799,25 +837,28 @@ onRender('route', () => {
   const pill = $('#askPill span');
   if (pill) pill.textContent = ts ? `交给 ${ts.name}` : '让 Agent 改';
   const dock = $('#codexDock');
-  const direct = !!(['codex','deepseek-harness','api-agent'].includes(ts?.id) && S.connection);
+  const direct = !!(A.directTarget(ts?.id) && S.connection);
   $('#agentChoice').hidden = !direct || !S.sessions.dsh;
   for (const b of $$('#agentChoice button')) {
     b.setAttribute('aria-pressed',String(b.dataset.provider === S.provider));
     const session = S.sessions[b.dataset.provider];
     b.dataset.active = b.dataset.provider === 'codex' && session?.phase === 'ready' && !session.listening && !['responded','edited'].includes(session.health?.state)
       ? session.health?.state || 'local' : session?.phase || 'off';
-    b.disabled = !!S.modelUpdate;
+    b.toggleAttribute('data-detected',!!session?.installed);
+    b.toggleAttribute('data-connected',session?.phase==='ready' && (!!session.connected||session.auth==='signed_in'));
+    b.disabled = !!S.modelUpdate || (usesReview(S.provider) && S.connection?.phase==='working');
   }
   dock.classList.toggle('cx-dock', direct);
-  renderImages(direct);
+  renderImages(direct && S.connected && !isCli(S.provider));
   $('#attachBtn').hidden=false;
   renderMaterials();
-  if (S.provider === 'api') $('#steerChk').checked = false;
+  if (usesReview(S.provider)) $('#steerChk').checked = false;
   if (!direct) $('#codexModels').hidden = true;
   routeLabel.hidden = direct;
   if (direct) {
     routeSession.hidden = true;
     if (S.provider === 'api') renderApi();
+    else if (isCli(S.provider)) renderCli(ts);
     else renderConnection(ts);
     return;
   }

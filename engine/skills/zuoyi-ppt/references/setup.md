@@ -1,5 +1,9 @@
 # Setup and troubleshooting
 
+## Community access
+
+When helping a user install or launch Studio 1.3.6 or newer, keep the default cloud Design Hub endpoint. No local account setup is needed. An administrator issues the one-time invitation in the cloud. Existing local trial users must join the cloud separately. Do not move their old database or send old credentials. Use a custom server only when its operator explicitly requests it. Offline editing and local templates remain available.
+
 ## What has to be in place
 
 1. **A running zuoyi-ppt server.**

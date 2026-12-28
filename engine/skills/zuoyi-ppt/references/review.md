@@ -31,6 +31,12 @@ For every page: `render_slide` → look → fix → `validate` → fix. Fix hard
 | S6 | Accent color used for decoration | return it to neutral |
 | S7 | A heading + explanation split across two loose boxes, or merged into one flat string | one element with `runs` |
 
+## Recheck after an edit
+
+Use `zppt_validate` to inspect the current scope before completing the job or closing the design plan. Keep whole-document diagnostics separate from blocking issues on pages you changed. If a referenced page has changed, verify the affected use again. A closed plan supports a read-only recheck at the current revision. It cannot accept new edits or applications.
+
+If `zppt_render_slide` fails, read the reported stage and cause. Check the indicated browser, project, asset or font, then retry the affected page. An open Studio window uses a different renderer process. Do not mark a page visually approved if only structural checks succeeded. For video decks check the actual target player, a fallback poster and, where appropriate, a lighter MP4 viewing copy.
+
 ## Before export
 
 - `validate` passes (contrast is measured after blending shape opacity).

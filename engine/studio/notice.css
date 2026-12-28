@@ -1,0 +1,106 @@
+/* Studio-only feedback. Keep review actions visible when a deck has many notes. */
+.sheet-card:has(.issue-review,.imp-review,.imp-file,.mat-dialog,#cliHelp,.delivery-sheet),.studio-question {
+  background:radial-gradient(ellipse at 0 0,#8777fa12,transparent 47%),#1b1e29;
+  border:1px solid #ffffff14;border-radius:20px;box-shadow:0 22px 100px #02030a82,0 1px #ffffff08 inset;
+}
+.sheet-card:has(.issue-review,.imp-review) {width:min(580px,94vw);max-height:92vh;padding:25px 25px 19px}
+.sheet-card :is(.issue-review,.imp-review,.mat-dialog,#cliHelp) h2,.studio-question h2 {font-size:22px;letter-spacing:-.025em;margin:5px 0 12px;font-weight:650}
+.issue-review .eyebrow,.imp-review .eyebrow,#cliHelp .eyebrow {font:650 10px/1.5 var(--ui);letter-spacing:.11em;color:#b9aff0}
+.issue-scroll,.imp-scroll {max-height:calc(90vh - 240px);overflow:auto;overscroll-behavior:contain}
+.issue-review>p {margin:0 0 16px}
+.issue-group {--tone:#bdb4fb;--tint:#bfaaff0c}
+.issue-group.video {--tone:#ffcb83;--tint:#ffb04c0b}
+.issue-group.error {--tone:#ffac9f;--tint:#ff90710c}
+.issue-group h3,.imp-review h3 {display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tone,#ffd59e);font-weight:600;margin:10px 0}
+.issue-group h3 small {border:1px solid #ffffff1a;border-radius:14px;padding:0 7px;font:550 11px/17px var(--ui)}
+.issue-group ul {padding:0;max-height:none}
+.issue-group li {padding:0;margin-bottom:6px;display:block;cursor:auto}
+.issue-group button {display:flex;align-items:flex-start;text-align:left;width:100%;gap:12px;padding:13px;background:var(--tint);border:1px solid #ffffff0d;border-radius:12px;font-size:12.5px;line-height:1.6;color:#c9cdda}
+.issue-group button b,.imp-review .imp-pages button {white-space:nowrap;color:var(--tone,var(--accent));padding:2px 7px;border-radius:6px;background:#ffffff0a;font-weight:550;font-size:11.5px}
+.issue-group button:hover:not(:disabled) {background:#ffffff09;border-color:#ffffff27}
+.issue-group button:disabled {opacity:1}
+.issue-group strong {display:block;color:var(--text);margin:0 0 3px;font-size:13px}
+.issue-group em {margin-left:auto;font-style:normal;color:var(--tone)}
+.imp-stats {display:flex;gap:17px;margin:4px 0 10px;padding:4px 0 14px;border-bottom:1px solid var(--line)}
+.imp-stats>div {display:flex;align-items:baseline;gap:6px}
+.imp-stats b {font:600 17px var(--ui);color:#e0dbfc;font-variant-numeric:tabular-nums}
+.imp-stats span {font-size:12px;color:var(--dim)}
+.imp-review .imp-notes {max-height:none;padding:0;overflow:visible}
+.imp-review .imp-notes>li {padding:12px 14px;line-height:1.6;background:#ffffff05;border:1px solid #ffffff0d;border-radius:12px;color:#d8dbeb;margin:7px 0;overflow-wrap:anywhere}
+.imp-review .imp-notes .imp-risk {background:#e6a16009;border-color:#efb5791f}
+.imp-note-line {display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.imp-note-line b {white-space:nowrap;color:var(--dim);font-size:12px;font-weight:500}
+.imp-review .imp-pages {display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:7px 0 0}
+.imp-review .imp-pages button {text-decoration:none}
+.imp-review .imp-pages button:hover {background:var(--you-soft);color:white}
+.imp-more[open] {flex-basis:100%}
+.imp-more button {margin:2px}
+.imp-review summary {cursor:pointer;color:#c6bcf6;font-size:12px}
+.imp-adapt {margin:12px 0 2px}
+.imp-review .imp-adapt>summary {font-size:13px;color:#e1dafa}
+.imp-scroll>p {font-size:12px;color:var(--dim);margin:6px 0}
+#toast {--tone:#baacff;z-index:160;border:1px solid #ffffff1f;background:linear-gradient(115deg,#242534f7,#1e202bf7);border-radius:14px;padding:10px 9px 10px 15px;gap:11px;max-width:min(560px,92vw);box-shadow:0 10px 40px #0006,0 1px 0 #ffffff06 inset}
+#toast::before {content:none}
+body:has(#sheet.on) #toast {bottom:auto;top:12px}
+#toast.on {pointer-events:none}
+#toast.on button {pointer-events:auto}
+#toast:not(.on) button {visibility:hidden}
+#toast.ok {--tone:#7ce3bd}
+#toast.warn {--tone:#ffcf8f}
+#toast.err {--tone:#ff9d96}
+.toast svg {color:var(--tone);flex:none}
+.toast-msg {font-size:13px;overflow-wrap:anywhere;line-height:1.6;max-height:30vh;overflow:auto;color:#edecf9}
+.toast-end {width:26px;height:26px;border-radius:7px;flex:none;font-size:18px;line-height:1;color:#a7aabd}
+.toast-end:hover {color:#fff;background:#ffffff0d}
+#toast .toast-act {color:var(--tone);border:1px solid #ffffff14}
+.studio-question {padding:24px 26px 21px;max-width:min(410px,92vw);margin:auto;color:var(--text);font:14px var(--ui)}
+.studio-question::backdrop {background:#060812a8;backdrop-filter:blur(4px)}
+.studio-question p {font:13px/1.7 var(--ui);color:#bcc1d1;overflow-wrap:anywhere;margin:0 0 14px}
+.studio-question .question-mark {display:grid;place-items:center;border:1px solid #c7baff35;width:36px;height:36px;color:#d2c9fc;border-radius:12px;background:#ae9eff16;font:italic 600 19px Georgia,serif;margin-bottom:16px}
+.studio-question.danger .question-mark {background:#ff9b810f;color:#ffb09e;border-color:#ff9b8126}
+.studio-question.danger button.primary {background:#ffb3a0;color:#311a16}
+.studio-question .sheet-acts {margin-top:21px}
+.studio-question form input {width:100%;border:1px solid var(--line-2);height:40px;padding:0 11px;background:var(--well);border-radius:9px}
+.rail #materialsFolder:focus-visible,.sheet-card button:focus-visible {outline-offset:1px}
+.sheet-card .field-err:not(:empty),.hub .hb-error:not(:empty) {padding:10px 12px;color:#ffc1af;background:#ff845f10;border:1px solid #ffae9229;border-radius:10px;line-height:1.55;font-size:12.5px;overflow-wrap:anywhere}
+.hub .hb-error:not(:empty) {margin:10px var(--pad) 0}
+.sheet-card [data-video-note] {display:block;padding:12px 14px;background:#ffbf6d0b;border:1px solid #ffcf831c;border-radius:12px;color:#e1caac;font-size:12.5px;line-height:1.7}
+.sheet-card [data-video-note] strong {display:block;color:#ffd28a;margin-bottom:2px;font-weight:600}
+.mat-dialog>p,.sheet-card #cliHelp>p {font-size:13px;line-height:1.7;color:#babfd3}
+.mat-dialog .mat-status {color:var(--dim)}
+.mat-dialog #matBind input {min-width:0;flex:1}
+#cliHelp label:has(.browse-path) {display:flex;flex-wrap:wrap;align-items:center}
+#cliHelp label:has(.browse-path)::before{content:"";order:1;flex:1 0 100%;height:0}
+#cliHelp label:has(.browse-path) input {order:2;flex:1}
+#cliHelp .browse-path {order:3}
+.browse-path {flex:none;white-space:nowrap}
+.sheet-card:has(#npForm) {background:radial-gradient(ellipse at 95% -15%,#a48bff19,transparent 45%),#191c26;border:1px solid #ffffff12}
+.np-imports {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}
+.np-imports :is(#npImport,#npHtml).new-import {margin:0;padding:15px;display:grid;grid-template-columns:minmax(0,1fr) 18px;gap:6px;text-align:left;background:linear-gradient(115deg,#aa96ff11,#b79bff06);border:1px solid #c1afff2e;border-radius:13px;color:#bfafff;transition:background .15s,transform .18s var(--ease)}
+.np-imports #npHtml.new-import {color:#7fdac9;border-color:#8ee0d32a;background:linear-gradient(115deg,#69dac812,#8be4e506)}
+.np-imports :is(#npImport,#npHtml).new-import:hover {background:#ffffff0d;transform:translateY(-2px)}
+.np-imports .new-import .ic {grid-column:1;grid-row:1;width:20px;height:20px}
+.np-imports .new-import>span {grid-column:2;grid-row:1;line-height:1}
+.np-imports .new-import :is(strong,small) {grid-column:1/-1;line-height:1.5}
+#npForm .np-assistant {margin:10px 0}
+#npForm #npBrief {min-height:85px}
+#npForm .field-err:empty {display:none}
+#npForm .np-pitch input {box-shadow:none}
+html[lang=en] #composer #pitchMode,html[lang=en] #composer #storyStart {font-size:11.5px}
+html[lang=en] #composer #storyStart {padding-inline:4px}
+html[lang=en] #composerInput {min-height:54px}
+@media(max-height:740px){
+  .sheet-card:has(#npForm) {padding:16px 22px}
+  .np-imports {margin:12px 0}
+  .np-imports :is(#npImport,#npHtml).new-import {padding:10px 13px;gap:3px}
+  #npForm #npBrief {min-height:64px}
+}
+@media(max-width:760px){
+  .rail #materialsFolder {margin-inline:8px}
+  .rail #materialsFolder span {display:none}
+  .imp-stats {gap:10px;flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){
+  #toast,.sheet,.sheet-card,.np-imports .new-import {transition:none!important}
+  .np-imports :is(#npImport,#npHtml).new-import:hover {transform:none}
+}

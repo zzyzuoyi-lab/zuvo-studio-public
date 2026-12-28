@@ -10,7 +10,7 @@ import {agentBrief, referenceIssues} from '../runtime/motion-brief.js';
 import {composeVisual,visualInput} from '../runtime/visual-composer.js';
 import {directionReview} from '../../studio/visual-review.js';
 import { mediaEvidence, noPictures } from '../runtime/creative.js';
-import { nativePart,visualCatalog,bindingsFor,materializePhotos } from '../components/parts.js';
+import { catalogOps,visualCatalog,bindingsFor } from '../components/parts.js';
 import { recordComponents,componentIssues } from '../runtime/component-evidence.js';
 import { randomUUID } from 'node:crypto';
 import { applyBatch, makeScope, RuntimeError } from '../runtime/deck.js';
@@ -116,8 +116,31 @@ export class ApiAgent {
     this.fetcher = fetcher;
     this.pending = new Map();
   }
-  async handle(project, input, signal = new AbortController().signal) {
+  async handle(project, input, signal = new AbortController().signal, cli = null) {
     const { action } = input;
+    if (cli) {
+      if (action === 'status') return cli.status ?? {installed:cli.installed};
+      if (action === 'probe') return cli.probe(signal);
+      if (action === 'connect' || action === 'login') {
+        if (input.interactive!==true) fail('请在 Studio 点击连接。');
+        return cli.connect(signal,action==='login',input.method);
+      }
+      if (action === 'chat') {
+        if(typeof input.instruction!=='string'||!input.instruction.trim()||input.instruction.length>6000||
+           Object.keys(input).some(k=>!['action','provider','instruction','path'].includes(k)))
+          fail('普通对话只能发送文字。');
+        return cli.request([{role:'user',content:input.instruction.trim()}],signal,{chat:true});
+      }
+      if (action === 'test') {
+        if (input.confirm !== true) fail('请先确认测试连接。');
+        const result=await cli.request([{role:'user',content:'Connection test. Reply with JSON only: {"summary":"OK","ops":[]}'}],signal);
+        if (result.summary.trim()!=='OK' || result.ops.length) fail('测试响应不符合编辑协议。');
+        return {ready:true};
+      }
+      if (!['propose','apply','discard'].includes(action) || input.image_generation || input.key || input.base)
+        fail('CLI 仅支持制稿提案，不接受 API 配置。');
+      if (input.scope?.region) fail('请选中具体对象或页面。');
+    }
     if (action === 'models') return listModels(input,signal,this.fetcher);
     if (action === 'image-config') {
       validateProvider(input,true);
@@ -130,14 +153,14 @@ export class ApiAgent {
     for (const [id,p] of this.pending) if (p.expires < Date.now()) this.pending.delete(id);
     if (action === 'apply' || action === 'discard') {
       const plan = this.pending.get(input.id);
-      if (!plan || plan.project !== project) fail('提案已失效，请重新生成。');
+      if (!plan || plan.project !== project || plan.writer !== cli?.id) fail('提案已失效，请重新生成。');
       this.pending.delete(input.id);
       if (action === 'discard') return { discarded:true };
       if (plan.revision !== project.deck.revision) fail('文稿已变化，请按最新内容重新生成。');
       if(!plan.expanded)check(project.deck,plan.scope,plan.ops,plan.approved);
       // Only an explicit Studio confirmation commits the exact reviewed batch.
       const result = project.apply({ actor:{kind:'human',id:'studio'}, base_revision:plan.revision, scope:plan.scope,
-        ops:plan.ops, summary:'API · 已确认提案 · ' + plan.ops.length + ' 项修改' });
+        ops:plan.ops, summary:(cli?.name || 'API') + ' · 已确认提案 · ' + plan.ops.length + ' 项修改' });
       return {revision:result.revision};
     }
     const messages = [{role:'system', content:rules}];
@@ -181,7 +204,8 @@ export class ApiAgent {
     if (content.length > 90000) fail('所选内容较多，请分几页处理。');
     messages.push({role:'user',content});
     for (let attempt = 0; attempt < 2; attempt++) {
-      const {summary,ops:requested} = await request(input, messages, signal, this.fetcher, images);
+      const {summary,ops:requested} = cli ? await cli.request(messages,signal) :
+        await request(input, messages, signal, this.fetcher, images);
       const ops=structuredClone(requested.filter(o=>!['add_component','generate_image'].includes(o?.op)));
       const components=requested.filter(o=>o?.op==='add_component');
       const art=requested.filter(o=>o?.op==='generate_image');
@@ -254,11 +278,10 @@ export class ApiAgent {
         const bindings=[];
         if(components.length){
           if(scope.kind==='selection'||components.length>12)fail('组件超出当前选区或数量上限。');
+          const scaffold=checked?.deck||(composed?applyBatch(deck,{actor:{kind:'agent',id:'api-agent'},scope,ops}).deck:deck);
           for(const req of components){
             if(!Object.hasOwn(visualCatalog,req.kind)||typeof req.id!=='string'||typeof req.slide_id!=='string')fail('请使用有效的内置组件。');
-            const elements=nativePart(req.kind,req.id,req.data||{});
-            materializePhotos(elements,project);
-            for(const element of elements)ops.push({op:'add_element',slide_id:req.slide_id,element});
+            ops.push(...catalogOps(req.slide_id,req.kind,{id:req.id,data:req.data||{},inherit:true,project,deck:scaffold,background:false}));
             bindings.push(...bindingsFor(req.kind,req.id,req.slide_id));
           }
         }
@@ -290,7 +313,7 @@ export class ApiAgent {
         if(errors.length)throw new RuntimeError('QUALITY_GATE',errors[0].message,{issues:errors});
         const id = randomUUID();
         if (this.pending.size >= 32) this.pending.delete(this.pending.keys().next().value);
-        this.pending.set(id,{project,revision:deck.revision,scope,ops:structuredClone(ops),approved,expanded,expires:Date.now()+300000});
+        this.pending.set(id,{project,writer:cli?.id,revision:deck.revision,scope,ops:structuredClone(ops),approved,expanded,expires:Date.now()+300000});
         return {id,summary,ops,...(composed?{theme:next.theme}:{}),slides:next.slides.filter(s=>touched.has(s.id)),ids:[...touched],revision:deck.revision};
       } catch (error) {
         if (generating) throw error;

@@ -425,7 +425,7 @@ server.registerTool('zppt_record_recipe_use', {
 }, wrap(async ({ project: p, ...b }) => ok(await api().recordRecipeUse(p, { ...b, actor }))));
 
 server.registerTool('zppt_verify_recipe_use', {
-  description: 'Re-check every recorded recipe use (elements still exist, no layout errors on those slides, motion present for motion recipes unless static). Marks each use verified or unverified with reasons.',
+  description: 'Re-check every recorded recipe use (elements still exist, no layout errors on those slides, motion present for motion recipes unless static). Reports verified or unverified with reasons. Closed plans can be rechecked read-only by their author at the current revision. A new edit still requires an open plan.',
   inputSchema: { project, plan_id: z.string() },
 }, wrap(async ({ project: p, plan_id }) => ok(await api().verifyRecipeUse(p, { plan_id, actor }))));
 
@@ -453,7 +453,7 @@ server.registerTool('zppt_visual_review', {
 server.registerTool('zppt_validate', { description: 'Check layout and active Studio draft requirements. Fix creation[].issues before completing. For an interactive opening, inspect cover warnings even if ok is true. Check the thumbnail and exercise the controls in a real show when available.', inputSchema: { project } }, wrap(async ({ project: p }) => ok(await api().validate(p))));
 
 server.registerTool('zppt_render_slide', {
-  description: 'Render a slide to PNG exactly as the Studio shows it, for visual self-review.',
+  description: 'Render a slide as PNG with a separate browser. On failure read the stage and message, correct the cause and retry the affected slide. Do not claim a visual review from structural validation alone.',
   inputSchema: { project, slide_id: z.string() },
 }, wrap(async ({ project: p, slide_id }) => {
   const png = await api().render(p, slide_id);

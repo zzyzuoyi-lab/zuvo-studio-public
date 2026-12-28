@@ -1,3 +1,4 @@
+import {askStudio} from './notice.js';
 import {S,$,$$,assetUrl,curSlide,esc,openSheet,toast,uid,view} from './core.js';
 import {newCache,reconcile} from './reconcile.js';
 import {coverStyles,coverProperties,shortChinese} from './cover-type.js';
@@ -157,8 +158,8 @@ export function openCoverEditor(id){
     S.store.commit([op],'封面题字');close();select([elementId]);
   };
   get('[data-ct-community]').onclick=()=>browseStyles('cover',close);
-  get('[data-ct-share]').onclick=()=>{
-    const name=prompt('只保存字效、字号和字体选择，预览采用示例标题。样式名称',coverStyles[style].name+' · '+label(active()))?.trim();
+  get('[data-ct-share]').onclick=async()=>{
+    const name=await askStudio('样式名称','只保存字效、字号和字体选择，预览采用示例标题。样式名称',{value:coverStyles[style].name+' · '+label(active()),limit:60});
     if(!name)return;
     stageStyle('cover',{titleArt:style,fontFace:active(),align:alignment,fontSize:Number(get('#ctSize').value)},name,get('[data-ct-share]'),close);
   };

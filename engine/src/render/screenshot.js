@@ -1,11 +1,12 @@
 // Headless-Chromium snapshot of one slide, rendered by the same renderer the
 // Studio uses, so the agent "sees" exactly what the human sees.
-import { execFile } from 'node:child_process';
+import {setTimeout as sleep} from 'node:timers/promises';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import {captureBrowser} from './print-browser.js';
+import {captureBrowser,withPage} from './print-browser.js';
+import {RuntimeError} from '../runtime/deck.js';
 import { chartSVG } from '../../studio/chart-render.js';
 
 export function findChrome() {
@@ -18,11 +19,17 @@ export function findChrome() {
   return candidates.find((c) => c && fs.existsSync(c)) || null;
 }
 
+function temporaryDirectory(prefix){
+  return fs.promises.mkdtemp(path.join(os.tmpdir(),prefix)).catch(()=>{
+    throw new RuntimeError('INVALID','无法创建渲染临时目录，请检查磁盘空间和权限。',{stage:'startup'});
+  });
+}
+
 // Render the proposed mark geometry without touching a project, its history or any server credentials.
 export async function previewChart(element) {
   const chrome = findChrome();
   if (!chrome) throw Error('No local browser for chart preview');
-  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'zuvo-chart-'));
+  const dir = await temporaryDirectory('zuvo-chart-');
   try {
     const input = path.join(dir, 'chart.html');
     const width = Math.round(Math.min(1280, Math.max(400, 600 * element.w / element.h)));
@@ -38,11 +45,11 @@ export async function previewChart(element) {
 
 export async function screenshotSlide({ port, token, project, slide, width = 1280, height = 720, signal }) {
   const chrome = findChrome();
-  if (!chrome) return Promise.reject(new Error('no Chrome/Edge/Chromium found; set ZPPT_CHROME'));
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zppt-shot-'));
-  const url = `http://127.0.0.1:${port}/render?project=${encodeURIComponent(project)}&slide=${encodeURIComponent(slide)}&token=${encodeURIComponent(token)}`;
+  if (!chrome) throw new RuntimeError('INVALID','未找到 Chrome、Edge 或 Chromium，请检查浏览器安装或 ZPPT_CHROME。',{stage:'startup'});
+  const dir = await temporaryDirectory('zppt-shot-');
   try {
-    return await captureBrowser({chrome,dir:path.join(dir,'profile'),url,width,height,signal,stage:true});
+    const url = `http://127.0.0.1:${port}/render?${new URLSearchParams({project,slide})}`;
+    return await captureBrowser({chrome,dir:path.join(dir,'profile'),url,width,height,signal,stage:true,token});
   } finally {
     await fs.promises.rm(dir,{recursive:true,force:true,maxRetries:4,retryDelay:100}).catch(()=>{});
   }
@@ -50,22 +57,32 @@ export async function screenshotSlide({ port, token, project, slide, width = 128
 
 // The review page only reads same-origin project assets. Only its compact
 // result is returned, never the hydrated document, token, or Chrome stderr.
-export async function reviewVisuals({port,project,slides,assets}){
+export async function reviewVisuals({port,project,slides,assets,signal}){
   const chrome=findChrome();
-  if(!chrome)throw Error('需要本机 Chrome 或 Edge 才能进行视觉审稿。');
+  if(!chrome)throw new RuntimeError('INVALID','需要本机 Chrome 或 Edge 才能进行视觉审稿。',{stage:'startup'});
   const q=new URLSearchParams({project});
   for(const slide of slides)q.append('slide',slide);
   for(const asset of assets)q.append('asset',asset);
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'zuvo-review-'));
-  const args=['--headless=new','--disable-gpu','--disable-extensions','--no-first-run','--disable-background-networking',
-    '--user-data-dir='+dir,'--window-size=1280,720','--virtual-time-budget=30000','--dump-dom',
-    `http://127.0.0.1:${port}/studio/review-visual.html?${q}`];
+  const dir=await temporaryDirectory('zuvo-review-');
+  const url=`http://127.0.0.1:${port}/studio/review-visual.html?${q}`;
   try{
-    return await new Promise((resolve,reject)=>execFile(chrome,args,{windowsHide:true,timeout:45000,maxBuffer:4000000},(err,out)=>{
-      const data=out?.match(/<pre id="result">([^<]+)<\/pre>/)?.[1];
-      if(!err && data)try{return resolve(JSON.parse(decodeURIComponent(data)));}catch{}
-      reject(Error('未能完成本机画面采样，请检查浏览器和项目素材。'));
-    }));
+    return await withPage({chrome,dir,signal,review:true},async call=>{
+      await call('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
+      await call('Network.enable',{maxTotalBufferSize:0,maxResourceBufferSize:0});
+      await call('Page.navigate',{url});
+      // A data-URI background alone can exceed the former DOM dump limit.
+      // Read just the report and keep the project and asset URLs off the CLI.
+      for(;;){
+        const result=await call('Runtime.evaluate',{
+          expression:"document.getElementById('result')?.textContent",returnByValue:true
+        },'review');
+        const data=result.result?.value;
+        if(result.exceptionDetails || data==='error')break;
+        if(data)try{return JSON.parse(decodeURIComponent(data));}catch{break;}
+        await sleep(50);
+      }
+      throw new RuntimeError('INVALID','未能完成本机画面采样，请检查项目素材。',{stage:'review'});
+    });
   }finally{
     await fs.promises.rm(dir,{recursive:true,force:true,maxRetries:3}).catch(()=>{});
   }

@@ -81,9 +81,10 @@ export function normalizeRouting(r) {
 }
 
 export class Project extends EventEmitter {
-  constructor(root, id, registry = new AgentRegistry(), { recipes = null, recipeGate = true } = {}) {
+  constructor(root, id, registry = new AgentRegistry(), { recipes = null, recipeGate = true, workspaceFonts } = {}) {
     super();
     this.recipeGate = recipeGate;
+    this.workspaceFonts = workspaceFonts;
     this._registry = registry;
     this.setMaxListeners(100);
     this.id = id;
@@ -160,7 +161,7 @@ export class Project extends EventEmitter {
 
   // ------------------------------------------------------------ mutation
   // record: history meta ({kind, reverts}) or false to skip (import records one combined step).
-  apply(batch, { keepRedo = false, record = {}, maxOps } = {}) {
+  apply(batch, { keepRedo = false, record = {}, maxOps, templateInsert = false } = {}) {
     if(this.trashed)throw new RuntimeError('NOT_FOUND','文稿已移至最近删除。');
     this.live.check(batch.actor);
     if (batch.stage !== undefined && typeof batch.stage === 'string' && !batch.summary) batch = { ...batch, summary: batch.stage.trim() };
@@ -220,7 +221,13 @@ export class Project extends EventEmitter {
     else { this._persistDeck(); this._emitMany(res.events); }
     const targets = res.events.map((e) => e.element_id || e.slide_id).filter(Boolean);
     if (record !== false) {
-      try { this.history.append(makeRecord(res, { ...batch, scope, job_id: job?.id || batch.job_id }, { ...record, deckBefore: before })); }
+      try {
+        const entry=makeRecord(res, { ...batch, scope, job_id: job?.id || batch.job_id }, { ...record, deckBefore: before });
+        // Only the trusted template library supplies this option. The visible
+        // summary and client-supplied batch fields cannot group ordinary edits.
+        if(templateInsert && plainEdit && !job)entry.template_insert=true;
+        this.history.append(entry);
+      }
       catch (e) { console.error('history append failed', e); } // the edit stands; the step is just not offered for rollback
     }
     if (!this._bulk) { // a bulk import adds one undo step of its own at the end
@@ -231,7 +238,7 @@ export class Project extends EventEmitter {
     if (plan) {
       recordComponents(plan,res,batch[builtComponent]);
       this.design.touch(plan,res);
-    }
+    } else this.design.invalidate(res);
     if (job) {
       // What the job created stays inside its scope for its later batches.
       if (res.created && job.scope.kind !== 'deck') {
@@ -240,7 +247,7 @@ export class Project extends EventEmitter {
       }
       // A deck-scoped job has no scope.created_slides. Track only pages actually
       // authored or redesigned here, never impose new style rules on an import.
-      if (this.recipeGate && batch.actor?.kind==='agent' && (job.first_draft || !noPictures(briefFor(job)))) {
+      if (this.recipeGate && batch.actor?.kind==='agent' && (job.first_draft || plan?.task==='new_deck' || !noPictures(briefFor(job)))) {
         const made=new Set([...(job.visual_slides||[]),...res.created.slides]);
         if (plan?.task==='redesign' && scope.kind!=='selection') {
           for(const ev of res.events)if(ev.slide_id)made.add(ev.slide_id);
@@ -343,7 +350,7 @@ export class Project extends EventEmitter {
       typeof source.summary==='string' && source.summary.startsWith(staticInsertPrefix) &&
       source.slides?.length===1 && source.elements>0 &&
       source.inverse?.every(op=>op.op==='delete_element'||op.op==='delete_slide');
-    const granular=undo && single && canSplit(source) && !gesture && !staticInsert;
+    const granular=undo && single && canSplit(source) && !gesture && !staticInsert && !source.template_insert;
     if(granular){
       const {active}=this.history.effective();
       const remaining=source.inverse.map((_,i)=>tx+'~'+i).filter(id=>active.get(id)!==false);
@@ -702,6 +709,26 @@ export class Project extends EventEmitter {
     }
   }
 
+  _layout() {
+    return validateDeck(this.deck, { assetExists: src => this.resolveAsset(src) !== null, workspaceFonts: this.workspaceFonts });
+  }
+
+  // Compute aggregate checks on the authored slides, not on the entire deck
+  // followed by a filter. A family count or a component pair has no slide ID.
+  _draftDeck(plan, job) {
+    const ids = new Set([...(job?.visual_slides || []), ...(plan?.created_slides || [])]);
+    return { ...this.deck, slides: this.deck.slides.filter(s => ids.has(s.id)) };
+  }
+
+  _draftIssues(draft, plan, layout) {
+    const pages = new Set(draft.slides.map(s => s.id));
+    const issues = this.recipeGate ? componentIssues(draft, plan, this.events) : [];
+    if (!pages.size) return issues;
+    issues.push(...copyIssues(draft).filter(i => i.slide_id), ...typographyIssues(draft),
+      ...layout.filter(i => pages.has(i.slide_id) && (i.code === 'LOW_CONTRAST' || i.level === 'error')));
+    return issues;
+  }
+
   /**
    * Completion gate for agent jobs (APP-017). Blocks on:
    *  - PRESENTATION_NOISE on anything the job wrote (source credits, internal notes, disclaimers);
@@ -709,16 +736,20 @@ export class Project extends EventEmitter {
    *  - FADE_ONLY for a whole-deck job.
    * Motion checks are skipped when the user asked for a static result.
    */
-  _qualityGate(job) {
+  _jobIssues(job, layout, plan) {
     const recs = this.history.items.filter((r) => r.job_id === job.id);
-    if (!recs.length && !job.animation_brief && !(job.first_draft && this.recipeGate)) return;
+    const creating = job.scope.kind === 'deck' && (job.first_draft || plan?.task === 'new_deck');
+    if (!recs.length && !job.animation_brief && !(creating && this.recipeGate)) return [];
     const touched = new Set(recs.flatMap((r) => r.targets || []));
     const live = new Set(this.deck.slides.map((s) => s.id));
-    const pages = new Set([...(job.scope.created_slides || []), ...(job.scope.kind === 'deck' ? recs.flatMap((r) => r.slides || []) : [])].filter((id) => live.has(id)));
-    // a page whose every element the job added counts as made by the job (deck jobs add slides themselves)
+    const draft = creating && this.recipeGate ? this._draftDeck(plan, job) : null;
+    const pages = draft ? new Set(draft.slides.map(s => s.id)) :
+      new Set([...(job.scope.created_slides || []), ...(job.scope.kind === 'deck' ? recs.flatMap((r) => r.slides || []) : [])].filter((id) => live.has(id)));
     const brief = briefFor(job);
     const statik = requestsStatic(brief);
-    const issues = qualityIssues(this.deck).filter((i) => {
+    const qualityDeck = draft || (job.scope.kind === 'deck'
+      ? {...this.deck,slides:this.deck.slides.filter(s => pages.has(s.id))} : this.deck);
+    const issues = qualityIssues(qualityDeck).filter((i) => {
       if (i.code === 'PRESENTATION_NOISE') return touched.has(i.element_id);
       if (i.code === 'NO_MOTION') return !statik && pages.has(i.slide_id);
       if (i.code === 'FLAT_SLIDE') return !noPictures(brief) && pages.has(i.slide_id);
@@ -727,18 +758,16 @@ export class Project extends EventEmitter {
       return false;
     });
     // Motion Plan (task book §9.1/9.4): a whole-deck first draft is planned before it is built.
-    const plan = job.design_plan_id ? this.design.get(job.design_plan_id) : null;
-    const creating = job.scope.kind === 'deck' && (job.first_draft || plan?.task === 'new_deck');
-    if (this.recipeGate && creating) {
-      issues.push(...componentIssues(this.deck,plan,this.events));
-      issues.push(...firstDraftIssues(this, job, plan));
+    if (draft) {
+      issues.push(...this._draftIssues(draft, plan, layout));
+      issues.push(...firstDraftIssues(this, job, plan, draft));
       if (!plan) issues.push({ level:'quality', code:'DESIGN_PLAN_REQUIRED', message:'新稿需通过设计计划创建。' });
     }
     if (this.recipeGate && !creating && !noPictures(brief) && job.visual_slides?.length) {
       const made=new Set(job.visual_slides);
-      issues.push(...compositionIssues(this.deck,mediaEvidence(this),{palette:draftPalette(brief,false,plan)}).filter(i=>made.has(i.slide_id)));
+      issues.push(...compositionIssues(this._draftDeck(plan, job),mediaEvidence(this),{intent:brief,palette:draftPalette(brief,false,plan)}).filter(i=>made.has(i.slide_id)));
     }
-    issues.push(...copyIssues(this.deck,touched));
+    issues.push(...copyIssues(this.deck,touched).filter(i => !draft || !pages.has(i.slide_id)));
     const chosen=referenceRecipe(job.animation_brief,this.deck);
     if(job.animation_brief){
       const ids=new Set(recs.flatMap(r=>r.slides||[]).filter(id=>live.has(id)));
@@ -762,12 +791,13 @@ export class Project extends EventEmitter {
       if(!applied)issues.push({level:'quality',code:'MOTION_MECHANISM_MISSING',slide_id:null,element_id:null,
         message:'请按所选动画的原始位置、配对关系和主画面变化实际应用并记录配方。'});
     }
-    if (this.recipeGate && creating && pages.size) {
-      issues.push(...typographyIssues(this.deck), ...this.validate().issues.filter(i => i.code === 'LOW_CONTRAST'));
-    }
     if (this.recipeGate && !statik && job.scope.kind === 'deck' && pages.size && !plan?.motion_plan) {
       issues.push({ level: 'quality', code: 'MOTION_PLAN_MISSING', slide_id: null, element_id: null, message: 'this whole-deck job has no Motion Plan: open the design plan with motion_plan {rhythm, layers, slides:[{page, beat, layers, carry}]} (or static:true if the user asked for no animation)' });
     }
+    return issues;
+  }
+
+  _assertQuality(issues) {
     if (!issues.length) return;
     const page = (id) => { const k = this.deck.slides.findIndex((s) => s.id === id); return k >= 0 ? `slide ${k + 1} (${id})` : 'deck'; };
     throw new RuntimeError('QUALITY_GATE', `not done yet: ${issues.length} first-draft issue(s) on what this job made. Fix them, then complete again.\n` + issues.slice(0, 12).map((i) => `- ${i.code} ${page(i.slide_id)}${i.element_id ? ` ${i.element_id}` : ''}: ${i.message}`).join('\n'), { issues });
@@ -820,14 +850,15 @@ export class Project extends EventEmitter {
       if (!JOB_ACTIVE.has(job.status) && job.status !== 'needs_input') throw new RuntimeError('JOB_CLOSED', `job ${job.id} is already ${job.status}`);
       if (ROUTABLE.has(job.status)) throw new RuntimeError('JOB_NOT_CLAIMED', `job ${job.id} is ${job.status}; claim it before reporting on it`);
       // APP-017: an agent's job is done only when what it touched is presentable.
-      if (status === 'completed' && (agent_id || job.first_draft)) {
+      if (status === 'completed' && (agent_id || job.first_draft || job.design_plan_id)) {
         const active = this.design.get(job.design_plan_id);
-        if (active?.status === 'open' && job.scope.kind === 'deck') {
+        const layout = this._layout().issues;
+        if (active?.status === 'open') {
           this.design.verify(this.deck, { plan_id: active.id, agent_id: agent_id || job.claimed_by },
-            { assetExists: src => this.resolveAsset(src) !== null });
+            { layout });
         }
         try {
-          this._qualityGate(job);
+          this._assertQuality(this._jobIssues(job, layout, active));
           delete job.quality_review;
         } catch (e) {
           if (e.code === 'QUALITY_GATE' && job.scope.kind === 'deck') {
@@ -840,7 +871,7 @@ export class Project extends EventEmitter {
       }
       // Task 37: a job that has a design plan finishes only with an applied recipe.
       if (status === 'completed' && job.design_plan_id && this.design.get(job.design_plan_id)?.status === 'open') {
-        job.design_receipt = this.design.close(job.design_plan_id, null);
+        job.design_receipt = this.design.close(job.design_plan_id, agent_id || job.claimed_by);
       }
       job.status = status;
       if (status === 'running') this._renew(job);
@@ -914,53 +945,75 @@ export class Project extends EventEmitter {
     return this._meta('message', { message: { role, agent_id: agent_id || null, text: text.slice(0, 8000) } });
   }
 
-  _directPaletteIssues(plan) {
+  _directPaletteIssues(plan, draft = this._draftDeck(plan)) {
     if (plan.task!=='new_deck' || plan.job_id || plan.status!=='open' || !plan.created_slides?.length) return [];
-    const slides=this.deck.slides.filter(s=>plan.created_slides.includes(s.id));
-    return compositionIssues({slides,theme:this.deck.theme},mediaEvidence(this),{
+    return compositionIssues(draft,mediaEvidence(this),{
       intent:plan.intent, palette:draftPalette(plan.intent,true,plan), noImagery:true,
     });
   }
 
+  _directIssues(plan, layout) {
+    if (plan.task !== 'new_deck' || plan.job_id) return [];
+    const draft = this._draftDeck(plan);
+    return [...this._directPaletteIssues(plan, draft), ...this._draftIssues(draft, plan, layout)];
+  }
+
   deliveryIssues() {
     const issues=copyIssues(this.deck);
-    for(const plan of this.design.plans)for(const i of this._directPaletteIssues(plan))
-      issues.push({...i,level:'error',blocking:true});
+    for(const plan of this.design.plans)if(plan.status==='open' && !plan.job_id)
+      for(const i of this._directPaletteIssues(plan))issues.push({...i,level:'error',blocking:true});
     for(const job of this.jobs) {
       if(!job.visual_slides?.length || !JOB_ACTIVE.has(job.status))continue;
+      const plan=this.design.get(job.design_plan_id);
+      const creating=job.first_draft || plan?.task==='new_deck';
       const brief=briefFor(job), noImagery=noPictures(brief);
-      if(noImagery && !job.first_draft)continue;
-      const draft=new Set(job.visual_slides);
-      const palette=draftPalette(brief,job.first_draft,this.design.get(job.design_plan_id));
-      for(const i of compositionIssues(this.deck,mediaEvidence(this),{intent:brief,palette,noImagery})){
-        if(draft.has(i.slide_id))issues.push({...i,level:'error',blocking:true});
+      if(noImagery && !creating)continue;
+      const palette=draftPalette(brief,creating,plan);
+      for(const i of compositionIssues(this._draftDeck(plan,job),mediaEvidence(this),{intent:brief,palette,noImagery})){
+        issues.push({...i,level:'error',blocking:true});
       }
     }
     return issues;
   }
 
   validate({ review = false } = {}) {
-    const result = validateDeck(this.deck, { assetExists: (src) => this.resolveAsset(src) !== null });
-    const internal=review?this.deliveryIssues():copyIssues(this.deck);
+    const result = this._layout();
+    const layout = review ? result.issues.map(i => ({...i})) : null;
+    const internal=copyIssues(this.deck);
     if(internal.length){result.issues.unshift(...internal);result.ok=false;}
     if (review) {
       // Aesthetic prompts are advisory. Never block an export or a manual edit.
       result.issues.push(...openingWarnings(this.deck.slides[0]));
-      const ongoing=this.design.plans.filter(p=>p.status==='open'&&p.task==='new_deck');
-      if(ongoing.length)result.component_review=ongoing.map(p=>({plan_id:p.id,...mixture(this.deck,p,this.events)}));
-      const creation = [];
-      for (const job of this.jobs) {
-        if (!['claimed','running'].includes(job.status) || job.scope?.kind !== 'deck') continue;
-        const plan = this.design.get(job.design_plan_id);
-        if (!job.first_draft && plan?.task !== 'new_deck') continue;
-        try {
-          this._qualityGate(job);
-          creation.push({ job_id:job.id, ready:true, issues:[] });
-        } catch (e) {
-          if (e.code !== 'QUALITY_GATE') throw e;
-          creation.push({ job_id:job.id, ready:false, issues:e.details.issues });
+      const creation = [], components = [];
+      const key = i => JSON.stringify([i.code, i.slide_id, i.element_id, i.message]);
+      const known = new Map(result.issues.map(i => [key(i), i]));
+      const report = (job, plan, issues) => {
+        if (plan?.task === 'new_deck') components.push({plan_id:plan.id,...mixture(this._draftDeck(plan,job),plan,this.events)});
+        if (!issues.length && plan && !plan.applications.length) issues.push({code:'RECIPE_NOT_APPLIED',level:'quality',message:'请记录本次方案实际使用的配方和页面或对象。'});
+        creation.push({job_id:job?.id ?? null,plan_id:plan?.id ?? null,ready:!issues.length,issues});
+        for (const issue of issues) {
+          const previous = known.get(key(issue));
+          if (previous) previous.blocking = true;
+          else {
+            const item = {...issue,level:'error',blocking:true};
+            known.set(key(issue),item);
+            result.issues.push(item);
+          }
         }
+      };
+      for (const job of this.jobs) {
+        if (!['claimed','running'].includes(job.status)) continue;
+        const active = this.design.get(job.design_plan_id);
+        // Simulate the recheck made by updateJob, without writing receipts.
+        const plan = active && {...active,applications:this.design.verify(this.deck,
+          {plan_id:active.id,agent_id:active.agent_id},{layout,persist:false}).applications};
+        report(job,plan,this._jobIssues(job,layout,plan));
       }
+      for (const plan of this.design.plans) {
+        if (plan.status !== 'open' || plan.job_id || plan.task !== 'new_deck') continue;
+        report(null,plan,this._directIssues(plan,layout));
+      }
+      if (components.length) result.component_review = components;
       if (creation.length) {
         result.creation = creation;
         result.ok = result.ok && creation.every(r => r.ready);
@@ -1009,26 +1062,25 @@ export class Project extends EventEmitter {
     }
   }
   recordRecipeUse(body, actor, replayedTemplate = null) {
-    const app = this.design.recordUse(this.deck, { ...body, agent_id: actor?.id }, replayedTemplate);
+    const app = this.design.recordUse(this.deck, { ...body, agent_id: actor?.kind==='agent' && actor.id }, replayedTemplate);
     const plan = this.design.get(body.plan_id);
     this._meta('design', { plan: this.design.receipt(plan) });
     return app;
   }
   verifyRecipeUse(body, actor) {
-    const r = this.design.verify(this.deck, { plan_id: body.plan_id, agent_id: actor?.id }, { assetExists: (src) => this.resolveAsset(src) !== null });
-    this._meta('design', { plan: r });
+    const r = this.design.verify(this.deck, { plan_id: body.plan_id, agent_id: actor?.kind==='agent' && actor.id }, { assetExists: (src) => this.resolveAsset(src) !== null });
+    if (!r.read_only) this._meta('design', { plan: r });
     return r;
   }
   closeDesignPlan(body, actor) {
-    const plan = this.design.get(body.plan_id);
+    const plan = this.design._open(body.plan_id, actor?.kind==='agent' && actor.id);
     if (plan?.job_id) {
       const job = this.jobs.find((j) => j.id === plan.job_id);
       if (job && JOB_ACTIVE.has(job.status)) throw new RuntimeError('INVALID', `plan ${plan.id} belongs to job ${job.id}; finish the job with zppt_update_job(completed)`);
     }
-    if (plan?.task === 'new_deck' && !plan.job_id && plan.agent_id === actor?.id && this.deck.slides.length) {
-      const issues = [...copyIssues(this.deck).filter(i=>plan.created_slides?.includes(i.slide_id)),...this._directPaletteIssues(plan), ...(this.recipeGate?componentIssues(this.deck,plan,this.events):[]),...typographyIssues(this.deck), ...this.validate().issues.filter(i => i.code === 'LOW_CONTRAST')];
-      if (issues.length) throw new RuntimeError('QUALITY_GATE', issues.map(i => i.message).join('\n'), { issues });
-    }
+    const layout = this._layout().issues;
+    this._assertQuality(this._directIssues(plan, layout));
+    if (plan.applications.length) this.design.verify(this.deck, {plan_id:plan.id,agent_id:actor.id}, {layout});
     const r = this.design.close(body.plan_id, actor?.id);
     this._meta('design', { plan: r });
     return r;
@@ -1325,8 +1377,9 @@ export class Project extends EventEmitter {
 }
 
 export class Store {
-  constructor(root, { registry, recipes, recipeGate = true } = {}) {
+  constructor(root, { registry, recipes, recipeGate = true, workspaceFonts } = {}) {
     this.root = path.resolve(root);
+    this.workspaceFonts = workspaceFonts;
     fs.mkdirSync(this.root, { recursive: true });
     // recipeGate:false exists only for tests written before Task 37; the server always gates.
     this.recipeGate = recipeGate;
@@ -1465,7 +1518,7 @@ export class Store {
     if (this.projects.has(id)) return this.projects.get(id);
     if (fs.existsSync(path.join(this.root,id,TRASH_MARK))) throw new RuntimeError('NOT_FOUND','文稿已移至最近删除。');
     if (!fs.existsSync(path.join(this.root, id, 'deck.json'))) throw new RuntimeError('NOT_FOUND', `project ${id} not found`);
-    const p = new Project(this.root, id, this.registry, { recipes: this.recipes, recipeGate: this.recipeGate });
+    const p = new Project(this.root, id, this.registry, { recipes: this.recipes, recipeGate: this.recipeGate, workspaceFonts: this.workspaceFonts });
     this.projects.set(id, p);
     return p;
   }

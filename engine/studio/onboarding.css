@@ -1,0 +1,86 @@
+/* The tour follows live controls, including those inside a Studio sheet. */
+.tour-spot.ob-spot {
+  z-index:104;
+  border-radius:12px;
+  box-shadow:0 0 0 2px #d0c9ff,0 0 0 6px #a994ff38,0 0 0 100vmax #05060dc2;
+}
+.tour-card.ob-card {
+  z-index:105;
+  width:min(352px,calc(100vw - 20px));
+  max-height:calc(100vh - 24px);
+  overflow:auto;
+  padding:17px 19px 14px;
+  border:1px solid #c7bcff33;
+  border-radius:17px;
+  background:#202232;
+  color:#f5f4ff;
+  box-shadow:0 12px 60px #03040b80;
+  font:400 13px/1.6 var(--ui);
+}
+.ob-card .tour-top {font:550 12px/1.4 var(--ui);color:#cbc1fa}
+.ob-card .tour-prog {font-variant-numeric:tabular-nums}
+.ob-progress {display:flex;gap:5px;margin:10px 0 14px}
+.ob-progress i {flex:1;height:3px;background:#ffffff1a;border-radius:5px}
+.ob-progress .current {background:#beaaff}
+.ob-progress .complete {background:#80d9bc}
+.ob-progress .skipped {background:#747487}
+.ob-card h3 {font-size:18px;line-height:1.32;letter-spacing:-.015em;font-weight:650;margin:0 0 7px}
+.ob-card .tour-why {color:#c3c8da;margin-bottom:12px}
+.ob-card .tour-do {color:#e4deff;background:#c3abff14;border-radius:9px;padding:9px 12px;margin:0}
+.ob-card .tour-acts {margin-top:15px;gap:3px;flex-wrap:wrap}
+.ob-card .tour-acts button {min-height:31px;padding:5px 8px;border-radius:8px}
+.ob-card .tour-acts button.ghost {color:#cbd0e5}
+.ob-card button:focus-visible,.ob-entry button:focus-visible {outline:2px solid #d6caff;outline-offset:2px}
+.ob-card .tour-lost {color:#ffd89a;margin:6px 0 0}
+.ob-entry {
+  margin:0 0 12px;padding:12px 13px;border:1px solid #c4aeff33;border-radius:12px;
+  background:#b7a3ff10;display:flex;gap:12px;align-items:center;justify-content:space-between;
+}
+.ob-entry b {display:block;font-weight:600;color:#eeeaff;font-size:14px}
+.ob-entry small {display:block;color:#b8bed0;font-size:12px;margin-top:3px}
+.ob-entry>div:last-child {display:flex;gap:4px;flex:none}
+.ob-card[data-phase=done] {left:50%!important;top:50%!important;transform:translate(-50%,-50%)}
+.ob-card[data-phase=done] .tour-acts {justify-content:flex-end}
+/* Reserve a real strip above the gallery, keeping every tile and its player
+   available. The compact card never covers a preview or a bottom action. */
+body:has(.ob-card:is([data-phase=choose],[data-phase=done])) #sheet.on .library-sheet {
+  align-self:end;
+  margin-bottom:14px;
+  height:min(calc(100vh - 156px),1000px);
+}
+body:has(#sheet.on .library-sheet) .ob-card:is([data-phase=choose],[data-phase=done]) {
+  left:50%!important;top:10px!important;transform:translateX(-50%);width:min(920px,96vw);
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;padding:14px 18px;
+}
+body:has(#sheet.on .library-sheet) .ob-card .tour-top {flex-direction:column;gap:4px}
+body:has(#sheet.on .library-sheet) .ob-card .ob-progress {display:none}
+body:has(#sheet.on .library-sheet) .ob-card .tour-acts {margin:0;max-width:180px;justify-content:flex-end}
+body:has(#sheet.on .library-sheet) .ob-card .tour-acts .sp {display:none}
+body:has(#sheet.on .library-sheet) .ob-card h3 {font-size:16px;margin:0 0 4px}
+body:has(#sheet.on .library-sheet) .ob-card .tour-why,
+body:has(#sheet.on .library-sheet) .ob-card .tour-do {margin:0;background:none;padding:0}
+@media (min-width:1000px) {
+  body:has(.ob-card:is([data-phase=folder],[data-phase=settings])) #sheet.on:has(.mat-dialog,#apiSettings,#cliHelp) {
+    padding-right:384px;
+  }
+  body:has(.ob-card) #sheet.on .sheet-card:has(.mat-dialog,#apiSettings,#cliHelp) {max-width:calc(100vw - 420px)}
+}
+@media (max-width:999px) {
+  body:has(.ob-card:is([data-phase=folder],[data-phase=settings])) #sheet.on .sheet-card:has(.mat-dialog,#apiSettings,#cliHelp) {
+    align-self:end;margin-bottom:14px;max-height:calc(100vh - 240px);
+  }
+  body:has(#sheet.on .sheet-card :is(.mat-dialog,#apiSettings,#cliHelp)) .ob-card {
+    top:12px!important;left:50%!important;transform:translateX(-50%);width:min(600px,94vw);padding:12px 16px;
+  }
+  .ob-card .ob-progress {margin:6px 0 8px}
+  .ob-card .tour-acts {margin-top:8px}
+  .ob-card .tour-why {margin-bottom:6px}
+  .ob-card h3 {font-size:16px}
+}
+@media (max-width:760px) {
+  body:has(#sheet.on .library-sheet) .ob-card:is([data-phase=choose],[data-phase=done]) {
+    grid-template-columns:1fr auto;gap:8px;padding:9px 12px;
+  }
+  body:has(#sheet.on .library-sheet) .ob-card .tour-top {display:none}
+  .ob-entry {flex-wrap:wrap}
+}

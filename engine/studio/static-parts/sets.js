@@ -4,7 +4,7 @@ import {competitionSet} from './competition.js';
 import {reviewCases} from './review-cases.js';
 import {casebook} from './casebook.js';
 import {buildPart,parts} from './kit.js';
-import {pen,place,gradient as g,paint as c,cyan,white,navy,glow,ink,fit} from './draw.js';
+import {pen,place,partScale,gradient as g,paint as c,cyan,white,navy,glow,ink,fit} from './draw.js';
 
 const layouts={};
 function set(key,name,source,bg,usage,items,light=false){
@@ -46,13 +46,15 @@ export function assemble(kind,group,data={}){
  const spec=sets[kind];
  if(typeof group!=='string'||!Object.hasOwn(sets,kind)||!/^[A-Za-z][A-Za-z0-9_-]{0,28}$/.test(group))throw Error('组合名称或编号无效。');
  if(!data||typeof data!=='object'||data.items!=null&&!Array.isArray(data.items))throw Error('组合参数应为 items 数组。');
- const scale=(data.w??1280)/1280;
+ const scale=partScale(data,1280,720);
  if(!Number.isFinite(scale)||scale<.36||scale>1)throw Error('整组宽度应为 461 至 1280 像素。');
  const all=[],members=[];
  for(const [i,[k,defaults]]of spec.items.entries()){
    const local=data.items?.[i]||{};
    const id=group+'g'+i;
    const opt={...defaults,...local};
+   const custom=['accent','ink','accentInk','accent2','onAccent','bg','surface','muted'];
+   for(const key of custom)if(data[key]!=null && local[key]==null)opt[key]=data[key];
    if(spec.competition){
      for(const key of ['landscape','inscription','title','line','keyword','labels','animate','window'])
        if(data[key]!=null && local[key]==null)opt[key]=data[key];
@@ -68,7 +70,7 @@ export function assemble(kind,group,data={}){
      }
    }
    const x=(data.x??0)+opt.x*scale,y=(data.y??0)+opt.y*scale;
-   const els=buildPart(k,id,{...opt,x,y,w:opt.w*scale});
+   const els=buildPart(k,id,{...opt,x,y,w:opt.w*scale},!custom.some(key=>data[key]!=null||local[key]!=null));
    all.push(...els);if(parts[k])members.push({kind:k,group:id});
  }
  if(data.animate===true)conduct(kind,spec,all);

@@ -100,20 +100,25 @@ export function libraryView({body,templates,selecting,button,act,render,run,draw
   const fetch=r=>{
     if(recent.has(r.id))return recent.get(r.id);
     if(recent.size>=6)recent.delete(recent.keys().next().value);
-    const promise=fetchScene(r).catch(e=>{recent.delete(r.id);throw e;});
+    const promise=fetchScene(r).catch(e=>{if(recent.get(r.id)===promise)recent.delete(r.id);throw e;});
     recent.set(r.id,promise);
     return promise;
   };
   const media=(r,data)=>s=>data.transparent===s?transparent:resolveAsset(r.id,s);
+  const cover=(target,r,data)=>{
+    if(!target.isConnected)return;
+    draw(target,data.scene,media(r,data));
+    delete target.dataset.failed;
+  };
   const watch=new IntersectionObserver(rows=>{
     for(const item of rows)if(item.isIntersecting){
       const target=item.target;
       watch.unobserve(target);
       const r=shown.find(v=>v.id===target.dataset.file);
       if(!r)continue;
-      fetch(r).then(data=>{
-        if(target.isConnected)draw(target,data.scene,media(r,data));
-      }).catch(()=>{target.textContent='无法预览';});
+      fetch(r).then(data=>cover(target,r,data)).catch(()=>{
+        if(target.isConnected){target.dataset.failed='true';target.textContent='无法预览';}
+      });
     }
   },{root:entries});
   function open(r){
@@ -153,6 +158,10 @@ export function libraryView({body,templates,selecting,button,act,render,run,draw
     return fetch(r).then(data=>{
       if(request!==seq||!root.isConnected)return;
       const scene=data.scene,asset=media(r,data),box=$('.hb-view',reader);
+      // A failed lazy thumbnail has already been unobserved. A successful
+      // retry should repair the list as well as the large preview.
+      const failed=$('.hb-file[aria-pressed=true] [data-failed]',entries);
+      if(failed)cover(failed,r,data);
       const drawPage=k=>{current=k;draw(box,scene,asset,k);};
       const line=$('.hb-filmline',reader);
       if(r.pages>1)strip=makeStrip(line,scene,asset,draw,drawPage);
@@ -166,6 +175,12 @@ export function libraryView({body,templates,selecting,button,act,render,run,draw
       if(data.legacy)$('[data-hb=info]',reader).textContent='原版详情';
       box.onkeydown=e=>{if(!strip)return;if(e.key==='ArrowRight')strip.move(current+1);if(e.key==='ArrowLeft')strip.move(current-1);};
       if(strip)box.tabIndex=0;
+    }).catch(error=>{
+      if(request!==seq||!root.isConnected)return;
+      recent.delete(r.id);
+      $('.hb-view',reader).innerHTML='<span>无法预览</span>';
+      bottom.innerHTML='<p role="alert">'+esc(error.message||'无法预览')+'</p><div class="hb-bar">'+button('retryLocal','重试','gold')+'</div>';
+      act('retryLocal',()=>open(r));
     });
   }
   function filter(){

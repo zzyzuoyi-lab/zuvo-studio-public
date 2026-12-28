@@ -56,12 +56,15 @@ export const familyOf = (face) => byFace.get(face) || null;
 // lazily when used by a text element, a presentation or the font browser.
 const localFaces = new Map();
 const stock = FAMILIES.slice();
-export async function refreshWorkspaceFonts(){
-  const token=document.querySelector('meta[name="zppt-token"]')?.content ||
-    (location.pathname==='/render' && new URLSearchParams(location.search).get('token'));
-  if(!token||typeof FontFace==='undefined')return;
-  const response=await fetch('/api/fonts',{headers:{'x-zppt-token':token}});
-  if(!response.ok)return;
+export async function refreshWorkspaceFonts({render=false}={}){
+  const token=document.querySelector('meta[name="zppt-token"]')?.content;
+  if((!token&&!render)||typeof FontFace==='undefined')return;
+  // The isolated renderer authenticates both requests through DevTools.
+  const response=await fetch('/api/fonts',render?{}:{headers:{'x-zppt-token':token}});
+  if(!response.ok){
+    if(render)throw Error('Workspace fonts unavailable');
+    return;
+  }
   const {fonts}=await response.json();
   const incoming = new Set(fonts.map(f => f.id));
   for(const [id,font] of localFaces)if(!incoming.has(id)){
@@ -71,7 +74,7 @@ export async function refreshWorkspaceFonts(){
   const additions=[];
   for(const f of fonts){
     if(!localFaces.has(f.id)){
-      const url='/api/fonts/'+f.id+'?token='+encodeURIComponent(token);
+      const url='/api/fonts/'+f.id+(render?'':'?token='+encodeURIComponent(token));
       const face=new FontFace(f.face,'url("'+url+'")',{display:'swap'});
       document.fonts.add(face);
       localFaces.set(f.id,face);

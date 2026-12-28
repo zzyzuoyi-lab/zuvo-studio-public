@@ -1,3 +1,4 @@
+import {askStudio} from './notice.js';
 import { S, $, $$, api, openSheet, esc, toast, curSlide, view } from './core.js';
 import { resolveType, MAX_FONT_BYTES, FAMILIES, familyOf, refreshWorkspaceFonts, TEXT_ROLES, ROLE_NAMES } from './fonts.js';
 import { fontStack } from './render.js';
@@ -147,9 +148,9 @@ function browse({face,text,apply,role,query=''},pick=false){
   for(const btn of $$('[data-filter]',root))btn.onclick=()=>setFilter(btn.dataset.filter==='kits'?'kits':btn.dataset.filter==='mine');
   stylesFor('font').then(items=>{presets=items;if(root.isConnected&&shared)draw();}).catch(e=>{message.textContent=e.message;});
   get('[data-font-community]').onclick=()=>browseStyles('font',close);
-  get('[data-font-share]').onclick=()=>{
+  get('[data-font-share]').onclick=async()=>{
     const bodyFace=view().theme.type?.body?.face||view().theme.fontFace||current.face;
-    const name=prompt('分享字体搭配。只保留字体名称与排版，不上传字体文件和试写内容。',current.label+' · '+bodyFace)?.trim();
+    const name=await askStudio('样式名称','分享字体搭配。只保留字体名称与排版，不上传字体文件和试写内容。',{value:current.label+' · '+bodyFace,limit:60});
     if(name)stageStyle('font',{fontFace:current.face,bodyFace,fontSize:Number(size.value),latin:current.script==='latin'},name,get('[data-font-share]'),close);
   };
   input.oninput=size.oninput=test;search.oninput=draw;

@@ -196,7 +196,7 @@ export async function exportPptx(deck, { resolveAsset, workspaceFonts, asPackage
           if (el.dash && el.dash !== 'solid') line.dashType = el.dash === 'dot' ? 'sysDot' : 'dash';
           if (el.arrowEnd) line.endArrowType = 'triangle';
           if (el.arrowStart) line.beginArrowType = 'triangle';
-          slide.addShape(S.line, { ...box, line, objectName, ...(el.flipV ? { flipV: true } : {}) });
+          slide.addShape(S.line, { ...box, line, objectName, ...(el.rot?{rotate:el.rot}:{}), ...(el.flipV ? { flipV: true } : {}) });
           break;
         }
         case 'image': {
