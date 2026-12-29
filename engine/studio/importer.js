@@ -93,7 +93,13 @@ export function importSheet(file, { mode } = {}) {
 }
 
 async function done(r, mode) {
-  if (mode === 'new') { await hooks.refreshProjects(); await hooks.openProject(r.project); }
+  if (mode === 'new') {
+    // An import can reuse the slug of a deleted deck. It should still
+    // follow the current assistant, not the deleted deck's old preference.
+    if (S.projectId) hooks.chooseAssistant?.(r.project,S.provider);
+    await hooks.refreshProjects();
+    await hooks.openProject(r.project);
+  }
   // Imported slide n -> its id in the deck now (append keeps the ids the server returned).
   const ids = r.slide_ids || [];
   if (ids[0]) gotoSlide(ids[0]);
@@ -193,7 +199,7 @@ export function importHtmlSheet(file){
       const {skipped,...scene}=await readHtmlSlides(file);
       status.textContent='正在创建可编辑页面…';
       created=await api('/import/html',{method:'POST',headers:{'x-zppt-client':'studio'},body:JSON.stringify({...scene,title})});
-      if(assist&&!routed)hooks.chooseAssistant?.(created.project,choice.value);
+      if(!routed && (assist || S.projectId))hooks.chooseAssistant?.(created.project,assist?choice.value:S.provider);
       close();
       await hooks.openProject(created.project);
       if(S.projectId!==created.project)return;

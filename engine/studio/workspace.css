@@ -177,6 +177,9 @@
 .diff-pages {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
 .review pre {max-height:24vh;overflow:auto;background:var(--well);font-size:12px;padding:14px}
 #apiSettings label {display:grid;gap:6px;margin-top:12px;font-size:12px}
+#apiSettings .image-remember {display:flex;align-items:center;gap:8px;cursor:pointer;line-height:1.5}
+#rememberImage {width:15px;height:15px;flex:none;accent-color:var(--you);padding:0;box-shadow:none;margin:0}
+#rememberImage:focus-visible {outline:2px solid var(--you);outline-offset:2px}
 #apiSettings .api-model-heading {display:flex;align-items:center;justify-content:space-between;margin:8px 0 5px}
 #apiSettings .api-model-heading label {margin:0}
 #apiSettings select {width:100%;height:38px;padding:0 9px;color:var(--text);background:var(--raise);border:1px solid var(--line);border-radius:8px}

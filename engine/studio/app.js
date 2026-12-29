@@ -25,10 +25,10 @@ import {openCoverEditor} from './cover-editor.js';
 import {openCallouts} from './callouts.js';
 import {renderMaterials,materialsSheet} from './materials-folder.js';
 import { wakeHtml, bindWake, receiveConnection, renderConnection, connectionSource, inheritConnections } from './wake.js';
-import { apiSettings, renderApi, renderCli, resetApi } from './review.js';
+import { apiSettings, renderApi, renderCli, closeProjectApi } from './review.js';
 import { bindConnectors, discoverCli, showInstallHint } from './connectors.js';
 import { cliOptions, isCli, usesReview } from './cli.js';
-import { renderImages, resetImages, taskImages } from './image-generation.js';
+import { renderImages, restoreImages, closeProjectImages, taskImages } from './image-generation.js';
 import { deliverySheet,reviewQuality } from './delivery.js';
 import { setupTimeline } from './timeline.js';
 import { modelTrace } from './codex-models.js';
@@ -67,7 +67,7 @@ async function projectList(){
 }
 async function boot() {
   const library = new URLSearchParams(location.search).get('library');
-  const projects = await projectList();
+  const [projects] = await Promise.all([projectList(),restoreImages()]);
   const want = new URLSearchParams(location.search).get('project') || safeGet('zppt.project');
   const id = projects.find((p) => p.id === want)?.id || projects[0]?.id;
   if (id) await openProject(id);
@@ -85,8 +85,8 @@ async function openProject(id, generation=++projectGeneration) {
   if(S.projectId && S.projectId!==id) switchingFrom ??= connectionSource();
   S.es?.close(); S.es = null; S.connected = false;
   S.live = null; S.flash.clear(); S.sessions = {}; S.waking = '';
-  resetApi();
-  resetImages();
+  closeProjectApi();
+  closeProjectImages();
   if (S.projectId && S.projectId !== id) {
     S.store=null; S.jobs=[]; S.agents=[]; S.materials=null;
     S.animationBrief=null;
@@ -120,6 +120,7 @@ async function resync() {
     doubao:S.sessions.doubao || {phase:'off'},workbuddy:S.sessions.workbuddy || {phase:'off'}};
   const provider = safeGet('zuvo.agent.' + S.projectId) || switchingFrom?.preferred;
   S.provider = usesReview(provider) && snap.dsh ? provider : snap.dsh && (provider ? provider === 'dsh' : snap.studio?.target_agent_id === 'deepseek-harness') ? 'dsh' : 'codex';
+  if (switchingFrom && snap.dsh) safeSet('zuvo.agent.' + project,S.provider);
   S.jobs = snap.jobs; S.agents = snap.agents; S.seq = snap.seq; S.studio = snap.studio || null; S.practice = snap.practice === true;
   receiveStage(snap.live_stage);
   const working = S.jobs.find(j => j.stage?.state === 'working' && ['claimed', 'running'].includes(j.status));
@@ -388,8 +389,8 @@ setupImport({
   chooseAssistant:(id,provider)=>safeSet('zuvo.agent.'+id,provider),
   prepareInstruction:(instruction,provider)=>{
     input.value=instruction;autosize();setTab('agent',{open:true});
-    if(provider==='api'&&S.provider==='api')apiSettings();
-    else if(isCli(provider)&&S.provider===provider)toast('优化要求已填好，请核对发送范围后发送。');
+    if(provider==='api'&&S.provider==='api'&&S.connection?.phase!=='ready')apiSettings();
+    else if(usesReview(provider)&&S.provider===provider)toast('优化要求已填好，请核对发送范围后发送。');
     else toast('请选择并连接项目助手，然后发送已填好的优化要求。');
   },
   refreshProjects: async () => { try { S.projects = (await api('/projects')).projects; } catch {} },
@@ -439,7 +440,7 @@ function newProjectSheet() {
   const badge = $('[data-studio-version]',host);
   api('/health').then(({version})=>{ if (badge.isConnected && version) badge.textContent = 'Zuvo Studio　'+version; }).catch(()=>{});
   inp.onfocus=()=>inp.select();
-  assistant.value = S.studio?.target_agent_id==='deepseek-harness' || (!S.studio && nativeWindow()) ? 'dsh' : S.provider || 'codex';
+  assistant.value = S.projectId ? S.provider : nativeWindow() ? 'dsh' : 'codex';
   const label = () => {
     const cli=isCli(assistant.value);
     $('#npCliNote',host).hidden=!cli;
@@ -467,11 +468,11 @@ function newProjectSheet() {
         if (S.store !== store || !view().theme.competition) return;
       }
       if (!text) offerGuideOnce({onShortcuts:shortcutsSheet});
-      if (text && assistant.value === 'api') { A.setScope('deck'); input.value=text; autosize(); setTab('agent',{open:true}); apiSettings(); }
-      else if (text && isCli(assistant.value)) {
+      if (text && !assistant.parentElement.hidden) {
         A.setScope('deck'); input.value=text; autosize(); setTab('agent',{open:true});
-        if (S.provider===assistant.value) await send();
-        else toast('请重新选择项目助手后发送。',{kind:'err'});
+        if (S.provider!==assistant.value) toast('请重新选择项目助手后发送。',{kind:'err'});
+        else if (assistant.value==='api' && S.connection?.phase!=='ready') apiSettings();
+        else await send();
       }
       else if (text) { A.setScope('deck'); if (await A.sendInstruction(text)) toast('已创建，整份 PPT 交给 Agent 生成。'); }
     } catch (e) { go.disabled = assistant.disabled = false; $('#npErr', host).textContent = e.info?.code === 'EXISTS' ? '已经有同名项目了，换一个名字。' : e.message; }

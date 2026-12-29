@@ -282,6 +282,20 @@ export async function sendInstruction(text, { steer = false, attachments = [], r
   if (S.scope.kind === 'slides' && effectiveScope().kind !== 'slides') { toast('选中的页面已经不在了，请重新选择范围。', { kind: 'err' }); return false; }
   const command = !reference && !steer && !attachments.length && pageCommand(text);
   if (S.modelUpdate?.project === project && !(await S.modelUpdate.done)) return false;
+  // The first brief on a new deck can arrive before the inherited
+  // connection is ready. Never drop its image permission or change routes.
+  if (images && !command && !usesReview(provider) && S.connection?.phase==='connecting') {
+    const end=Date.now()+65000, stream=S.es;
+    while (S.connection?.phase==='connecting' && Date.now()<end) {
+      if (session!==store() || provider!==S.provider || S.es!==stream || images!==taskImages(reference,sc)) return false;
+      await new Promise(resolve=>setTimeout(resolve,100));
+    }
+    if (session!==store() || provider!==S.provider || S.es!==stream) return false;
+    if (!['ready','working'].includes(S.connection?.phase)) {
+      toast('助手尚未连接，要求已保留。请连接后重新发送。',{kind:'err'});
+      return false;
+    }
+  }
   await session.settle();
   if (project !== S.projectId || session !== store() || provider !== S.provider || materials!==S.materials?.ref ||
       images!==taskImages(reference,sc) ||

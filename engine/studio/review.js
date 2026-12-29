@@ -7,12 +7,13 @@ import {translate} from './locale.js';
 import { newCache, reconcile } from './reconcile.js';
 
 let credentials, controller, cancelSettings;
-export function resetApi() {
+export function closeProjectApi() {
   cancelSettings?.();
   controller?.abort();
   controller=null;
-  credentials = null;
-  S.sessions.api = {phase:'off'};
+  // Never carry a request or a proposal to a new deck. Rebuild the badge
+  // from the verified connection, not the old project's transient state.
+  S.sessions.api = credentials ? {phase:'ready',model:credentials.model} : {phase:'off'};
 }
 export function miniSlide(host, slide, theme=view().theme) {
   if (!slide) { host.textContent = '无页面'; return; }
@@ -65,7 +66,7 @@ export function apiSettings() {
   const form=$('#apiSettings',host), key=$('#apiKey',form),btn=$('#testApi',form),notice=$('#apiNotice',form);
   cancelSettings=close;
   const active=()=>!test.signal.aborted && project===S.projectId && form.isConnected;
-  const {cancelLookup,getConfig,lock} = bindCatalog(form,project,active);
+  const {cancelLookup,getConfig,lock} = bindCatalog(form,project,active,{existing:credentials});
   form.onsubmit = async ev => {
     ev.preventDefault();
     if (!active() || btn.disabled) return;
@@ -100,7 +101,7 @@ export function renderApi() {
     <button class="btn sm${!busy&&!credentials?' cx-primary':''}" id="configApi" type="button">${busy ? '取消' : credentials ? '更换' : '连接'}</button>
     ${!busy && credentials ? '<button type="button" class="btn sm ghost" id="forgetApi">断开</button>' : ''}`;
   $('#configApi').onclick=()=>busy ? controller?.abort() : apiSettings();
-  if($('#forgetApi')) $('#forgetApi').onclick=()=>{resetApi();invalidate();};
+  if($('#forgetApi')) $('#forgetApi').onclick=()=>{credentials=null;closeProjectApi();invalidate();};
 }
 
 export function renderCli(ts){drawCli(ts,()=>controller?.abort());}

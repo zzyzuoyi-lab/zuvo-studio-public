@@ -2,17 +2,56 @@ import { $, S, esc, assetUrl, curSlide, view, openSheet, invalidate, uid, toast 
 import { bindCatalog, post, providerFields } from './api-fields.js';
 import { translate } from './locale.js';
 
-// Each Agent has its own opt-in, scoped to this tab and project.
+// A connection belongs to the selected assistant. Drafts, previews and
+// in-flight requests belong to the document that opened the sheet.
 let closeDialog;
 const routes = new Map();
+const remembered = new Set();
+const vault = window.zuvoImageStore && window.chrome?.webview;
 const ready = () => ['ready','working'].includes(S.connection?.phase);
 const nameOf = config => config.source==='codex' ? 'Codex ImageGen' : config.model;
 const current = () => routes.get(S.provider);
-export function resetImages() {
+
+// The Windows editor has a private DPAPI channel. Browser tabs deliberately
+// keep keys in memory only. No image secret goes into web storage or a deck.
+function preference(provider,request) {
+  return new Promise((resolve,reject)=>{
+    const prefix='image-api:'+crypto.randomUUID()+':';
+    const finish=value=>{
+      clearTimeout(timer);
+      vault.removeEventListener('message',receive);
+      if (value && (value!=='error' || request==='load')) resolve(value);
+      else reject(Error('未能更新加密设置，请重试。'));
+    };
+    const receive=({data})=>{
+      if(typeof data==='string' && data.startsWith(prefix)) finish(data.slice(prefix.length));
+    };
+    const timer=setTimeout(finish,4000);
+    vault.addEventListener('message',receive);
+    try { vault.postMessage(prefix+provider+':'+request); } catch { finish(); }
+  });
+}
+export async function restoreImages() {
+  if (!vault) return;
+  const results=await Promise.allSettled(['dsh','api','codex'].map(async provider=>{
+    const data=await preference(provider,'load');
+    if (data==='empty') return;
+    // A damaged record still needs a working Forget button. Never enable
+    // a route until the host has decrypted it and its fields are valid.
+    remembered.add(provider);
+    if (data==='error') throw Error();
+    const {source,mode,base,key,model}=JSON.parse(data);
+    if (source!=='api' || !['auto','manual'].includes(mode) || ![base,key,model].every(s=>typeof s==='string' && s.trim()) ||
+        !/^https?:$/.test(new URL(base).protocol)) throw Error();
+    routes.set(provider,{source,mode,base,key,model});
+  }));
+  if (results.some(r=>r.status==='rejected')) toast('部分生图设置无法读取，请在当前 Windows 账户下重新配置。',{kind:'err'});
+}
+export function closeProjectImages() {
   closeDialog?.();
-  routes.clear();
 }
 export function taskImages(brief,scope) {
+  if (!['codex','deepseek-harness'].includes(S.studio?.target_agent_id)) return;
   const config=current();
   if (config?.mode!=='auto' || brief?.media==='local' || scope?.kind==='selection' || scope?.region) return;
   return config;
@@ -51,12 +90,13 @@ function settings() {
     <fieldset id="imageFields">
       <p>兼容 OpenAI Images API，生图密钥与文字模型分开使用。</p>
       ${providerFields(external,true)}
+      ${vault?'<label class="image-remember"><input type="checkbox" id="rememberImage" '+(config && remembered.has(provider)?'checked':'')+'><span>重启后记住此配置和密钥（当前 Windows 账户加密）</span></label>':''}
     </fieldset>
     <p id="imageConsent"></p>
-    <p>设置仅对当前项目标签页有效。保存不会发起生图，生成图片可能计费。</p>
+    <p>新建、切换和导入文稿会沿用此助手的设置。保存不会发起生图，生成图片可能计费。</p>
     <p role="status" id="apiNotice"></p>
     <div class="sheet-acts">
-      ${config?'<button type="button" class="btn ghost" id="disableImages">关闭生图</button>':''}
+      ${config || remembered.has(provider)?'<button type="button" class="btn ghost" id="disableImages">关闭生图</button>':''}
       <button type="button" class="btn" data-close>取消</button>
       <button class="btn primary" id="saveImage">保存并启用</button>
     </div></form>`,{onClose:()=>{
@@ -79,31 +119,49 @@ function settings() {
   }
   source.onchange=mode.onchange=update;
   update();
-  if (config) $('#disableImages',form).onclick=()=>{
-    routes.delete(provider);
-    close(); invalidate('route');
+  const remember=$('#rememberImage',form), disable=$('#disableImages',form);
+  const lock=busy=>{
+    source.disabled=mode.disabled=busy;
+    if (remember) remember.disabled=busy;
+    if (disable) disable.disabled=busy;
+    catalog.lock(busy);
+  };
+  async function apply(choice) {
+    const keep=choice?.source==='api' && remember?.checked;
+    if (keep || remembered.has(provider)) {
+      const result=await preference(provider,keep?JSON.stringify(choice):'forget');
+      if (result!=='ok') throw Error('未能更新加密设置，请重试。');
+      if (keep) remembered.add(provider);
+      else remembered.delete(provider);
+    }
+    if (choice) routes.set(provider,choice);
+    else routes.delete(provider);
+    if (active()) close();
+    invalidate('route','composer');
+  }
+  if (disable) disable.onclick=async()=>{
+    lock(true);
+    try { await apply(null); }
+    catch(err) { if(active()){lock(false);notice.textContent=err.message;} }
   };
   form.onsubmit=async e=>{
     e.preventDefault();
     if (save.disabled || !active()) return;
     const choice={source:source.value,mode:mode.value};
+    lock(true);
     try {
       if (choice.source==='codex') {
         if (!codex || !ready() || !S.connection.nativeImageGen) throw Error('请先在 Studio 内连接 Codex。');
       } else {
         const api=catalog.getConfig();
-        source.disabled=mode.disabled=true;
-        catalog.lock(true);
         await post(project,{action:'image-config',...api},controller.signal);
         if (!active()) return;
         Object.assign(choice,api);
       }
-      routes.set(provider,choice);
-      close(); invalidate('route','composer');
+      await apply(choice);
     } catch(err) {
       if (!active()) return;
-      source.disabled=mode.disabled=false;
-      catalog.lock(false);
+      lock(false);
       notice.textContent=err.message;
     }
   };

@@ -73,7 +73,9 @@ export function receiveConnection(state,provider = S.provider) {
 // receives its own session and state from the server, never the previous UI's.
 export function connectionSource(){
   const providers=['codex','dsh'].filter(p=>S.sessions[p]?.switchable && !S.sessions[p].listening);
-  return {from:S.projectId,providers,preferred:providers.includes(S.provider)?S.provider:null};
+  // The selection can be reused even for manual images with no active
+  // text session. Only the explicitly switchable sessions may reconnect.
+  return {from:S.projectId,providers,preferred:S.provider};
 }
 
 export async function inheritConnections(source,current){

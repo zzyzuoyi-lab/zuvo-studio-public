@@ -7,7 +7,7 @@ export const post = (project,body,signal) => api(`/projects/${encodeURIComponent
 export function providerFields(credentials, image=false) {
   return `
     <label>服务地址<input required id="apiBase" type="url" value="${esc(credentials?.base || (image?'':'https://api.openai.com/v1'))}" placeholder="https://api.openai.com/v1" spellcheck="false"></label>
-    <label>API Key<input required id="apiKey" type="password" autocomplete="off" maxlength="2048" placeholder="仅在当前项目标签页中使用"></label>
+    <label>API Key<input required id="apiKey" type="password" autocomplete="off" maxlength="2048" placeholder="当前窗口内跨项目使用"></label>
     <p class="dim">${image?'查询模型只发送生图密钥。也可以直接填写模型 ID。':'输入密钥后将向上面的服务查询模型列表，不发送文稿。'}</p>
     <div class="api-model-heading"><label for="apiModels">模型</label><button type="button" class="btn sm ghost" id="refreshApiModels" disabled>刷新列表</button></div>
     <select id="apiModels" required><option value="manual">手动输入模型 ID</option></select>
@@ -30,7 +30,7 @@ export function bindCatalog(form,project,active,{image=false,existing}={}) {
   const canList=()=>!!readKey() && !!base.value.trim() && base.validity.valid;
   if (existing) {
     key.required=false;
-    key.placeholder='已设置，留空沿用本次密钥';
+    key.placeholder='已设置，留空沿用原密钥';
     refresh.disabled=!canList();
   }
   function toggleManual() {
@@ -77,11 +77,11 @@ export function bindCatalog(form,project,active,{image=false,existing}={}) {
   menu.onchange=()=>{toggleManual(); if(!manual.hidden)manual.focus();};
   refresh.onclick=discover;
   base.oninput=()=>{
-    if (image) {
+    if (image || existing) {
       existing=null;
       key.required=true;
       key.value='';
-      key.placeholder='仅在当前项目标签页中使用';
+      key.placeholder='当前窗口内跨项目使用';
     }
     clearModels();
     manual.value='';
