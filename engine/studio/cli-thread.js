@@ -14,7 +14,7 @@ export function chatOnly(input){
 }
 
 export function threadItems(){
-  if(!isCli(S.provider))return [];
+  if(!isCli(S.provider)&&S.provider!=='agy')return [];
   return history.filter(t=>t.project===S.projectId && t.provider===S.provider);
 }
 export function beginTurn(input,chat){
@@ -29,7 +29,7 @@ export function beginTurn(input,chat){
   };
 }
 export function turnMarkup(turn){
-  const name=cliProviders[turn.provider].name;
+  const name=turn.provider==='agy'?'Antigravity CLI':cliProviders[turn.provider].name;
   return '<article class="cli-turn '+turn.phase+'"><div class="cli-question" data-user>'+esc(turn.input)+'</div>'+
     '<div class="cli-author"><span>'+esc(name)+'</span><time>'+esc(relTime(new Date(turn.t).toISOString()))+'</time></div>'+
     '<div class="cli-reply" role="status"'+(turn.phase==='answer'?' data-user':'')+'>'+esc(turn.reply)+'</div></article>';

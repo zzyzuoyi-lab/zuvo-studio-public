@@ -18,7 +18,7 @@ async function change(project, action, selection) {
   const before = S.connection, provider=S.provider;
   try {
     const state = await api('/projects/' + encodeURIComponent(project) + '/' + provider + '-session', {
-      method: 'POST', body: JSON.stringify({ action, selection }),
+      method: 'POST', headers:{'x-zppt-client':'studio'}, body: JSON.stringify({ action, selection }),
     });
     if (S.projectId !== project) return false;
     if (S.sessions[provider] === before) S.sessions[provider] = state; // Prefer newer SSE events.
@@ -57,7 +57,7 @@ export function renderModels() {
   }
   if (panel.dataset.project !== S.projectId) panel.open = false;
   panel.dataset.project = S.projectId;
-  const pending = S.modelUpdate?.project === S.projectId;
+  const pending = S.modelUpdate?.project === S.projectId || (S.provider==='agy' && S.connection.phase==='working');
   const manual = data.selection.mode === 'manual';
   const mode = manual ? '手动指定' : '跟随默认';
   $('#cxMode').textContent = (S.connection.phase === 'working' ? '新任务 · ' : '') + mode;
@@ -67,14 +67,14 @@ export function renderModels() {
   const { items, selection, defaults, status, reset } = data;
   const loading = status === 'loading';
   const dsh = S.provider==='dsh';
-  const current = items.find(m => m.model === (selection.model || (dsh && defaults?.model)));
+  const current = items.find(m => m.model === (selection.model || ((dsh || S.provider==='agy') && defaults?.model)));
   const model = $('#cxModel'), effort = $('#cxEffort'), refresh = $('#cxRefresh');
   const choice = $('#cxChoice');
   choice.textContent = loading ? '正在读取模型…' : notices[status] ? '无法读取模型信息'
-    : pair(manual ? selection : defaults) || '配置未由协议确认';
+    : (S.provider==='agy' && current ? [current.name,manual?selection.effort:defaults.effort].filter(Boolean).join(' · '):pair(manual ? selection : defaults)) || '配置未由协议确认';
   choice.title = choice.textContent;
   panel.classList.toggle('has-notice', !!notices[status] || !!reset);
-  model.replaceChildren(new Option(S.provider==='dsh'?'桌面账号默认模型':'跟随 Codex 默认配置', ''));
+  model.replaceChildren(new Option(S.provider==='agy'?'跟随 Antigravity 默认配置':S.provider==='dsh'?'桌面账号默认模型':'跟随 Codex 默认配置', ''));
   const groups=new Map();
   for (const item of items) {
     if(dsh && item.provider){
@@ -115,11 +115,11 @@ export function renderModels() {
 }
 
 export function modelTrace(job, open) {
-  const trace = job.dsh_model || job.codex_model;
-  if (!trace?.requested || (job.claimed_by && job.claimed_by !== (job.dsh_model?'deepseek-harness':'codex'))) return '';
+  const trace = job.claimed_by==='antigravity'?job.agy_model:job.dsh_model || job.codex_model || job.agy_model;
+  if (!trace?.requested || (job.claimed_by && job.claimed_by !== (trace===job.agy_model?'antigravity':job.dsh_model?'deepseek-harness':'codex'))) return '';
   const { requested, configured, actual } = trace;
   const manual = requested.mode === 'manual';
-  const request = manual ? '手动指定 · ' + pair(requested) : job.dsh_model ? '跟随 DeepSeek 默认配置' : '跟随 Codex 默认配置';
+  const request = manual ? '手动指定 · ' + pair(requested) : trace===job.agy_model?'跟随 Antigravity 默认配置':job.dsh_model ? '跟随 DeepSeek 默认配置' : '跟随 Codex 默认配置';
   const route = actual?.model ? '协议重定向至 ' + actual.model : '实际模型未由协议确认';
   return `<details class="cx-trace" ${open ? 'open' : ''}>
     <summary>模型记录 · ${esc(manual ? pair(requested) : '跟随默认')}</summary>

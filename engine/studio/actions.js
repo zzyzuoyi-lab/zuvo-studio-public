@@ -6,6 +6,7 @@ import { confirmPage, propose } from './review.js';
 import {cliLabel} from './connectors.js';
 import { cliProviders, isCli, usesReview } from './cli.js';
 import { taskImages } from './image-generation.js';
+import { chatOnly, beginTurn } from './cli-thread.js';
 import { S, esc, openSheet, TOKEN, api, view, curSlide, slideIndex, invalidate, toast, uid, clamp } from './core.js';
 
 const store = () => S.store;
@@ -166,9 +167,11 @@ export const redo = () => history('redo');
 // ---------------------------------------------------------------- agent
 // The built-in picker can also target one-shot proposals. External fixed
 // routes always stay with the server's named agent.
-export const directTarget = id => ['codex','deepseek-harness','api-agent'].includes(id) || isCli(id);
+export const directTarget = id => ['codex','deepseek-harness','antigravity','api-agent'].includes(id) || isCli(id);
 export function fixedTarget() {
   const id = S.studio?.target_agent_id;
+  if (S.provider==='agy' && S.sessions.agy && ['codex','deepseek-harness'].includes(id))
+    return {id:'antigravity',name:'Antigravity'};
   if (isCli(S.provider) && S.sessions[S.provider] && ['codex','deepseek-harness'].includes(id))
     return {id:S.provider,name:cliProviders[S.provider].name};
   if (S.provider === 'api' && S.sessions.api && ['codex','deepseek-harness'].includes(id)) return {id:'api-agent',name:'API'};
@@ -208,7 +211,17 @@ export function targetStatus() {
     if (listening || phase === 'ready') return status('listening', '已连接', listening ? outdated : '');
     if (phase === 'connecting') return status('connecting', '连接中');
     if (phase === 'error') {
-      const messages = S.provider==='dsh' ? {
+      const messages = S.provider==='agy' ? {
+        missing:'未找到 agy，请安装 Google Antigravity CLI 或指定路径。',
+        invalid_path:'请选择工作区以外的官方 agy 程序。',
+        version:'请更新 Antigravity CLI 至支持 ACP 和 HTTP 工具的版本。',
+        login:'请通过 Google 登录 Antigravity CLI，完成后回到 Studio。',
+        account:'该会话没有可用的 Gemini 模型，请检查 Antigravity 账号。',
+        timeout:'Antigravity 连接或请求超时。请检查网络后重试。',
+        network:'无法连接 Google 服务，请检查网络或代理。',
+        quota:'Antigravity 额度不足，请在额度恢复后重试。',
+        unavailable:'Antigravity CLI 已断开，请重试。'
+      } : S.provider==='dsh' ? {
         missing:'未找到 DeepSeek Harness，请安装桌面版或 DSH CLI 后重试。',
         login:'请在 DeepSeek Harness 登录或检查模型权限和余额。',
         account:'未能确认桌面账号模型。请检查 DeepSeek Harness 登录状态和网络后重连，不会改用 API Key。',
@@ -284,7 +297,7 @@ export async function sendInstruction(text, { steer = false, attachments = [], r
   if (S.modelUpdate?.project === project && !(await S.modelUpdate.done)) return false;
   // The first brief on a new deck can arrive before the inherited
   // connection is ready. Never drop its image permission or change routes.
-  if (images && !command && !usesReview(provider) && S.connection?.phase==='connecting') {
+  if ((images || provider==='agy') && !command && !usesReview(provider) && S.connection?.phase==='connecting') {
     const end=Date.now()+65000, stream=S.es;
     while (S.connection?.phase==='connecting' && Date.now()<end) {
       if (session!==store() || provider!==S.provider || S.es!==stream || images!==taskImages(reference,sc)) return false;
@@ -314,6 +327,15 @@ export async function sendInstruction(text, { steer = false, attachments = [], r
         if (command.action === 'play') document.getElementById('presentBtn').click();
       }
     });
+  }
+  if (provider==='agy' && !steer && !reference && !attachments.length && chatOnly(text)) {
+    const show=beginTurn(text,true);
+    try {
+      const res=await api('/projects/'+encodeURIComponent(project)+'/agy-session',{method:'POST',headers:{'x-zppt-client':'studio'},
+        body:JSON.stringify({action:'chat',chat:text})});
+      show('answer',res.reply);
+      return true;
+    }catch(e){show('failure',e.message);return false;}
   }
   if (usesReview(provider)) {
     if (steer) {toast('提案模式暂不支持插话。',{kind:'err'});return false;}

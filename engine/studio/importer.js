@@ -176,7 +176,7 @@ export function importHtmlSheet(file){
     <p class="dim imp-foot">原文件保留。静态页面会转换成可编辑的文字、图形、表格和内嵌图片。脚本、外部资源和网页特效会跳过。建议使用单文件 HTML。</p>
     <label class="imp-mode"><input type="checkbox" id="htmlAgent"><span><b>导入后交给 Agent 优化</b><span class="dim">将转换后的整份文稿发给所选 Agent，检查版式与 PPTX 兼容性。也可以先导入，连接后再发送。</span></span></label>
     <div class="np-assistant" id="htmlRouting" hidden><label for="htmlProvider">项目助手</label>
-      <select id="htmlProvider"><option value="codex">Codex</option><option value="dsh">DeepSeek Harness</option><option value="api">API Key</option>${cliOptions}</select></div>
+      <select id="htmlProvider"><option value="codex">Codex</option><option value="dsh">DeepSeek Harness</option><option value="api">API Key</option>${cliOptions}<option value="agy">Antigravity CLI · Gemini</option></select></div>
     <p class="field-err" role="status" id="htmlStatus"></p>
     <div class="sheet-acts"><button type="button" class="btn" data-close>取消</button><button type="button" class="btn primary" id="htmlGo">导入为新项目</button></div>`,{onEscape:()=>busy});
   const go=$('#htmlGo',host),status=$('#htmlStatus',host);
