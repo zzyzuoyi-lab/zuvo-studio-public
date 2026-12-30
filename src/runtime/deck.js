@@ -1173,6 +1173,7 @@ export function validateDeck(deck, { assetExists, workspaceFonts } = {}) {
     seen.add(slide.id);
     if (!slide.elements.length) push('warning', 'EMPTY_SLIDE', slide, null, 'slide has no elements');
     const keys = new Map();
+    const inkBounds=new Map();
     for (const el of slide.elements) if (el.morph) { if (keys.has(el.morph)) push('error', 'DUPLICATE_MORPH', slide, el, `morph key "${el.morph}" is used by ${keys.get(el.morph)} and ${el.id} on one slide`); else keys.set(el.morph, el.id); }
     if (slide.background?.image?.startsWith('assets/') && assetExists && !assetExists(slide.background.image)) push('error', 'MISSING_ASSET', slide, null, `background ${slide.background.image} not found`);
     // 重复直到幻灯片末尾 never ends in PowerPoint: an 'after' effect behind it in the same click group never starts
@@ -1200,10 +1201,14 @@ export function validateDeck(deck, { assetExists, workspaceFonts } = {}) {
           const {dx,dy}=moveOffset(m);
           return covers(dx,dy);
         });
-        if(!pan)push('warning', 'OUT_OF_BOUNDS', slide, el, `${el.id} extends beyond the slide (${el.x},${el.y},${el.w}x${el.h})`);
+        const bleed=el.type==='image'&&!el.clip&&!el.rot&&!el.rot3d&&
+          (el.fit==='cover'||el.fit==='stretch')&&covers(0,0)&&
+          el.w<=SLIDE_W*1.25&&el.h<=SLIDE_H*1.25&&!motionList(el).some(m=>m.effect==='move');
+        if(!pan&&!bleed)push('warning', 'OUT_OF_BOUNDS', slide, el, `${el.id} extends beyond the slide (${el.x},${el.y},${el.w}x${el.h})`);
       }
-      if ((el.type === 'text' || el.type === 'shape') && el.text) {
-        const { need, minSize, longest, tooWide } = textLayout(el, deck.theme, workspaceFonts);
+      if ((el.type === 'text' || el.type === 'shape') && el.text && el.opacity!==0) {
+        const { need, minSize, longest, tooWide, ink } = textLayout(el, deck.theme, workspaceFonts);
+        if(ink&&!titleLayout(el))inkBounds.set(el,ink);
         const room = el.vertical ? el.w : el.h;
         if (!titleLayout(el) && (tooWide || need > room * 1.08)) push('warning', 'TEXT_OVERFLOW', slide, el, tooWide ?
           `${el.id}: at least one glyph exceeds the available ${el.vertical ? 'height' : 'width'}` :
@@ -1255,10 +1260,13 @@ export function validateDeck(deck, { assetExists, workspaceFonts } = {}) {
     // H3: text boxes that overlap each other. Boxes parked wholly off the slide (平滑 staging: the next
     // item waits below the page, the last one leaves above it) cannot be seen, so they never collide.
     const onSlide = (e) => e.x < SLIDE_W && e.x + e.w > 0 && e.y < SLIDE_H && e.y + e.h > 0;
-    const texts = slide.elements.filter((e) => (e.type === 'text' || e.type === 'shape') && e.text?.trim() && onSlide(e));
+    const texts = slide.elements.filter((e) => (e.type === 'text' || e.type === 'shape') && e.text?.trim() &&
+      e.opacity!==0 && (e.textFill!=='none'||e.textOutline) && onSlide(e));
     for (let a = 0; a < texts.length; a++) for (let b = a + 1; b < texts.length; b++) {
       const A = texts[a], B = texts[b];
       if(A.group===B.group&&(backing(A)||backing(B)))continue;
+      const u=inkBounds.get(A)||A,v=inkBounds.get(B)||B;
+      if(u.x+u.w<=v.x||v.x+v.w<=u.x||u.y+u.h<=v.y||v.y+v.h<=u.y)continue;
       const ix = Math.min(A.x + A.w, B.x + B.w) - Math.max(A.x, B.x);
       const iy = Math.min(A.y + A.h, B.y + B.h) - Math.max(A.y, B.y);
       if (ix <= 0 || iy <= 0) continue;

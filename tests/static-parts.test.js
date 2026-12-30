@@ -8,13 +8,46 @@ import {startServer} from '../src/server.js';
 import {newDeck,applyBatch,validateDeck} from '../src/runtime/deck.js';
 import {imageFiles,mediaLayers} from '../studio/static-parts/media.js';
 import {observations} from '../studio/static-parts/notes.js';
-import {mixture,recordComponents} from '../src/runtime/component-evidence.js';
+import {componentPolicy,mixture,recordComponents} from '../src/runtime/component-evidence.js';
 import {parts,buildPart} from '../studio/static-parts/kit.js';
 import {assemble,exhibit,sets} from '../studio/static-parts/sets.js';
 import {nativePart,bindingsFor} from '../src/components/parts.js';
 import {launchBrowser} from './helpers/browser.js';
 
 const actor={kind:'agent',id:'component-test'},human={kind:'human',id:'studio'};
+test('poster and photo briefs declare their exemption before drafting and keep it through the job check',async t=>{
+ for(const intent of ['制作一份纯画报','做杭州西湖摄影集','布展艺术海报','An art poster','photo album'])
+   assert.equal(componentPolicy(intent).required,false,intent);
+ for(const intent of ['不要摄影集','非艺术海报','用摄影集风格做商业计划书','普通研究汇报'])
+   assert.equal(componentPolicy(intent).required,true,intent);
+ const {api:c}=await fixture(t);
+ const job=await c.createJob('book',{instruction:'静态摄影集，展示杭州四季',scope_kind:'deck'});
+ const first=await c.next('book',actor.id,actor.id,1);
+ assert.match(first.context.creation.components,/免除/);
+ const recipes=(await c.loadRecipes(['base.layered-page-foundation'],actor)).recipes.map(({id,load_token})=>({id,load_token}));
+ const plan=await c.designPlan('book',{actor,job_id:job.id,task:'new_deck',static:true,recipes});
+ assert.equal(plan.component_policy.required,false);
+ assert.match(plan.stage_rule,/fontFace/);
+ await c.apply('book',{actor,job_id:job.id,ops:[{op:'add_slide',slide_id:'lake'}]});
+ const report=await c.validate('book');
+ assert.ok(report.component_review.find(p=>p.plan_id===plan.plan_id)?.exempt);
+ assert.ok(!report.issues.some(i=>i.code==='COMPONENT_COMBINATION_REQUIRED'));
+ assert.ok(report.issues.length>0,'an empty page must not bypass other checks');
+});
+
+test('only real visible, distinct custom groups created by the active plan count',()=>{
+ const elements=[
+   {id:'panel',group:'caption',type:'shape',shape:'rect',fill:'123456',x:20,y:20,w:220,h:100},
+   {id:'title',group:'caption',type:'text',text:'标题',x:40,y:50,w:100,h:40},
+   {id:'art',group:'photo',type:'image',src:'assets/example.jpg',x:450,y:20,w:300,h:240},
+   {id:'label',group:'photo',type:'text',text:'配图',x:450,y:270,w:100,h:40}
+ ];
+ const events=elements.map(e=>({op:'add_element',element_id:e.id,revision:2}));
+ const report=revisions=>mixture({slides:[{id:'one',elements}]},{revisions},events);
+ assert.equal(report([1]).ready,false);
+ assert.equal(report([2]).ready,true);
+ elements[3].opacity=0;assert.equal(report([2]).ready,false);
+});
 async function fixture(t){
  const home=fs.mkdtempSync(path.join(os.tmpdir(),'static-test-'));
  const srv=await startServer({home,port:0,writeInfo:false});

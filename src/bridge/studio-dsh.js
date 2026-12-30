@@ -288,7 +288,7 @@ class Session {
       const images=jobImages(p,job,this.session);
       if(images)context.image_generation={model:images.model};
       const data={project:p.id,job_id:job.id,instruction:job.instruction,scope:job.scope,base_revision:job.base_revision,attachments:job.attachments,context};
-      const reply=await this.rpc.prompt(prompt+(pitch?'\n'+pitchInstructions:'')+'\n'+this.agent.toolHint+' Use them to perform the edit and check zppt_live_status before finishing. Never change a different project or use other tools.\n'+JSON.stringify(data));
+      const reply=await this.rpc.prompt(prompt+(pitch?'\n'+pitchInstructions:'')+'\n'+this.agent.toolHint+' Use them to perform the edit and check zppt_live_status before finishing. Read component_policy and stage_rule before designing. Inspect slides with zppt_render_slide. If a retry fails, report the exact error. Never use Computer Use to work around a failed review. Never change a different project or use other tools.\n'+JSON.stringify(data));
       if(!a.cancelled&&owns(this,job)){
         const ok=reply.stopReason==='end_turn';
         const noReply=this.metrics && !job.revisions?.length && !a.final.trim() && !this.metrics.tools;

@@ -61,7 +61,7 @@ const wrap = (fn) => async (args) => {
 };
 
 const server = new McpServer({ name: 'zuoyi-ppt', version: PACKAGE_VERSION }, {
-  instructions: 'zuoyi-ppt: a live, shared slide deck. Build one slide at a time. Announce a stage, then await one zppt_apply_ops per meaningful visual phase. Do not issue concurrent edits; inspect render and job_status before continuing. '
+  instructions: 'zuoyi-ppt: a live, shared slide deck. Read component_policy at planning. Build one slide at a time, except for uniform fontFace-only changes. Announce a stage, then await one zppt_apply_ops per meaningful visual phase. Do not issue concurrent edits. Inspect render and job_status before continuing. '
     + 'For data charts, call zppt_chart_design with real values first. Use the returned editable chart and review guidance via zppt_apply_ops. '
     + 'During an active listening request, retry timeout:true and resume after every terminal job receipt until explicitly stopped. Keep one wait per session. When idle, call zppt_wait_for_instruction to receive selection-bound requests from the Studio; apply them with the given job_id, then zppt_update_job(status=completed). '
     + (connection?'':'For direct NEW decks, call zppt_creation_questions first and wait for the user in the Agent chat. Pass those answers as brief to zppt_design_plan. Skip this for all Studio job_id requests and edits. ')
@@ -178,7 +178,7 @@ server.registerTool('zppt_chart_design', {
 }));
 
 server.registerTool('zppt_list_components', {
-  description: 'List editable built-ins including part-* static motifs. Combine at least two different kinds on one page of each new deck via zppt_add_component. Each component turns content into editable elements with stable ids (<id>_<role><n>), a shared group (select/move/scope as one) and choreographed motion. Read the zuoyi-ppt skill references/components.md to choose one.',
+  description: 'List editable built-ins including part-* static motifs. Read component_policy in the design plan for photo and poster exemptions and custom groups. Each component turns content into editable elements with stable ids (<id>_<role><n>), a shared group and choreographed motion. Read the zuoyi-ppt skill references/components.md to choose one.',
   inputSchema: {query:z.string().max(90).optional().describe('Filter by keyword, page code or a specific kind. Use a precise kind for full slots and composition members.')},
 }, wrap(async ({query=''}) => {
  const r=await api().components(),key=query.trim().toLowerCase();
@@ -192,7 +192,7 @@ server.registerTool('zppt_list_components', {
 }));
 
 server.registerTool('zppt_add_component', {
-  description: 'Build a component with verified catalog origin. New decks require two distinct kinds visible on the same slide. Small part-* overlays support data.x/y/w, title, ink, accent and preserve the background by default. kind and data slots: see zppt_list_components. id = short instance id, e.g. "p3_kpi" '
+  description: 'Build a component with verified catalog origin. For new decks follow the plan component_policy. Small part-* overlays support data.x/y/w, title, ink, accent and preserve the background by default. kind and data slots: see zppt_list_components. id = short instance id, e.g. "p3_kpi" '
     + '(elements become p3_kpi_title, p3_kpi_kpi_value1 …). Omit direction to follow the deck, or choose a direction id from the component catalog. add_slide:true creates the slide first. '
     + 'Sets the slide background from the direction unless background:false. Use as one stage, await the receipt before editing its ids. Do not bundle unrelated content.',
   inputSchema: {
@@ -453,7 +453,7 @@ server.registerTool('zppt_visual_review', {
 server.registerTool('zppt_validate', { description: 'Check layout and active Studio draft requirements. Fix creation[].issues before completing. For an interactive opening, inspect cover warnings even if ok is true. Check the thumbnail and exercise the controls in a real show when available.', inputSchema: { project } }, wrap(async ({ project: p }) => ok(await api().validate(p))));
 
 server.registerTool('zppt_render_slide', {
-  description: 'Render a slide as PNG with a separate browser. On failure read the stage and message, correct the cause and retry the affected slide. Do not claim a visual review from structural validation alone.',
+  description: 'Render a slide as PNG in isolation. A stalled rendering process is retried automatically. If it fails, report the failed step and only retry the affected page after correcting the cause. Do not operate the user desktop or claim a visual review from structural validation alone.',
   inputSchema: { project, slide_id: z.string() },
 }, wrap(async ({ project: p, slide_id }) => {
   const png = await api().render(p, slide_id);

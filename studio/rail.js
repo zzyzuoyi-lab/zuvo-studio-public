@@ -7,7 +7,7 @@ import * as A from './actions.js';
 
 const list = $('#railList');
 const thumbs = new Map(); // slide id -> thumbnail and its last painted snapshot
-let lastActive = null, dragging = false;
+let lastActive = null, lastProject = null, dragging = false;
 function drawThumb(t){
   if(!t.slide || (t.painted===t.slide && t.paintedTheme===t.theme && t.project===S.projectId))return;
   reconcile(t.stage,t.slide,t.theme,t.cache,{assetUrl});
@@ -28,7 +28,12 @@ const watch=typeof IntersectionObserver==='undefined'?null:new IntersectionObser
 
 onRender('rail', renderRail);
 function renderRail() {
-  const v = view(); if (!v) return;
+  const v = view();
+  if(lastProject!==S.projectId||!v){
+    watch?.disconnect();thumbs.clear();list.replaceChildren();
+    lastActive=null;lastProject=S.projectId;dragging=false;
+  }
+  if(!v){$('#railCount').textContent='';return;}
   const working = new Map();
   for (const j of A.activeJobs()) {
     const st = j.status === 'queued' ? 'queued' : 'live';
@@ -47,6 +52,11 @@ function renderRail() {
     prev = t.node;
     if(t.index!==i){t.node.querySelector('.num').textContent=i+1;t.index=i;}
     t.node.classList.toggle('active', s.id === S.slideId);
+    const frame=t.node.querySelector('.frame');
+    frame.tabIndex=s.id===S.slideId||(!S.slideId&&i===0)?0:-1;
+    frame.setAttribute('aria-current',String(s.id===S.slideId));
+    const title=s.title||s.elements.find(e=>e.textRole==='heading')?.text;
+    frame.setAttribute('aria-label','第 '+(i+1)+' 页'+(title?'，'+String(title).slice(0,64):''));
     const status=working.get(s.id)||'';
     if(t.node.dataset.agent!==status)t.node.dataset.agent=status;
     t.node.classList.toggle('in-scope', picked.has(s.id));
@@ -64,10 +74,20 @@ function renderRail() {
 function makeThumb(id) {
   const node = document.createElement('div');
   node.className = 'thumb'; node.dataset.id = id; node.tabIndex = -1;
-  node.innerHTML = `<span class="num"></span><div class="frame"><div class="mini"></div><i class="agent-mark"></i></div>
+  node.innerHTML = `<span class="num"></span><div class="frame" role="button"><div class="mini" inert></div><i class="agent-mark"></i></div>
     <div class="thumb-acts"><button class="ta" data-a="dup" title="复制这一页">${I.copy}</button><button class="ta" data-a="del" title="删除这一页">${I.trash}</button></div>`;
   const t = { node, stage: node.querySelector('.mini'), cache: newCache(), visible:false };
   thumbs.set(id, t);watch?.observe(node);
+  const frame=node.querySelector('.frame');
+  frame.onclick=e=>{if(e.detail===0)A.gotoSlide(id);};
+  frame.onkeydown=e=>{
+    const key=e.key;
+    if(e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||!['Enter',' ','ArrowUp','ArrowDown','Home','End'].includes(key))return;
+    e.preventDefault();e.stopPropagation();
+    const next=key==='Home'?list.firstElementChild:key==='End'?list.lastElementChild:
+      key==='ArrowUp'?node.previousElementSibling:key==='ArrowDown'?node.nextElementSibling:node;
+    if(next){A.gotoSlide(next.dataset.id);next.querySelector('.frame').focus();}
+  };
   node.querySelector('[data-a="dup"]').onclick = (e) => { e.stopPropagation(); A.duplicateSlide(id); };
   node.querySelector('[data-a="del"]').onclick = (e) => { e.stopPropagation(); A.deleteSlide(id); };
   node.addEventListener('pointerdown', (e) => { if (e.button === 0 && !e.target.closest('.ta')) startDrag(e, id); });

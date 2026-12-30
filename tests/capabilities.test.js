@@ -337,7 +337,9 @@ test('capabilities: T031 rules — at most three typefaces per deck, paragraphs 
 
 test('capabilities: text parked wholly off the slide (平滑 staging) is not a TEXT_OVERLAP', () => {
   const ops = [{ op: 'add_slide', slide_id: 's' }];
-  const t = (id, y) => ({ op: 'add_element', slide_id: 's', element: { id, type: 'text', text: '下一段', x: 150, y, w: 380, h: 64 } });
+  // At the default 18 px, two labels 24 px apart can have disjoint glyphs.
+  // Use real overlapping ink both on and off the slide to test staging.
+  const t = (id, y) => ({ op: 'add_element', slide_id: 's', element: { id, type: 'text', text: '下一段', fontSize:32, x: 150, y, w: 380, h: 64 } });
   ops.push(t('on1', 236), t('on2', 260), t('below1', 760), t('below2', 770), t('above1', -300), t('above2', -290));
   const codes = validateDeck(applyBatch(newDeck({ id: 'stage' }), { actor: agent, ops }).deck).issues.filter((i) => i.code === 'TEXT_OVERLAP').map((i) => i.element_id);
   assert.deepEqual(codes, ['on1']);

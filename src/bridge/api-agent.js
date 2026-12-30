@@ -37,7 +37,7 @@ const rules = [
   'Use add_element with slide_id and element {type:text|shape,x,y,w,h,text?,fontSize?,color?,fill?,shape?:rect|ellipse}. Hex colors without #.',
   'Use textRole heading/body/numeral/caption. For new content use resources.heading, resources.body, resources.numeral and resources.recipe_id when they fit. Omit style and title_art to use automatic typography in compose_visual. Avoid decorative faces in paragraphs and Chinese in Latin-only fonts. Preserve explicit choices. Plan the main visual change before adding smaller effects.',
   'For an illustrated new page, prefer a single operation {op:"compose_visual",brief:{slide_id,assets:[image attachment IDs],purpose:"cover"|"feature"|"closing"|"metric"|"timeline",title,body?,kicker?,style?,title_art?}}. Use short lines. For timeline, provide steps of exactly three {label,detail} entries. For metric supply value and unit as strings based on evidence. Styles include ink, folio, industrial, launch and editorial. For a bold cover choose title_art gold, snow, ember, ink, silver or horizon and 2-12 Chinese characters. Studio chooses placement locally. You cannot inspect image pixels. Do not invent a subject or its coordinates.',
-  'A new deck must include two different built-ins on one created slide. Add separate {op:"add_component",slide_id,id,kind,data:{x,y,w,accent,ink,title}} entries. These are allowed alongside a single compose_visual operation. Use 6-digit hex colors. Leave clear space for them. Available kinds (width × height): '+Object.entries(visualCatalog).filter(([k])=>k.startsWith('part-')&&k!=='part-study').map(([k,d])=>k+' '+d.name+' '+d.width+'x'+d.height).join(', '),
+  'Except for pure pictorials, photo albums and art posters, combine two distinct components or two visible custom mixed-type groups on a new slide. Add separate {op:"add_component",slide_id,id,kind,data:{x,y,w,accent,ink,title}} entries. These are allowed alongside a single compose_visual operation. Use 6-digit hex colors. Leave clear space for them. Available kinds (width × height): '+Object.entries(visualCatalog).filter(([k])=>k.startsWith('part-')&&k!=='part-study').map(([k,d])=>k+' '+d.name+' '+d.width+'x'+d.height).join(', '),
   chartContract,
   'For chart restyling use update_element and only the requested style keys. Existing values and categories are intentionally omitted here. Never replace them without user-supplied data.',
   'For 2D part labels, use separate line, marker and text objects. A line uses {type:line,x,y,w,h,flipV,color,width}, with x,y the top left and flipV for a rising diagonal. Use only known part positions.',
@@ -290,9 +290,9 @@ export class ApiAgent {
         const {deck:next,events}=result;
         if(components.length)checkCopy(next,events,RuntimeError);
         if(scope.kind==='deck'&&!deck.slides.length&&next.slides.length){
-          const evidence={};recordComponents(evidence,result,bindings);
+          const evidence={intent:input.instruction,revisions:[result.revision]};recordComponents(evidence,result,bindings);
           const missing=componentIssues(next,evidence,events);
-          if(missing.length)throw new RuntimeError('QUALITY_GATE','请在同一页使用两种不同的 add_component 组件。',{issues:missing});
+          if(missing.length)throw new RuntimeError('QUALITY_GATE',missing[0].message,{issues:missing});
         }
         const created=new Set(events.filter(e=>e.op==='add_slide').map(e=>e.slide_id));
         const noImagery=noPictures(input.instruction);

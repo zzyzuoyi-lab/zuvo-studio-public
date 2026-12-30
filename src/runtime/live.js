@@ -2,23 +2,34 @@
 // event of a commit can be acknowledged. ACKs never add events or revisions.
 import { RuntimeError } from './deck.js';
 
+// A font migration is a single reversible operation. Keep all normal plan,
+// lock, revision, job scope and copy checks in Project.apply.
+function sameFontChange(ops) {
+  const font=ops[0]?.props?.fontFace;
+  if(font!==null && (typeof font!=='string'||!font.trim()))return false;
+  return ops.every(op=>op.op==='update_element'&&op.z===undefined&&
+    op.props?.fontFace===font&&Object.keys(op.props).length===1);
+}
+
 export function describeStage(batch, result) {
   if (batch.stage === undefined) return null;
   const name = batch.stage;
   if (typeof name !== 'string' || !name.trim() || name.length > 100) throw new RuntimeError('INVALID', 'stage must be 1–100 characters');
   const ids = new Set(result.events.map(e => e.slide_id).filter(Boolean));
-  if (ids.size > 1) throw new RuntimeError('STAGE_SCOPE', 'Split visual work into one slide per stage');
+  if (ids.size>1&&!sameFontChange(batch.ops))throw new RuntimeError('STAGE_SCOPE',
+    '跨页批量操作仅允许统一设置或清除 fontFace。文字、位置及版式修改请按页分批提交。',{slide_ids:[...ids]});
   if (!batch.job_id && batch.base_revision == null && batch.ops.some(op =>
     ['update_element','delete_element','set_slide','delete_slide','move_slide'].includes(op.op))) {
     throw new RuntimeError('INVALID_BATCH', 'Read the project and pass base_revision when editing an existing slide outside a job');
   }
   const last = result.events.at(-1);
   if (!last) throw new RuntimeError('INVALID_BATCH', 'A stage needs at least one change');
-  const slide = [...ids][0];
+  const slide = ids.size===1 ? [...ids][0] : null;
   return {
     name: name.trim(), state: 'committed', revision: result.revision, seq: last.seq,
     job_id: batch.job_id || null, agent_id: batch.actor.id,
     slide_id: result.deck.slides.some(s => s.id === slide) ? slide : null,
+    ...(ids.size>1?{slide_ids:[...ids],batch_kind:'fontFace'}:{}),
     element_ids: [...new Set(result.events.map(e => e.element_id).filter(Boolean))],
     motion: batch.ops.some(op => !!(op.element?.motion || op.props?.motion || op.transition || op.props?.transition)),
   };

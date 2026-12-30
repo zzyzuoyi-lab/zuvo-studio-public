@@ -90,6 +90,18 @@ test('unknown fields and bad values are rejected (no smuggled markup)', () => {
   assert.throws(() => applyBatch(d, { actor: agent, ops: [{ op: 'add_element', slide_id: 's1', element: { id: 'title', type: 'text', x: 0, y: 0, w: 1, h: 1 } }] }), (e) => e.code === 'DUPLICATE_ID');
 });
 
+test('ignore empty transparent margins and full-bleed photos but retain overlapping copy and real text clipping',()=>{
+ const d=base(), slide=d.slides[0];
+ const label={type:'text',x:20,y:60,w:640,h:70,padding:0,fontSize:42,align:'left',text:'标题'};
+ slide.elements=[{...label,id:'l'},{...label,id:'r',align:'right',text:'图注'},
+    {...label,id:'hidden',opacity:0},{id:'photo',type:'image',x:-10,y:-8,w:1300,h:736,fit:'cover'},
+    {...label,id:'display',x:25,y:240,w:450,h:70,fontFace:'Missing Decorative Typeface',fontSize:68,valign:'middle',text:'ART'}];
+ const warnings=()=>validateDeck(d).issues.filter(i=>['TEXT_OVERLAP','OUT_OF_BOUNDS','TEXT_OVERFLOW'].includes(i.code));
+ assert.deepEqual(warnings(),[]);
+ slide.elements[1].align='left';slide.elements[3].x=50;slide.elements[4].h=35;
+ for(const code of ['TEXT_OVERLAP','OUT_OF_BOUNDS','TEXT_OVERFLOW'])assert.ok(warnings().some(i=>i.code===code),code);
+});
+
 test('validateDeck flags overflow and out-of-bounds', () => {
   const d = applyBatch(base(), { actor: agent, ops: [
     { op: 'update_element', element_id: 'title', props: { text: '很长的标题'.repeat(20), fontSize: 40 } },

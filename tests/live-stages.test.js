@@ -29,6 +29,28 @@ async function setup(t) {
   return { c, job, write, p: srv.store.get('live') };
 }
 
+test('one undoable font migration spans slides without acknowledging a single-slide canvas',async t=>{
+  const {c,p,job}=await setup(t);
+  await c.cancelJob('live',job.id);
+  const loaded=await c.loadRecipes(['base.layered-page-foundation'],agent);
+  const {plan_id}=await c.designPlan('live',{actor:agent,task:'visual_polish',static:true,
+    recipes:loaded.recipes.map(({id,load_token})=>({id,load_token}))});
+  const base=p.deck.revision;
+  const ops=['title','unrelated'].map(element_id=>({op:'update_element',element_id,props:{fontFace:'Arial'}}));
+  const send=changes=>c.apply('live',{actor:agent,plan_id,stage:'全稿字体',base_revision:base,ops:changes});
+  for(const extra of [{props:{text:'different'}},{props:{fontFace:'Courier New'}},{z:0}]){
+    await assert.rejects(send([ops[0],{...ops[1],...extra}]),code('STAGE_SCOPE'));
+    assert.equal(p.deck.revision,base);
+  }
+  const receipt=await send(ops);
+  assert.equal(receipt.revision,base+1);
+  assert.equal(receipt.stage.slide_id,null);
+  assert.deepEqual(receipt.stage.slide_ids,['s','other']);
+  assert.ok(p.deck.slides.every(s=>s.elements[0].fontFace==='Arial'));
+  await c.undo('live',human);
+  assert.ok(p.deck.slides.every(s=>s.elements[0].fontFace!=='Arial'));
+});
+
 test('one exact visible subscriber is sufficient, other tabs and revisions cannot acknowledge', async () => {
   const live = new LiveCanvas();
   const a = live.connect('studio-a'), b = live.connect('studio-b');
