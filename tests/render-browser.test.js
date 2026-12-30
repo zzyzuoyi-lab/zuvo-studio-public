@@ -12,7 +12,7 @@ import {startServer} from '../src/server.js';
 import {encodePng} from '../src/components/png.js';
 import {comparePng} from '../src/export/compare-png.js';
 import {captureBrowser,settlePage,withPage} from '../src/render/print-browser.js';
-import {findChrome} from '../src/render/screenshot.js';
+import {findChrome,screenshotSlide} from '../src/render/screenshot.js';
 import {launchBrowser} from './helpers/browser.js';
 
 const chrome=findChrome();
@@ -40,6 +40,30 @@ test('browser launch errors omit paths and pre-cancelled jobs do not launch',asy
   await assert.rejects(withPage({...options,signal:AbortSignal.abort()},()=>assert.fail()),{code:'CANCELLED'});
 });
 
+test('a stalled renderer shell recovers from the installed modules and captures the right slide without the desktop',browserTest,async t=>{
+  let navigation=0,authorized=0,leaked=false;
+  const srv=http.createServer((req,res)=>{
+    if(req.url.startsWith('/render?')){
+      navigation++;
+      res.writeHead(200,{'content-type':'text/html'}).end('<body><div id="stage"></div></body>');
+      return;
+    }
+    if(req.url==='/api/projects/album/slides/one/render.json'||req.url==='/api/fonts'){
+      if(req.headers['x-zppt-token']!=='private-token')return res.writeHead(401).end();
+      authorized++;
+      return res.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify(
+        req.url==='/api/fonts'?{fonts:[]}:{theme:{colors:{background:'ffffff'},fontFace:'Arial'},slide:{id:'one',background:'22AA66',elements:[]}}));
+    }
+    if(req.headers['x-zppt-token'])leaked=true;
+    res.writeHead(404).end();
+  });
+  await new Promise(resolve=>srv.listen(0,'127.0.0.1',resolve));
+  t.after(()=>srv.close());
+  const png=await screenshotSlide({port:srv.address().port,token:'private-token',project:'album',slide:'one'});
+  assert.equal(navigation,1);assert.equal(authorized,2);assert.equal(leaked,false);
+  assert.ok(comparePng(encodePng(1280,720,()=>[34,170,102,255]),png).changedFraction<.005);
+});
+
 test('zppt_render_slide captures the requested page while Studio has the three-page deck open',browserTest,async t=>{
   const home=await fs.mkdtemp(path.join(os.tmpdir(),'zuvo-three-pages-'));
   const server=await startServer({port:0,home,writeInfo:false});
@@ -64,6 +88,9 @@ test('zppt_render_slide captures the requested page while Studio has the three-p
   await studio.page.goto(server.info.url+'/?project=test');
   await studio.page.front();
   await studio.page.waitFor("document.querySelectorAll('#railList .thumb').length===3",{timeout:12000});
+  await studio.page.eval("document.querySelector('#railList .frame').focus()");
+  await studio.page.press('ArrowDown');
+  await studio.page.waitFor("document.querySelector('[data-id=green] .frame[aria-current=true]')?.getAttribute('aria-label')?.startsWith('第 2 页')");
   const [a,b]=InMemoryTransport.createLinkedPair();
   await mcp.connect(b);
   await agent.connect(a);

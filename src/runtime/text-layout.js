@@ -23,11 +23,12 @@ export function textLayout(source, theme, workspaceFonts) {
   const pad = el.padding ?? (el.type === 'shape' ? 8 : 4);
   const along = Math.max(1, (el.vertical ? el.h : el.w) - 2 * pad);
   const spacing = el.letterSpacing || 0;
-  let minSize = Infinity, longest = 0, height = 0, lines = 0;
+  let minSize = Infinity, longest = 0, height = 0, lines = 0, widest = 0;
   let top = Infinity, bottom = -Infinity, measured = true, largest = 0, tooWide = false;
   const empty = () => ({ width: 0, count: 0, size: 0, ascent: 0, descent: 0, upper: -Infinity, lower: Infinity });
   let row = empty();
   function flush() {
+    widest=Math.max(widest,row.width);
     if (row.upper !== -Infinity) {
       top = Math.min(top, height + row.ascent - row.upper);
       bottom = Math.max(bottom, height + row.ascent - row.lower);
@@ -62,10 +63,32 @@ export function textLayout(source, theme, workspaceFonts) {
   // A display line's CSS leading can extend beyond the frame while the
   // actual glyphs still fit. Preserve interior leading, trim only the unused
   // outside space, and respect the way the renderer anchors the paragraph.
+  const align = el.valign || (el.type === 'shape' ? 'middle' : 'top');
+  const blockHeight=height;
   if (measured && largest >= 36 && top !== Infinity && !el.bullets) {
-    const align = el.valign || (el.type === 'shape' ? 'middle' : 'top');
     const before = Math.max(0, top), after = Math.max(0, height - bottom);
     height -= align === 'middle' ? 2 * Math.min(before, after) : align === 'bottom' ? before : after;
   }
-  return { need: height + 2 * pad, minSize, longest, tooWide };
+  else if (!measured && largest>=36 && longest===1 && !el.vertical && !el.bullets &&
+             !el.text.includes('\n') && !el.runs?.length && !tooWide) {
+    // When a display font is missing, a single line still needs its em.
+    // Only discount the outer leading, never an entire wrapped line.
+    const outside=Math.max(0,blockHeight-largest);
+    height-=outside*(align==='middle'?1:.5);
+  }
+  let ink;
+  if (!el.vertical&&!el.rot&&!el.rot3d&&!el.bullets&&!tooWide&&
+      (el.type==='text'||el.fill==='none')&&(!el.lineColor||el.lineColor==='none')){
+    const horizontal=el.align||(el.type==='shape'?'center':'left');
+    const offset=(el.h-2*pad-blockHeight)*(align==='middle' ? 0.5 : align==='bottom'?1:0);
+    // Keep extra room around fallback glyphs, italic overhang and outlines.
+    const margin=Math.max(2,largest*(measured ? 0.05 : 0.14),el.textOutline?.width||0);
+    const width=Math.min(along,widest*(measured?1:1.16));
+    const inset=horizontal==='center'?(along-width)/2:horizontal==='right'?along-width:0;
+    const a=measured&&Number.isFinite(top)?top:0;
+    const b=measured&&Number.isFinite(bottom)?bottom:blockHeight;
+    ink={x:el.x+pad+inset-margin,y:el.y+pad+offset+a-margin,
+      w:width+2*margin,h:Math.max(0,b-a)+2*margin};
+  }
+  return { need: height + 2 * pad, minSize, longest, tooWide, ink };
 }

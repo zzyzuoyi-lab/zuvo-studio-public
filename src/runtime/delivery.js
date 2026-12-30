@@ -1,10 +1,11 @@
 import { authoringGuidance } from '../../studio/agent-guidance.js';
+import {componentRule,stageRule} from './component-evidence.js';
 import { parsePath, PATH_BOX } from '../../studio/path.js';
 
 // Shared contract for Codex, DSH, MCP and API proposals. The UI can always
 // edit a work in progress. Automated writes and final delivery have stricter checks.
 export const designContract = [
-  'Agent 制作新稿，必须在至少一页实际搭配两种不同内置组件，保留可见的组成对象。组件核验与主图、动画核验分别执行。',
+  componentRule,stageRule,
   '先验素材，再做构图，再做字形与动画，最后逐页渲染检查。写入前对照以下硬性验收条件。',
   '交付稿中严禁自行添加防御性标注。不要解释图片如何制作、是否实拍、内容是否仅供参考。任何页面都不得讲解 AI 生成技术、生成原理、模型、提示词、操作步骤或制作流程，正文也不例外。禁止在标题、正文、图片角落、脚注、图注、图表、替代文本或讲者备注中写入 AI 生成、生成图、非实拍、非历史影像、概念示意等标签，无论中英文、字号和位置。生图提示中要求画面无字、无标签。题名优先用原生文字。若有可用的独立透明题字素材，标记 role 为 inscription，逐字核对并在交付时说明编辑范围。来源及生成方式仅记入本机素材记录。不要虚构事实或将生成图称作实拍。材料有疑问仅在会话中处理。',
   authoringGuidance,

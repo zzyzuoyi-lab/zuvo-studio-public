@@ -5,7 +5,7 @@ import {directionReview} from '../../studio/visual-review.js';
 import { compositionIssues, covered, designContract, draftPalette } from './delivery.js';
 import path from 'node:path';
 import { driftOffset, motionsOf, schedule } from '../../studio/motion.js';
-import { componentRule } from './component-evidence.js';
+import { componentPolicy,stageRule } from './component-evidence.js';
 import { resolveType } from '../../studio/fonts.js';
 import { imageSize } from '../export/effects.js';
 
@@ -16,7 +16,7 @@ export function briefFor(job) {
 
 export function requestsStatic(text) {
   const request = text.replace(/(?:不想要|不要|不用|拒绝|取消|不做|别做|非)\s*静态|\b(?:not|no)\s+static\b/gi, '');
-  return /(?:静态(?:版|稿|演示|幻灯片|课件|\s*ppt|[，。\s]|$)|(?:无|不加|不需要|不要|不用|禁用|取消|去掉|移除|别加)(?:任何|所有|全部|添加|使用|加|做|的|入场|对象|页面|过渡|\s){0,4}(?:动画|动效)|\b(?:no (?:animations?|motion)|without (?:any )?animations?|static(?: slides?| deck| ppt)?\b))/i.test(request);
+  return /(?:静态(?:纯?画报|摄影集|艺术海报|版|稿|演示|幻灯片|课件|\s*ppt|[，。\s]|$)|(?:无|不加|不需要|不要|不用|禁用|取消|去掉|移除|别加)(?:任何|所有|全部|添加|使用|加|做|的|入场|对象|页面|过渡|\s){0,4}(?:动画|动效)|\b(?:no (?:animations?|motion)|without (?:any )?animations?|static(?: slides?| deck| ppt)?\b))/i.test(request);
 }
 
 export const noPictures = text => /纯文字|纯文本|纯排版|仅文字|只用文字|纯色块|只用(?:原生)?(?:形状|图形|图表)|(?:不要|不配|不需要|不用|禁止|不加|无须)(?:任何|使用|添加|加|\s)*(?:图片|配图|插图|插画|图像)|\b(?:text[- ]only|no (?:images?|pictures?)|without (?:images?|pictures?))\b/i.test(text.replace(/(?:不要|不用|拒绝|别做|非)\s*(?:纯文字|纯文本|纯排版|纯色块|只用文字|只用图形)/g, ''));
@@ -52,7 +52,7 @@ export function creativeBrief(job, choice, theme) {
   const text = briefFor(job);
   const focus = competitionFocus(text, job.animation_brief?.theme, theme?.competition === true);
   return {
-    requirements:designContract,components:componentRule,
+    requirements:designContract,components:componentPolicy(text).message,stage_rule:stageRule,
     ...(focus ? {competition:[
       '先读赛道要求、已有证据和听众问题，区分主讲与备查。按问题组织页序，保留项目特有的叙事。选题变化时，从实际对象与材料重新构思，比较不同构图，不能只换色换字。用户指定的模板、字体和动效优先。',
       '封面先确定最能说明价值的动作或关系，短题名有力度，副题说清为谁解决什么。试排真实字形，缩小看轮廓，放大查字距和主体遮挡。按题材搭配字重与数字，装饰用于标出归属、方向、层次或差值。避免固定书法、色板、栏位和图数。',

@@ -872,7 +872,8 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
           return send(res,200,{revision,theme,slide:{id,background,elements}});
         }
         const png = await screenshotSlide({ port: server.address().port, token, project: project.id, slide: parts[4], signal: abortOn(req,res) });
-        return send(res, 200, png, { 'content-type': 'image/png' });
+        if(revision!==project.deck.revision)throw new RuntimeError('STALE_REVISION','截图期间文稿已经修改，请重新渲染当前页。');
+        return send(res, 200, png, { 'content-type': 'image/png','cache-control':'no-store' });
       }
 
       if (sub === 'images' && parts[4] === 'fetch' && m === 'POST') { const b = await readJson(req); return send(res, 201, await project.fetchImage(b)); }

@@ -9,6 +9,8 @@ import {RuntimeError} from '../runtime/deck.js';
 const stages={
   startup:['启动本机浏览器',12000],
   navigation:['打开本机预览',9000],
+  bootstrap:['启动独立预览页',5500],
+  modules:['加载绘图模块',8500],
   project:['读取文稿',9000],
   page:['绘制页面',10000],
   media:['加载图片或视频',12000],
@@ -28,7 +30,7 @@ function launchError(error){
   return failure('startup','失败'+reason+'。');
 }
 
-export async function withPage({chrome,dir,signal,auth,review=false},work,printing=false){
+export async function withPage({chrome,dir,signal,auth,review=false,recovery,timeoutMs},work,printing=false){
   if(signal?.aborted)throw cancelled(printing);
   // Keep Chromium scratch files in the disposable profile, including on abort.
   try{mkdirSync(dir,{recursive:true,mode:0o700});}
@@ -38,7 +40,7 @@ export async function withPage({chrome,dir,signal,auth,review=false},work,printi
     browser=spawn(chrome,['--headless=new','--remote-debugging-pipe','--disable-extensions',
       '--no-first-run','--no-default-browser-check','--disable-background-networking','--mute-audio',
       '--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows',
-      '--user-data-dir='+dir,'--no-startup-window'],{windowsHide:true,stdio:['ignore','ignore','ignore','pipe','pipe'],
+      ...(recovery?['--disable-gpu']:[]),'--user-data-dir='+dir,'--no-startup-window'],{windowsHide:true,stdio:['ignore','ignore','ignore','pipe','pipe'],
         env:{...process.env,TEMP:dir,TMP:dir,TMPDIR:dir}});
   }catch(error){throw launchError(error);}
   const [input,output]=browser.stdio.slice(3);
@@ -55,7 +57,7 @@ export async function withPage({chrome,dir,signal,auth,review=false},work,printi
     pending.clear();
   };
   // Polling and repeated CDP reads must never extend the task deadline.
-  const deadline=performance.now()+(printing?120000:review?45000:30000);
+  const deadline=performance.now()+Math.min(timeoutMs??Infinity,printing?120000:review?45000:30000);
   function enter(next){
     if(!next || next===stage || stopped)return;
     stage=next;
@@ -91,6 +93,15 @@ export async function withPage({chrome,dir,signal,auth,review=false},work,printi
       if(message.method==='Fetch.requestPaused' && auth){
         // CDP applies overrides to this one request, never its redirect.
         const {request,requestId}=message.params;
+        // Retry can serve the exact built-in renderer from the installed app.
+        // Project, font and media access still goes through the authenticated server.
+        const local=request.method==='GET'&&recovery?.get(request.url);
+        if(local){
+          send('Fetch.fulfillRequest',{requestId,responseCode:200,body:local.body,
+            responseHeaders:[{name:'Content-Type',value:local.type},{name:'Cache-Control',value:'no-store'}]},
+            message.sessionId).catch(stop);
+          continue;
+        }
         const params={requestId};
         if(request.method==='GET' && (request.url.startsWith(auth.base) || request.url===auth.fonts ||
           (request.url.startsWith(auth.fonts+'/') && /^[a-f0-9]{64}$/.test(request.url.slice(auth.fonts.length+1))))){
@@ -137,7 +148,7 @@ export async function withPage({chrome,dir,signal,auth,review=false},work,printi
           ?'（'+result.errorText+'）':'';
         throw failure('navigation','失败'+code+'，请检查本机预览服务。');
       }
-      if(method==='Page.navigate')enter(printing?'printReady':'page');
+      if(method==='Page.navigate')enter(printing?'printReady':auth?'bootstrap':'page');
       return result;
     };
     await call('Page.bringToFront');
@@ -194,7 +205,7 @@ async function waitForPage(call,stage){
     return {phase:state?.phase,error:state?.error,status:state?.status,
       ready:state?.ready==='1' && !!document.querySelector('#stage.zp-stage')};
   })()`:`({ready:location.protocol==='file:' && document.readyState==='complete' && !!document.querySelector('svg')})`;
-  let phase='page';
+  let phase=stage?'bootstrap':'page';
   for(;;){
     const result=await call('Runtime.evaluate',{expression,returnByValue:true},phase);
     const state=result.result?.value;
@@ -202,25 +213,27 @@ async function waitForPage(call,stage){
     if(state.error==='slide')throw failure('project','失败，文稿中没有指定的页面。');
     if(state.error==='project')throw failure('project','失败'+httpStatus(state.status)+'，请检查项目和访问权限。');
     if(state.error==='fonts')throw failure('fonts','失败，请检查工作区字体库。');
+    if(state.error==='modules')throw failure('modules','失败，请检查 Studio 程序文件。');
     if(state.error==='media')throw failure('media','失败，请检查图片、视频首帧或封面。');
     if(state.error)throw failure('page','失败，请检查预览脚本和页面内容。');
     if(state.ready)return;
-    if(['media','fonts','project','page'].includes(state.phase))phase=state.phase;
+    if(['media','fonts','project','modules','page'].includes(state.phase))phase=state.phase;
     await sleep(50);
   }
 }
 
 // Capture a CSS viewport independently of desktop scaling and monitor size.
-export function captureBrowser({chrome,dir,url,width,height,signal,stage=false,token}){
+export function captureBrowser({chrome,dir,url,width,height,signal,stage=false,token,recovery,timeoutMs}){
   const origin=stage && token && new URL(url).origin;
   const auth=origin && /^http:\/\/127\.0\.0\.1(?::\d+)?$/.test(origin)
     ? {base:origin+'/api/projects/',fonts:origin+'/api/fonts',token} : null;
-  return withPage({chrome,dir,signal,auth},async call=>{
+  return withPage({chrome,dir,signal,auth,recovery,timeoutMs},async call=>{
     await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
     await call('Emulation.setScrollbarsHidden',{hidden:true});
     if(stage){
       await call('Network.enable',{maxTotalBufferSize:0,maxResourceBufferSize:0});
-      if(auth)await call('Fetch.enable',{patterns:[{urlPattern:auth.base+'*'},{urlPattern:auth.fonts+'*'}]});
+      if(auth)await call('Fetch.enable',{patterns:[{urlPattern:auth.base+'*'},{urlPattern:auth.fonts+'*'},
+        ...(recovery?[{urlPattern:origin+'/render*'},{urlPattern:origin+'/studio/*'}]:[])]});
     }
     await call('Page.navigate',{url});
     await waitForPage(call,stage);

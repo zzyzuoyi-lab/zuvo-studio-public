@@ -106,6 +106,7 @@ kbd { font: 11px var(--ui); color: var(--faint); border: 1px solid var(--line-2)
 .thumb .frame { position: relative; width: 152px; height: 85.5px; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 1px var(--line-2); transition: box-shadow .14s; background: #000; }
 .thumb:hover .frame { box-shadow: 0 0 0 1px rgba(255,255,255,.28); }
 .thumb.active .frame { box-shadow: 0 0 0 2px var(--you); }
+.thumb .frame:focus-visible { outline: 2px solid var(--you); outline-offset: 3px; }
 .thumb .mini { transform: scale(.11875); transform-origin: 0 0; pointer-events: none; }
 .agent-mark { position: absolute; right: 6px; top: 6px; width: 8px; height: 8px; border-radius: 50%; opacity: 0; transition: opacity .2s; }
 .thumb[data-agent="live"] .agent-mark { opacity: 1; background: var(--agent); box-shadow: 0 0 0 3px rgba(232,176,75,.25); animation: breathe 1.4s ease-in-out infinite; }
