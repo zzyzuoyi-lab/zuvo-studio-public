@@ -82,6 +82,27 @@ test('new projects use native plans, revision guards and live quality checks',as
   assert.equal(undone.slides.length,0)
 })
 
+test('photo collections announce the exemption and keep a local PNG when attachments are unavailable',async t=>{
+  const {call,ctx,folder}=await mount(t)
+  const brief={purpose:'摄影集',competition:false,length:'一页',media:'本地',delivery:'静态 PPTX'}
+  const plan=await call('deck',{action:'create',title:'摄影集',brief})
+  assert.equal(plan.component_policy.required,false)
+  assert.match(plan.stage_rule,/fontFace/)
+  assert.ok(!plan.next.includes('combine two visible built-in components'))
+  const {project,plan_id,revision}=plan
+  await call('edit',{project,plan_id,revision,ops:[{op:'add_slide',slide_id:'s1',background:'22AA66'}]})
+  if(!findChrome())return t.skip('Chromium required for review')
+  ctx.get=()=>undefined
+  const report=await call('review',{project,slide_id:'s1'})
+  assert.ok(!report.issues.some(x=>['COMPONENT_PAIR','COMPONENT_COMBINATION_REQUIRED'].includes(x.code)))
+  assert.equal(report.preview.location,'plugin')
+  const data=await fs.readFile(report.preview.file)
+  assert.equal(data.readUInt32BE(16),1280)
+  assert.equal(path.dirname(report.preview.file),path.join(homeFor({agent:{session:{id:path.basename(folder)}}}),'previews'))
+  const repeated=await call('review',{project,slide_id:'s1'})
+  assert.equal(repeated.preview.file,report.preview.file)
+})
+
 test('four-page live example, native edit, rendered preview, Office export and reimport',async t=>{
   const {call,saved,folder}=await mount(t)
   const demo=await call('deck',{action:'demo',project:'rice'})

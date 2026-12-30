@@ -42,9 +42,8 @@ async function render() {
     state.error = 'slide';
     return;
   }
-  state.phase = 'page';
-  const {renderSlide} = await import('./render.js');
-  const {refreshWorkspaceFonts} = await import('./fonts.js');
+  state.phase = 'modules';
+  const [{renderSlide},{refreshWorkspaceFonts}] = await Promise.all([import('./render.js'),import('./fonts.js')]);
   state.phase = 'fonts';
   await refreshWorkspaceFonts({render:true});
   state.phase = 'page';

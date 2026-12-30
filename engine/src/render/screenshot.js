@@ -10,13 +10,16 @@ import {RuntimeError} from '../runtime/deck.js';
 import { chartSVG } from '../../studio/chart-render.js';
 
 export function findChrome() {
-  if (process.env.ZPPT_CHROME) return process.env.ZPPT_CHROME;
+  return browserCandidates()[0] || null;
+}
+function browserCandidates(){
+  if (process.env.ZPPT_CHROME) return [process.env.ZPPT_CHROME];
   const candidates = process.platform === 'win32'
     ? [`${process.env['ProgramFiles']}\\Google\\Chrome\\Application\\chrome.exe`, `${process.env['ProgramFiles(x86)']}\\Microsoft\\Edge\\Application\\msedge.exe`, `${process.env['ProgramFiles']}\\Microsoft\\Edge\\Application\\msedge.exe`]
     : process.platform === 'darwin'
       ? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge']
       : ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome'];
-  return candidates.find((c) => c && fs.existsSync(c)) || null;
+  return candidates.filter(c=>c&&fs.existsSync(c));
 }
 
 function temporaryDirectory(prefix){
@@ -43,13 +46,45 @@ export async function previewChart(element) {
   }
 }
 
+// Only use trusted, fixed program files. Never map browser-provided paths to disk.
+async function localRenderer(url){
+  const files=['render.html','slide.css','render-page.js','render.js','fonts.js','typefaces/catalog.js',
+    'cover-type.js','table-style.js','path.js','scenario.js','chart-render.js','chart-model.js'];
+  const origin=new URL(url).origin;
+  return new Map(await Promise.all(files.map(async name=>{
+    const body=await fs.promises.readFile(new URL('../../studio/'+name,import.meta.url),'base64');
+    const type=name.endsWith('.js')?'text/javascript':name.endsWith('.css')?'text/css':'text/html';
+    return [name==='render.html'?url:origin+'/studio/'+name,{body,type:type+'; charset=utf-8'}];
+  })));
+}
+
 export async function screenshotSlide({ port, token, project, slide, width = 1280, height = 720, signal }) {
-  const chrome = findChrome();
+  const [chrome,alternate]=browserCandidates();
   if (!chrome) throw new RuntimeError('INVALID','未找到 Chrome、Edge 或 Chromium，请检查浏览器安装或 ZPPT_CHROME。',{stage:'startup'});
   const dir = await temporaryDirectory('zppt-shot-');
   try {
     const url = `http://127.0.0.1:${port}/render?${new URLSearchParams({project,slide})}`;
-    return await captureBrowser({chrome,dir:path.join(dir,'profile'),url,width,height,signal,stage:true,token});
+    const opts={url,width,height,signal,stage:true,token};
+    const start=performance.now();
+    try{
+      return await captureBrowser({...opts,chrome,dir:path.join(dir,'profile'),timeoutMs:22000});
+    }catch(first){
+      const phase=first.details?.stage;
+      if(signal?.aborted||first.code!=='INVALID'||!['startup','navigation','bootstrap','modules','page','frame','screenshot'].includes(phase)||
+        /HTTP (?:401|403)/.test(first.message))throw first;
+      // The client allows 45 s including process shutdown and profile cleanup.
+      const timeoutMs=38500-(performance.now()-start);
+      if(timeoutMs<4500)throw first;
+      const recovery=await localRenderer(url).catch(()=>null);
+      if(!recovery)throw new RuntimeError('INVALID','本机绘图模块不完整，请修复 Studio 安装。',{stage:'modules'});
+      try{
+        return await captureBrowser({...opts,chrome:alternate||chrome,dir:path.join(dir,'recovery'),recovery,timeoutMs});
+      }catch(second){
+        if(second.code!=='INVALID')throw second;
+        throw new RuntimeError('INVALID',first.message+' 已用独立进程重试，'+second.message,
+          {stage:second.details?.stage,first_stage:phase,attempts:2});
+      }
+    }
   } finally {
     await fs.promises.rm(dir,{recursive:true,force:true,maxRetries:4,retryDelay:100}).catch(()=>{});
   }

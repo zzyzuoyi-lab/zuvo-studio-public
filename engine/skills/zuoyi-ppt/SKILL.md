@@ -31,7 +31,9 @@ For folded ribbons, dense photo walls, curved scrolls, diagonal portrait masks, 
 
 ## Built-in composition for a new presentation
 
-Call `zppt_list_components`. Apply two distinct built-in kinds together on at least one page with `zppt_add_component`, using different short instance IDs. Choose for meaning and placement. The small `part-*` motifs accept data.x, data.y, data.w, data.accent, data.ink and content slots. Use background:false on an existing page. Avoid overlap. Keep the actual groups visible in the final deck. Use two text-based parts when only type is requested. Check component_review in validate. A duplicated kind, a list of names, handmade group IDs, deleted parts and invisible objects cannot satisfy this check. Image and motion requirements remain independent.
+Read `component_policy` and `stage_rule` in the design plan before laying out the first page. Pure pictorials, photo albums and art posters (纯画报、摄影集、艺术海报) are exempt from the component pair. For other new decks, combine two distinct visible structures on a single page. Use `zppt_list_components` and `zppt_add_component`, or build your own groups in this plan. Each custom group needs at least two visible objects of different types, including text, an image, video, table or chart. Use a different group ID for each structure. Keep the actual elements visible and check `component_review` in validate. Image, layout and motion checks remain independent.
+
+A single font migration may span slides when every op is an `update_element` with the same `fontFace` and no other properties. Use `null` to restore theme inheritance. Submit other visual work one slide at a time. Use `zppt_render_slide` or CLI `render` to inspect slides. If the automatic retry fails, report the exact stage. Do not fall back to Computer Use without permission.
 
 ## Tutorial Technique Dispatch (mandatory, enforced by the server)
 

@@ -14,7 +14,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { demonstrates } from './creative.js';
+import { briefFor,demonstrates } from './creative.js';
+import { componentPolicy,stageRule } from './component-evidence.js';
 import { RuntimeError, findElement, findSlide, validateDeck, LAYERS } from './deck.js';
 
 export const DESIGN_TASKS = ['new_deck', 'new_slides', 'redesign', 'visual_polish', 'motion_polish', 'post_import_edit'];
@@ -110,6 +111,8 @@ export class DesignPlans {
       created_at: new Date().toISOString(),
       agent_id, task, job_id: job?.id || job_id || null, static: !!isStatic, intent: String(intent || '').slice(0, 2000),
       ...(brief&&!job&&task==='new_deck'?{brief}:{}),
+      ...(task==='new_deck'?{componentIntent:job?briefFor(job).slice(0,2000):
+        [brief?.purpose,brief?.media,intent].filter(Boolean).join('\n').slice(0,2000)}:{}),
       recipes: out,
       pages: Array.isArray(pages) ? pages.slice(0, 200) : [],
       gaps: (Array.isArray(gaps) ? gaps : []).map((g) => String(g).slice(0, 500)).slice(0, 50),
@@ -252,6 +255,8 @@ export class DesignPlans {
 
   receipt(plan) {
     return {
+      stage_rule:stageRule,
+      ...(plan.task==='new_deck'?{component_policy:componentPolicy(plan.componentIntent??plan.intent)}:{}),
       ...(plan.brief?{brief:plan.brief}:{}),
       plan_id: plan.id, task: plan.task, job_id: plan.job_id, static: plan.static, status: plan.status, motion_plan: plan.motion_plan || null,
       recipes: plan.recipes.map((r) => ({
