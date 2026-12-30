@@ -8,6 +8,7 @@ import {client} from '../src/client.js';
 import {createExample,human,sampleOptions} from '../scripts/design-hub-example.mjs';
 import {pack,unpack,hash,digest} from '../src/hub/codec.js';
 import {TemplateLibrary} from '../src/hub/library.js';
+import {sampleText} from '../src/hub/examples.js';
 import {encodePng} from '../src/components/png.js';
 
 async function fixture(t){
@@ -233,6 +234,33 @@ test('uncommitted previews never create drafts; unapproved images stay transpare
   assert.equal(d.variables.find(v=>v.id==='ve3').fixed,false);
   const copy=await c.applyTemplate(preview.id,{create:true,values:{ve3:'轻舟'}});
   assert.equal((await c.snapshot(copy.project)).deck.slides[0].elements[2].text,'轻舟');
+});
+
+test('anonymous text fits a narrow Latin caption, even with dividers, digits and padding',()=>{
+  const label={fontSize:33,w:307,h:64,text:'TRAVEL   LOG      02',letterSpacing:2};
+  const text=sampleText(label,null,0,6,'text',30);
+  assert.match(text,/^[a-z ]+$/i);
+  assert.ok(text.length<=11);
+  const short=sampleText({...label,text:'EXAMPLE  ×  EXAMPLE',w:152},null,0,0,'text',30);
+  assert.ok([...short].length<=3);
+});
+
+test('interleaved shelf and image views reuse verified files but discard them after a change',async t=>{
+  const {id,draft,c,home,srv}=await fixture(t);
+  const second=await c.buildTemplate({project:id,revision:draft.revision,...sampleOptions,name:'另一份'});
+  const active=new TemplateLibrary(home,srv.store);
+  let reads=0;
+  const get=active.get.bind(active);
+  active.get=key=>{reads++;return get(key);};
+  active.organize(draft.id);
+  const photo=active.localView(draft.id).assets[0].src.slice('assets/'.length);
+  active.organize(second.id);
+  active.media(draft.id,photo);
+  active.preview(second.id);
+  assert.equal(reads,2);
+  fs.writeFileSync(active.file(draft.id),'invalid');
+  assert.throws(()=>active.media(draft.id,photo),/校验失败/);
+  assert.throws(()=>active.preview(draft.id),/校验失败/);
 });
 
 test('split-character titles use distinct sample glyphs, stay editable as one phrase and retain the original deck',async t=>{

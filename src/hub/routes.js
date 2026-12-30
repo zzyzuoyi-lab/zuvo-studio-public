@@ -3,6 +3,7 @@ import { CommunityClient } from './gateway.js';
 import { Distiller } from './distill.js';
 import { TemplateLibrary } from './library.js';
 import { check,issue,MAX_BYTES } from './codec.js';
+import { RuntimeError } from '../runtime/deck.js';
 
 export function templateRoutes({home,store,send,readBody,readJson,communityUrl}) {
   const library=new TemplateLibrary(home,store);
@@ -15,7 +16,24 @@ export function templateRoutes({home,store,send,readBody,readJson,communityUrl})
     }
     if(route==='community'&&post){
       check(!['mcp','cli','bridge'].includes(transport),'社区操作需在 Studio 从本人账号发起');
-      const result=await community.handle(id,await readJson(req,id==='publish'?110000:20000),req.headers['x-hub-session']);
+      const input=await readJson(req,id==='publish'?110000:20000);
+      const session=req.headers['x-hub-session'];
+      // Only the interactive client requests a stream. Preserve the JSON API
+      // for older clients and send no credentials or raw package bytes here.
+      if(id==='preview'&&req.headers.accept==='application/x-ndjson'){
+        const abort=new AbortController();
+        const emit=event=>{if(!res.destroyed)res.write(JSON.stringify(event)+'\n');};
+        res.once('close',()=>abort.abort());
+        res.writeHead(200,{'content-type':'application/x-ndjson; charset=utf-8','cache-control':'no-store'});
+        try{
+          const result=await community.handle(id,input,session,{signal:abort.signal,progress:progress=>emit({progress})});
+          emit({result});
+        }catch(e){
+          emit({error:e instanceof RuntimeError?{code:e.code,message:e.message}:{message:'无法读取模板，请重试。'}});
+        }finally{res.end();}
+        return;
+      }
+      const result=await community.handle(id,input,session);
       return send(res,200,result);
     }
     if(route==='distill'){

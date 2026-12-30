@@ -55,7 +55,7 @@ export function compose({body,config,draft,button,field,tick,area,act,el,val,on,
     const spec=config.fields[v.target]||{};
     return `<div class="hb-field" data-field-page="${v.page}">
       <div class="hb-pair"><b>第 ${v.page+1} 页 · ${esc(v.label)}</b><small>${v.hidden?'画外内容':v.sensitive?'敏感内容':peerIds.has(v.target)?'同步描边':'最多 '+v.max+' 字'}</small></div>
-      ${field('example'+v.id,'替换文案',spec.example||'',`maxlength="${v.max}" placeholder="${esc(examples.get(v.target)?.slice(0,48)||'留空使用当前预览')}"`)}
+      ${field('example'+v.id,'替换文案',spec.example||'',`maxlength="${v.max}"`)}
       <details><summary>字段名称与固定内容</summary>
         ${field('label'+v.id,'字段名',spec.label||v.label,'maxlength="64"')}
         ${tick('fixed'+v.id,'固定原文'+(old&&editable(v)?'「'+esc(old.slice(0,26))+'」':''),!!spec.fixed,!editable(v))}
@@ -93,7 +93,7 @@ export function compose({body,config,draft,button,field,tick,area,act,el,val,on,
         `:'<p>无需授权外部素材</p>'}
       </section>
       <section class="hb-group hb-pane" data-pane="words"><div class="hb-pair"><h4>可编辑文字</h4><span>${texts.length} 个文本框</span></div>
-        ${texts.length?`<div class="hb-segment">${button('demoText','示例文案')}${button('keepText','保留可见原文')}</div>
+        ${texts.length?`<div class="hb-segment">${button('keepText','保留可见原文')}${button('demoText','示例文案')}</div>
         <p class="hb-tip" id="hbTextInfo"></p>
         <details class="hb-editor hb-specific" open><summary>逐项修改文案</summary>
         ${pages.length>1?`<label>筛选页面<select data-k="textPage"><option value="">全部页面</option>${pages.map((s,i)=>`<option value="${i}">第 ${i+1} 页</option>`).join('')}</select></label>`:''}
@@ -140,7 +140,13 @@ export function compose({body,config,draft,button,field,tick,area,act,el,val,on,
       btn(name)?.setAttribute('aria-pressed',String(active));
     }
     if(texts.length)$('#hbTextInfo',body).textContent=config.keepText?
-      '敏感和画外内容仍会被替换。':'点击左侧预览中的文字即可修改。描边随正文同步更新。';
+      '原文可继续替换。敏感和画外文字仍会隐去，表格与图表使用示例数据。':
+      '未固定的文字将改成示例，保存前请核对换行和排版。';
+    for(const v of texts){
+      const original=(fixed(v)||config.keepText)&&editable(v);
+      const copy=original?originalText(originals.get(v.target)):examples.get(v.target);
+      el('example'+v.id).placeholder=copy?.slice(0,48)||'留空使用当前预览';
+    }
     $('#hbPageNumber',body).textContent=(current+1)+' / '+pages.length;
     btn('left').disabled=current===0;btn('right').disabled=current===pages.length-1;
     pages.forEach((_,n)=>btn('page'+n).setAttribute('aria-pressed',String(n===current)));
@@ -149,6 +155,7 @@ export function compose({body,config,draft,button,field,tick,area,act,el,val,on,
       strip.scrollLeft=Math.max(0,focus.offsetLeft-strip.clientWidth/2);
     }
     $('#hbPrivacy',body).textContent=original?'原稿对照仅在本机显示，提交时请核对模板预览。':
+      (texts.length?(config.keepText?'保留可见原文。':'使用示例文案。'):'')+
       (images.length-count?('未勾选 '+(images.length-count)+' 项，预览中保留透明位置。'):'所选素材将在本机处理。')+' 此时尚未上传。';
     const box=$('.hb-view',body);
     if(original){draw(box,doc,assetUrl,doc.slides.indexOf(pages[current]));return;}
@@ -166,9 +173,10 @@ export function compose({body,config,draft,button,field,tick,area,act,el,val,on,
       const f=fieldMap.get(fieldMap.get(e.id)?.linked||e.id),orig=originals.get(e.id);
       if(f&&f.kind!=='image'){
         const v=val('example'+f.id);
-        if(fixed(f))setText(e,originalText(orig));
-        else if(v)setText(e,v);
-        else if(config.keepText&&editable(f))setText(e,originalText(orig));
+        if(fixed(f)||(!v&&config.keepText&&editable(f))){
+          e.text=originalText(orig);
+          if(orig?.runs)e.runs=structuredClone(orig.runs);
+        }else if(v)setText(e,v);
       }
       if(e.type==='image')assign(e,e.id,'src');
       const ink=images.find(im=>im.textFills?.includes(e.id)&&imgOn(im));
