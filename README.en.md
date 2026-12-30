@@ -1,6 +1,6 @@
 # Zuvo Studio for DeepSeek Harness
 
-Create editable PowerPoint presentations from a Harness conversation and open a local canvas for direct edits. Includes the Zuvo Studio 1.3.8 engine, presentation editor, competition layouts, motion recipes, fonts and gallery. There is no separate Studio installation requirement.
+Create editable PowerPoint presentations from a Harness conversation and open a local canvas for direct edits. Includes the Zuvo Studio 1.3.9 engine, presentation editor, competition layouts, motion recipes, fonts and gallery. There is no separate Studio installation requirement.
 
 [中文](README.md) · [Plugin index](https://raw.githubusercontent.com/zzyzuoyi-lab/zuvo-studio-public/harness/index.json) · [Desktop and Lite](https://github.com/zzyzuoyi-lab/zuvo-studio-public)
 
@@ -14,9 +14,9 @@ Use **Plugins → Discover** with the experimental custom index plugin enabled. 
 https://raw.githubusercontent.com/zzyzuoyi-lab/zuvo-studio-public/harness/index.json
 ```
 
-Version 1.3.8 uses the existing market index. Check for updates in Harness and reload the plugin when prompted. If you installed an older local archive, select Zuvo Studio from Discover. The desktop Studio release is a separate application.
+Version 1.3.9 uses the existing market index. Check for updates in Harness and reload the plugin when prompted. If you installed an older local archive, select Zuvo Studio from Discover. The desktop Studio release is a separate application.
 
-This version includes the 1.3.8 engine and fixes stale connection indicators when switching decks. The Antigravity picker and in-app updater belong to standalone Studio. Harness manages this plugin. The plugin uses the host model and billing settings. Saving an encrypted image API key across restarts is available in the standalone Windows application. New cloud Design Hub members need an invitation from an administrator. The plugin includes 65 techniques and 68 public examples. For new presentations, the Agent collects missing details in chat. Imports, edits and the built-in demo skip the questions. The default export name follows the deck title. Existing files are preserved. Use the local canvas to import static HTML and edit the slides before exporting to PPTX.
+This version includes the 1.3.9 engine and keeps visible text in new templates and adds download progress and per-slide review. The Antigravity picker and in-app updater belong to standalone Studio. Harness manages this plugin. The plugin uses the host model and billing settings. Saving an encrypted image API key across restarts is available in the standalone Windows application. New cloud Design Hub members need an invitation from an administrator. The plugin includes 65 techniques and 68 public examples. For new presentations, the Agent collects missing details in chat. Imports, edits and the built-in demo skip the questions. The default export name follows the deck title. Existing files are preserved. Use the local canvas to import static HTML and edit the slides before exporting to PPTX.
 
 ## Try it
 

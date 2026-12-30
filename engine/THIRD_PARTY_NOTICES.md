@@ -109,6 +109,22 @@ The three illustrations in the fictional rice inspection example were generated 
 
 The example title artwork in `studio/rice-lettering.js` uses the bundled [Ma Shan Zheng](studio/typefaces/mashanzheng/OFL.txt) and [Smiley Sans Oblique](studio/typefaces/smiley/OFL.txt) typefaces. Both distributions include the original font files and license notices. The separate visual reference collection is accessed on demand and is not part of this source distribution.
 
+## Portfolio
+
+[作者作品集 · Selected works](https://zzyzuoyi-lab.github.io/zuvo-studio-public/works.html) 收录《西湖 · 水上行》《海运 · 运价试算》和《月背电台 · 零号回声》的放映片段。README 中的截图和封面来自同一组作品。短片经剪辑并调整播放速度，未附音轨。图表使用 Studio 的示例订单数据和「科技未来」主题，颜色与标题排版为本页定制。
+
+The 30-second reel and README previews feature three Studio decks. The footage is edited and retimed, with no audio. The charts use Studio’s sample orders and Future Tech theme with custom colors and typography.
+
+| Scene | Material | Credit |
+| --- | --- | --- |
+| West Lake · pavilion | [West Lake and pavilion](https://www.pexels.com/video/serene-west-lake-view-with-traditional-pavilion-35214755/) | Acres of Film · [Pexels License](https://www.pexels.com/license/) |
+| West Lake · blossoms | [Rowboat passing the flowers](https://www.pexels.com/zh-cn/video/40120972/) | LayG Traveller · [Pexels License](https://www.pexels.com/license/) |
+| Freight Calculator | Original cargo ship and lettering, generated boat and life ring, animated [shoreline](https://images.unsplash.com/photo-1505142468610-359e7d316be0) | Zuvo Studio artwork and [Unsplash photography](https://unsplash.com/license) from the [Design library](#design-library-studies) |
+| Lunar Radio · cover | Astronaut, title artwork and radio | Original artwork for the Studio demo |
+| Lunar Radio · flight log | [Milky Way over Rocky Mountain National Park](https://commons.wikimedia.org/wiki/File:Milky_Way_Over_Rocky_Mountain_National_Park_(26367177284).jpg) | NPS / Jeremy M. White · Public domain |
+| Lunar Radio · radar | [Star trails from the ISS](https://commons.wikimedia.org/wiki/File:Circular_arcs_of_star_trails_viewed_from_International_Space_Station_(iss073e0427643).jpg) | NASA Johnson Space Center · Public domain |
+| Lunar Radio · signal | [Tents with the Milky Way](https://commons.wikimedia.org/wiki/File:Tents_with_the_Milky_Way_(21522072870).jpg) | CanyonlandsNPS · Public domain |
+
 ## Demo credits
 
 [《一句话，十页 PPT》](https://zzyzuoyi-lab.github.io/zuvo-studio-public/) 的实机录屏经剪辑和加速。片中《一起上 B 站》的照片及选图界面中的缩略图来自 Wikimedia Commons。部分照片经过裁切、缩放、叠色和文字排版，照片及其改编沿用各自的许可。设计库中的示例配图见 [Design library studies](#design-library-studies)。
