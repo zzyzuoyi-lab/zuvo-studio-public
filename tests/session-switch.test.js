@@ -230,13 +230,29 @@ test('Studio project picker follows both embedded sessions and ignores late proj
       S.sessions.api.phase==='off' && !S.sessions.api.marker && S.materials?.ref!=='private-folder')`));
     await p.eval(`(()=>{
       const original=window.fetch;
-      window.fetch=(url,opts)=>url==='/api/projects/third' ?
-        new Promise(resolve=>{window.resumeSnapshot=()=>resolve(original(url,opts))}):original(url,opts);
+      // Hold exactly one response. The later visit to this project must
+      // actually fetch and load it, even if both status dots look correct.
+      window.fetch=async(url,opts)=>{
+        if(url!=='/api/projects/third')return original(url,opts);
+        window.fetch=original;
+        const response=await original(url,opts);
+        const read=response.json.bind(response);
+        response.json=async()=>{
+          const data=await read();
+          await new Promise(resolve=>{window.resumeSnapshot=resolve;});
+          window.deliveredLateSnapshot=true;
+          return data;
+        };
+        return response;
+      };
     })()`);
     await choose('third');
     await p.waitFor('!!window.resumeSnapshot');
+    assert.equal(await p.eval("document.querySelectorAll('#agentChoice [data-active=local],#agentChoice [data-active=ready],#agentChoice [data-connected]').length"),0);
+    assert.ok(await p.eval("document.querySelector('#presence').classList.contains('off') && !document.querySelector('#routeStatus [data-session]')"));
     await choose('fourth');await online('fourth');
-    await p.eval('window.resumeSnapshot()');await pause(100);
+    await p.eval('window.resumeSnapshot()');
+    await p.waitFor('window.deliveredLateSnapshot===true');
     assert.equal(await p.eval("import('/studio/core.js').then(m=>m.S.store.base.id)"),'fourth');
     assert.ok(!projects.third.codex&&!projects.third.dsh);
     assert.ok([...codex,...dsh].every(s=>s.turns.length===0));
@@ -249,6 +265,10 @@ test('Studio project picker follows both embedded sessions and ignores late proj
     await p.waitFor(`location.search==='?project=third' &&
       !!document.querySelector('[data-provider=codex][data-active=local]') &&
       !!document.querySelector('[data-provider=dsh][data-active=off]')`);
+    assert.ok(await p.eval("import('/studio/core.js').then(({S})=>S.store?.base.id==='third' && S.connected && S.sessions.codex.phase==='ready' && S.sessions.dsh.phase==='off')"));
+    assert.equal(projects.third.codex?.phase,'ready');
+    assert.ok(!projects.third.dsh);
+    assert.ok([...codex,...dsh].every(s=>s.turns.length===0));
     assert.deepEqual(p.errors,[]);
   }finally{await browser.close();}
 });

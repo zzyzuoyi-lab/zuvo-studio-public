@@ -43,6 +43,8 @@ import { cliWriter } from './bridge/cli-agent.js';
 import { prepareJobImages } from './bridge/image-generation.js';
 import { interactivePackages } from './export/interactive-package.js';
 import { StudioDsh, dshState } from './bridge/studio-dsh.js';
+import { StudioAntigravity } from './bridge/antigravity.js';
+import { findCli } from './bridge/cli-discovery.js';
 import { WorkspaceFonts } from './app/workspace-fonts.js';
 import { StudioCodex, codexState } from './bridge/studio-codex.js';
 
@@ -90,7 +92,7 @@ export function studioConfig(env = process.env) {
   return { target_agent_id: t, target_name: env.ZPPT_STUDIO_TARGET_NAME || ({ codex: 'Codex', 'deepseek-harness': 'DeepSeek Harness' }[t] || t) };
 }
 
-export function startServer({ port = 4317, home = defaultHome(), projectsDir, host = '127.0.0.1', fallbackToFreePort = false, windowTracker = null, chooseSave, writeInfo = true, onShutdown = null, studio = studioConfig(), pinned = false, recipeGate = true, communityUrl = process.env.ZUVO_HUB_URL, createCodex, createDsh } = {}) {
+export function startServer({ port = 4317, home = defaultHome(), projectsDir, host = '127.0.0.1', fallbackToFreePort = false, windowTracker = null, chooseSave, writeInfo = true, onShutdown = null, studio = studioConfig(), pinned = false, recipeGate = true, communityUrl = process.env.ZUVO_HUB_URL, createCodex, createDsh, createAgy, updates, editorReady } = {}) {
   const instance = crypto.randomUUID();
   let reviewing=false;
   async function inspectVisuals(project,slides,assets){
@@ -110,6 +112,7 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
   const interactions = interactivePackages(workspaceFonts);
   const printer=pdfPrinter(workspaceFonts);
   const dsh = new StudioDsh(home, () => info, createDsh);
+  const agy = new StudioAntigravity(home,()=>info,createAgy,projectsDir||path.join(home,'projects'));
   const builtins = ['codex','deepseek-harness'].includes(studio.target_agent_id);
   const hid = homeId(home);
   let skillVersion = null;
@@ -266,6 +269,16 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
   };
 
   const quality=qualityService({home,workspaceFonts,token,port:()=>server.address().port});
+  let pendingWrites=0;
+  function updateBusy(){
+    if(pendingWrites || reviewing || windowTracker?.count>1 || [...apiAgent.pending.values()].some(p=>p.expires>Date.now()))return true;
+    store.list();
+    for(const p of store.projects.values()){
+      if(p.jobs.some(j=>['queued','blocked','assigned','claimed','running'].includes(j.status)))return true;
+      if([p.codex,p.dsh,p.agy].some(s=>s && !s.closed && (s.active||s.changing||s.greeting||['working','connecting'].includes(s.phase))))return true;
+    }
+    return false;
+  }
   const server = http.createServer(async (req, res) => {
     try {
       // DNS-rebinding guard: only answer requests addressed to loopback.
@@ -283,13 +296,33 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
       if (parts[0] !== 'api') return send(res, 404, { error: { code: 'NOT_FOUND', message: 'not found' } });
       // /api/health needs no token: the launcher uses it to tell this install's server
       // (same home_id, pid and instance as .zppt/server.json) from anything else on the port.
-      if (parts[1] === 'health' && parts.length === 2 && req.method === 'GET') return send(res, 200, { ok: true, app: 'zuoyi-ppt', version: PACKAGE_VERSION, api: 1, pid: process.pid, instance, home_id: hid });
+      if (parts[1] === 'health' && parts.length === 2 && req.method === 'GET') return send(res, 200, { ok: true, app: 'zuoyi-ppt', version: PACKAGE_VERSION, api: 1, pid: process.pid, instance, home_id: hid, ...(updates?{updates:updates.status().kind}:{}) });
 
       const given = req.headers['x-zppt-token'] || url.searchParams.get('token');
       if (!given || given.length !== token.length || !crypto.timingSafeEqual(Buffer.from(given), Buffer.from(token))) {
         return send(res, 401, { error: { code: 'UNAUTHORIZED', message: 'missing or bad x-zppt-token' } });
       }
 
+      if(parts[1]==='updates'){
+        if(parts.length!==3 || req.method!=='POST' || req.headers['x-zppt-client']!=='studio' ||
+           !req.headers['x-zppt-token'] || req.headers.origin!=='http://'+req.headers.host)
+          return send(res,403,{error:{code:'FORBIDDEN',message:'请在本机 Studio 中检查更新。'}});
+        const action=parts[2];
+        if(action==='started')return send(res,200,{result:editorReady?.()});
+        if(!updates && action==='check')return send(res,200,await checkRelease(PACKAGE_VERSION));
+        if(!updates || !['check','status','download','cancel','apply'].includes(action))
+          return send(res,404,{error:{code:'NOT_FOUND',message:'该版本请通过下载页升级。'}});
+        const body=['download','apply'].includes(action)?await readJson(req,512):{};
+        // No client-supplied URL, path, command line or verification key.
+        if(!body || Object.keys(body).some(key=>key!=='version'))
+          return send(res,400,{error:{code:'INVALID',message:'请重新检查版本。'}});
+        return send(res,200,await updates.command(action,body,updateBusy));
+      }
+      if(updates && !['HEAD','GET'].includes(req.method)){
+        if(updates.locked)return send(res,409,{error:{code:'BUSY',message:'正在重启更新，请稍后重试。'}});
+        pendingWrites++;
+        res.once('close',()=>{pendingWrites--;});
+      }
       if(windowTracker && parts.length===2 && parts[1]==='window' && req.method==='GET')
         return windowTracker.attach(res);
       if(parts[1]==='chart-workbook'&&parts.length===2&&req.method==='POST'){
@@ -354,11 +387,6 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
       }
       // Which agent-facing entry point made this call (observed, not declared).
       const transport = ['mcp', 'cli', 'bridge', 'studio'].includes(req.headers['x-zppt-client']) ? req.headers['x-zppt-client'] : 'http';
-      if(url.pathname==='/api/updates/check'&&req.method==='POST'){
-        if(transport!=='studio'||!req.headers['x-zppt-token']||req.headers.origin!=='http://'+req.headers.host)
-          throw new RuntimeError('INVALID','请在 Studio 中检查更新。');
-        return send(res,200,await checkRelease(PACKAGE_VERSION));
-      }
       // /api/agents: the server-wide Agent Registry (ADR-004)
       // Tutorial technique library (Task 37): INDEX for routing, full bodies with proof of loading.
       // 设计库 → 动画: every tutorial technique, with the in-app reproduction slides that play it
@@ -416,6 +444,10 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
             req.headers.origin!=='http://'+req.headers.host)
           throw new RuntimeError('FORBIDDEN','请在本机 Studio 中检测助手。');
         const input=await readJson(req,8192);
+        if(input.provider==='agy'){
+          res.setHeader('Cache-Control','no-store');
+          return send(res,200,{installed:!!findCli('agy')});
+        }
         const cli=cliWriter(input.provider,{token,path:input.path,home,projectsDir:store.root,refresh:input.refresh===true});
         res.setHeader('Cache-Control','no-store');
         return send(res,200,await cli.status);
@@ -482,7 +514,7 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
         return send(res,200,await interactions.ready(project,revision));
       }
 
-      if (!sub && m === 'GET') return send(res, 200, { ...project.snapshot(), codex: codexState(project), dsh: dshState(project), materials:project.materials.publicInfo(), practice: !!isPractice(project.dir), studio: { ...studio, attachments: { limits: project.attachments.limits, accept: ACCEPT } } });
+      if (!sub && m === 'GET') return send(res, 200, { ...project.snapshot(), codex: codexState(project), dsh: dshState(project), agy:builtins?agy.state(project):undefined, materials:project.materials.publicInfo(), practice: !!isPractice(project.dir), studio: { ...studio, attachments: { limits: project.attachments.limits, accept: ACCEPT } } });
 
       if(sub==='quality'){
         if(m==='GET' && parts.length===7 && ['office.png','studio.png','diff.png'].includes(parts[6]))
@@ -553,6 +585,27 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
         }
         const result = await apiAgent.handle(project, input, signal, cli);
         return send(res, 200, result);
+      }
+      if(sub==='agy-session' && parts.length===4 && m==='POST'){
+        if(!builtins || transport!=='studio' || !req.headers['x-zppt-token'] || req.headers.origin!=='http://'+req.headers.host)
+          throw new RuntimeError('FORBIDDEN','请在本机 Studio 中连接 Agent。');
+        const {action,selection,path:chosen,from,confirm,chat}=await readJson(req,24576);
+        res.setHeader('Cache-Control','no-store');
+        if(action==='chat'){
+          if(typeof chat!=='string'||!chat.trim()||chat.length>6000||chat.includes(token))
+            throw new RuntimeError('INVALID','请检查对话内容。');
+          if(!project.agy || project.agy.closed)throw new RuntimeError('INVALID','请先连接 Antigravity。');
+          const reply=await project.agy.utilityTurn(chat);
+          if(!reply)throw new RuntimeError('INVALID','Antigravity 未返回有效回复，请检查连接及额度。');
+          return send(res,200,{reply});
+        }
+        if(action==='disconnect')return send(res,200,agy.disconnect(project));
+        if(action==='select-model'||action==='refresh-models')return send(res,200,await agy.models(project,action,selection));
+        if(action==='quota'||action==='check-tools' && confirm===true)return send(res,200,await agy.diagnose(project,action));
+        if(!['connect','login','inherit','restore'].includes(action))throw new RuntimeError('INVALID','请确认操作。');
+        if(action==='inherit' && (typeof from!=='string'||!/^[a-z0-9][a-z0-9-]{0,47}$/.test(from)||from===project.id))
+          throw new RuntimeError('INVALID','请指定原作品。');
+        return send(res,200,agy.connect(project,{action,from,path:['connect','login'].includes(action)?chosen:undefined,login:action==='login'}));
       }
       if ((sub === 'codex-session' || sub === 'dsh-session') && parts.length === 4 && m === 'POST') {
         const agent = sub === 'dsh-session' ? dsh : codex;
@@ -632,17 +685,19 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
         project.on('pulse', pulse);
         const session = () => res.write('event: codex-session\ndata: ' + JSON.stringify(codexState(project)) + '\n\n');
         const dshUpdate = () => res.write('event: dsh-session\ndata: ' + JSON.stringify(dshState(project)) + '\n\n');
+        const agyUpdate=()=>res.write('event: agy-session\ndata: '+JSON.stringify(agy.state(project))+'\n\n');
         if (builtins) {
+          project.on('agy-session',agyUpdate);
           project.on('codex-session', session);
           project.on('dsh-session', dshUpdate);
-          session(); dshUpdate();
+          session(); dshUpdate(); agyUpdate();
         }
         const ping = setInterval(() => res.write(`: ping\n\n`), 15000);
         const trashed=()=>res.end('event: trashed\ndata: {}\n\n');
         project.once('trashed',trashed);
         res.once('close',()=>project.off('trashed',trashed));
         project.on('event', write);
-        res.on('close', () => { disconnect(); clearInterval(ping); project.off('codex-session', session); project.off('dsh-session', dshUpdate); project.off('pulse', pulse); project.off('event', write); });
+        res.on('close', () => { disconnect(); clearInterval(ping); project.off('codex-session', session); project.off('dsh-session', dshUpdate); project.off('agy-session',agyUpdate); project.off('pulse', pulse); project.off('event', write); });
         return;
       }
 
@@ -910,6 +965,7 @@ export function startServer({ port = 4317, home = defaultHome(), projectsDir, ho
     const cleaning=Promise.all([quality.close(),hub.close()]);
     codex.close();
     dsh.close();
+    agy.close();
     windowTracker?.close();
     server.close(() => {
       if (writeInfo && info) {

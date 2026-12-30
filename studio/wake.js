@@ -5,6 +5,7 @@ import { S, $, api, esc, toast, invalidate } from './core.js';
 import { waitInstruction } from './agent-guidance.js';
 import { fixedTarget } from './actions.js';
 import { renderModels } from './codex-models.js';
+import { agyLabel, agySettings, agyPath } from './antigravity.js';
 
 /** The sentence, always for the project that is open now. */
 export const wakePrompt = (projectId = S.projectId) => waitInstruction(projectId);
@@ -72,7 +73,7 @@ export function receiveConnection(state,provider = S.provider) {
 // Keep only project/provider identifiers while switching. The new project
 // receives its own session and state from the server, never the previous UI's.
 export function connectionSource(){
-  const providers=['codex','dsh'].filter(p=>S.sessions[p]?.switchable && !S.sessions[p].listening);
+  const providers=['codex','dsh','agy'].filter(p=>S.sessions[p]?.switchable && !S.sessions[p].listening);
   // The selection can be reused even for manual images with no active
   // text session. Only the explicitly switchable sessions may reconnect.
   return {from:S.projectId,providers,preferred:S.provider};
@@ -91,21 +92,21 @@ export async function inheritConnections(source,current){
       });
       if(current() && S.sessions[provider]===before)receiveConnection(state,provider);
     }catch{
-      if(current())toast('未能恢复 '+(provider==='codex'?'Codex':'DeepSeek')+' 连接，请在当前作品中重试。',{kind:'err'});
+      if(current())toast('未能恢复 '+(provider==='codex'?'Codex':provider==='agy'?'Antigravity':'DeepSeek')+' 连接，请在当前作品中重试。',{kind:'err'});
     }
   }));
 }
 
 export async function changeConnection(action) {
   const project = S.projectId, provider = S.provider;
-  if (!S.connected || !project) return;
+  if ((!S.connected && !(provider==='agy' && S.es?.readyState===EventSource.CONNECTING)) || !project) return;
   S.waking = '';
   const optimistic = { phase: action === 'disconnect' ? 'off' : 'connecting', listening: false };
   receiveConnection(optimistic);
   try {
     const state = await api(`/projects/${encodeURIComponent(project)}/${provider}-session`, {
       method:'POST',headers:{'x-zppt-client':'studio'},
-      body:JSON.stringify({action,...(provider==='codex' && ['login','connect'].includes(action)?{verify:true}:{})}),
+      body:JSON.stringify({action,...(provider==='agy'?{path:agyPath()}:{}),...(provider==='codex' && ['login','connect'].includes(action)?{verify:true}:{})}),
     });
     if (S.projectId === project && S.sessions[provider] === optimistic) receiveConnection(state,provider);
   } catch (e) {
@@ -131,28 +132,29 @@ const chevron = symbol('m6 9 6 6 6-6');
 export function renderConnection(ts) {
   renderModels();
   const dsh = S.provider === 'dsh';
-  const agent = dsh ? 'DeepSeek' : 'Codex';
+  const agy = S.provider === 'agy';
+  const agent = agy ? 'Antigravity' : dsh ? 'DeepSeek' : 'Codex';
   const box = $('#codexDock'), status = $('#routeStatus'), note = $('#routeNote'), more = $('#wakeBar');
   const { phase, listening } = S.connection;
   const kind = S.connected ? ts.kind : 'linking';
   const waiting = S.jobs.filter(j => ['blocked', 'assigned', 'queued'].includes(j.status) && j.routing?.target_agent_id === ts.id).length;
   const parked=Math.min(waiting,S.connection.parked||0);
-  const key = [S.projectId, S.provider, kind, phase, listening, waiting, parked, ts.note, S.connection.step, ts.detail].join('|');
+  const key = [S.projectId, S.provider, kind, phase, listening, waiting, parked, ts.note, S.connection.step, ts.detail,agy && JSON.stringify(S.connection.metrics)].join('|');
   if (status.dataset.key === key) return;
   status.dataset.key = key;
   const wasFocused = status.contains(document.activeElement) || more.contains(document.activeElement);
   const step = { hello:'等待 Codex 回复', start: '启动本地会话', login: '验证登录状态', tools: '加载项目工具', signin:'等待浏览器登录' };
-  const label = !S.connected ? '正在重连 Studio' : kind === 'connecting' ? step[S.connection.step] || '正在连接' : ts.detail;
+  const label = !S.connected ? '正在重连 Studio' : kind === 'connecting' ? step[S.connection.step] || '正在连接' : agy && (S.connection.metrics?.checking || kind==='listening') ? agyLabel(S.connection) : ts.detail;
   const busy = ['connecting', 'linking', 'pending', 'working'].includes(kind);
   const ready = kind === 'listening';
   const external = ready && listening && phase !== 'ready';
   const canConnect = ['offline','error','manual'].includes(kind);
-  const signIn=!dsh && S.connection.error==='login';
-  const caption = signIn ? '登录 Codex' : kind === 'offline' ? '连接 ' + agent : kind === 'manual' ? '站内连接' : '重试';
+  const signIn=!agy && !dsh && S.connection.error==='login';
+  const caption = signIn ? '登录 Codex' : agy && S.connection.error==='login' ? '登录 CLI' : kind === 'offline' ? agy?'连接':'连接 ' + agent : kind === 'manual' ? '站内连接' : '重试';
   const desc = canConnect && waiting ? `连接后将按顺序处理 ${waiting} 项已提交的任务。`
     : parked ? `切换前的 ${parked} 项任务没有自动启动。需要处理时请重新指定助手。` : '';
   const noteText = S.connected ? [ts.note, desc].filter(Boolean).join(' ') : '连接恢复后会自动同步任务。';
-  box.dataset.state = !dsh && ready && !external && !['edited','responded'].includes(S.connection.health?.state)
+  box.dataset.state = !agy && !dsh && ready && !external && !['edited','responded'].includes(S.connection.health?.state)
     ? S.connection.health?.state || 'local' : kind;
   box.dataset.provider = S.provider;
   status.className = 'route-status cx-status st-' + kind;
@@ -161,7 +163,8 @@ export function renderConnection(ts) {
     <span class="cx-info"><b>${agent}</b><span class="cx-label" role="status"><i></i>${esc(label)}${external ? ' · 桌面' : ''}</span></span>
     ${canConnect ? `<button type="button" class="cx-primary" data-session="connect" aria-label="${kind === 'error' ? '重试连接 '+agent : '连接 '+agent}" title="在 Studio 内直接连接 ${agent}">${kind==='error' ? retryIcon : connectIcon}${caption}</button>` : ''}
     ${kind === 'connecting' ? '<button type="button" class="cx-cancel" data-session="disconnect">取消</button>' : ''}
-    ${!busy ? `<button type="button" class="cx-more" aria-expanded="false" aria-controls="wakeBar" aria-label="连接选项" title="连接选项">${chevron}</button>` : ''}`;
+    ${agy && !busy ? '<button class="btn sm ghost" id="agySettings" type="button">'+(ready?'工具检测':'设置')+'</button>':''}
+    ${!agy && !busy ? `<button type="button" class="cx-more" aria-expanded="false" aria-controls="wakeBar" aria-label="连接选项" title="连接选项">${chevron}</button>` : ''}`;
   note.textContent = noteText;
   note.hidden = !noteText;
   note.className = 'route-note' + (kind === 'error' ? ' warn' : '');
@@ -169,10 +172,11 @@ export function renderConnection(ts) {
   more.replaceChildren();
   const options = $('.cx-more', status);
   const command = $('[data-session]', status);
+  if(agy && $('#agySettings',status))$('#agySettings',status).onclick=()=>agySettings(changeConnection);
   if (command) {
-    if(!dsh && command.dataset.session==='connect')command.title='发送一次“你好”确认连接，不包含文稿。';
+    if(!agy && !dsh && command.dataset.session==='connect')command.title='发送一次“你好”确认连接，不包含文稿。';
     if(signIn){command.title=caption;command.setAttribute('aria-label',caption)}
-    command.onclick = () => changeConnection(signIn?'login':command.dataset.session);
+    command.onclick = () => changeConnection(signIn || agy && command.dataset.session==='connect'?'login':command.dataset.session);
   }
   if (options) options.onclick = () => {
     more.hidden = !more.hidden;

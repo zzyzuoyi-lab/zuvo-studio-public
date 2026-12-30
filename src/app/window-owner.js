@@ -61,6 +61,7 @@ export function browserWindows(onEmpty,{grace=2000,startup=90000}={}){
   }
   schedule(startup);
   return {
+    get count(){return live.size;},
     attach(res){
       if(ended){res.writeHead(204);res.end();return;}
       clearTimeout(timer);

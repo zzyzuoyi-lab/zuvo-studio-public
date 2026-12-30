@@ -16,7 +16,7 @@ const json=file=>{
 };
 const canonical=file=>{try{return fs.realpathSync.native(file);}catch{return null;}};
 const nodeScript=file=>({file:process.execPath,args:[file]});
-const override=(id,env)=>env[id==='doubao'?'ZUVO_DOUBAO_EXE':'ZUVO_WORKBUDDY_EXE'];
+const override=(id,env)=>id==='agy'?env.ZUVO_AGY_EXE:env[id==='doubao'?'ZUVO_DOUBAO_EXE':'ZUVO_WORKBUDDY_EXE'];
 const aliases=['codebuddy','codebuddy-code','cbc'];
 const blocked=reason=>({reason});
 const invalid=()=>blocked('invalid_path');
@@ -104,7 +104,26 @@ function validBuddyPackage(entry){
     fileExists(path.join(root,'dist','codebuddy-headless.js'));
 }
 
+// Antigravity's "antigravity" shim may open an IDE. Only resolve the CLI.
+function agyBinary(file){
+  if(!local(file))return;
+  const dir=path.dirname(file),name=path.basename(file);
+  if(win && /^(?:agy|antigravity)\.cmd$/i.test(name))file=path.join(dir,'agy.exe');
+  if(!(win?/^agy\.exe$/i:/^agy$/).test(path.basename(file))||!fileExists(file))return;
+  return {file,args:[]};
+}
+
 export function findCli(id,env=process.env){
+  if(id==='agy'){
+    if(env.ZUVO_AGY_EXE)return agyBinary(env.ZUVO_AGY_EXE)||null;
+    const home=env.USERPROFILE||env.HOME;
+    for(const dir of [...binDirs(env),env.LOCALAPPDATA && path.join(env.LOCALAPPDATA,'agy','bin'),
+      home && path.join(home,'.agy','bin'),home && path.join(home,'.antigravity','bin')]){
+      const found=dir && agyBinary(path.join(dir,win?'agy.exe':'agy'));
+      if(found)return found;
+    }
+    return null;
+  }
   if(!isCli(id))return null;
   const custom=override(id,env);
   const native=doubaoNative(env);
@@ -168,7 +187,7 @@ async function signedVendor(file,id,refresh){
     const {stdout}=await promisify(execFile)(ps,['-NoLogo','-NoProfile','-NonInteractive','-Command',script],{
       env:{...process.env,ZUVO_VERIFY_FILE:file},windowsHide:true,encoding:'utf8',timeout:6500,maxBuffer:16384});
     const vendor=id==='workbuddy'?/\bO="?Tencent (?:Technology|Cloud|International)\b/i:/\bO="?(?:Beijing Feishu|Beijing Bytedance|ByteDance|Beijing Doubao)\b/i;
-    if(vendor.test(stdout)){
+    if(id==='agy'?/\bO="?Google LLC"?\s*,/i.test(stdout):vendor.test(stdout)){
       if(signatures.size>16)signatures.clear();
       signatures.set(key,mtime);return true;
     }
@@ -181,6 +200,17 @@ async function manualCli(id,raw,env,roots,refresh){
   const file=raw.trim().replace(/^"([^"]+)"$/,'$1');
   if(!allowedFile(file,roots))return invalid();
   const dir=path.dirname(file),name=path.basename(file).toLowerCase();
+  if(id==='agy'){
+    const binary=agyBinary(file);
+    if(!binary || !allowedFile(binary.file,roots))return invalid();
+    if(win)return binary;
+    const target=canonical(binary.file);
+    const magic=Buffer.alloc(4);
+    const fd=fs.openSync(target,'r');
+    try{fs.readSync(fd,magic);}finally{fs.closeSync(fd);}
+    if(!['7f454c46','cffaedfe','feedfacf','cafebabe','cafebabf'].includes(magic.toString('hex')))return invalid();
+    return {...binary,file:target};
+  }
   if(id==='workbuddy'){
     const embedded=configuredWorkBuddy(file,env);
     if(embedded){
@@ -228,6 +258,7 @@ export async function resolveCli(id,{env=process.env,path:chosen,refresh=false,h
       files.push(path.join(path.dirname(entry),'..','dist','codebuddy-headless.js'));
     }
     if(files.some(file=>!allowedFile(file,roots)))return invalid();
+    if(id==='agy' && win && !await signedVendor(found.file,id,refresh))return invalid();
     // A portable CLI can keep its vendor profile on the same drive. This
     // override is process-local and cannot be supplied by a browser request.
     if(found.portableProfile && !await signedVendor(found.file,id,refresh))return invalid();

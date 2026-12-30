@@ -32,7 +32,7 @@ function copy(phase,skipped) {
       say('点击左侧的素材目录按钮。','Click the media folder button on the left.')];
     case 'folder':return [
       say('选择你愿意分享的目录','Choose what to share'),
-      say('关联后，Codex 和 DeepSeek 可以按任务读取目录内容。只想了解功能，留空就好。','Once linked, Codex and DeepSeek can read files for a task. Leave the field empty to explore without sharing.'),
+      say('关联后，Codex、DeepSeek 和 Antigravity 可以按任务读取目录内容。只想了解功能，留空就好。','Once linked, Codex, DeepSeek and Antigravity can read files for a task. Leave the field empty to explore without sharing.'),
       say('看完点击「完成」，无需关联。','Click Done to continue without linking a folder.')];
     case 'agent':return [
       say('选择项目助手','Choose a project agent'),

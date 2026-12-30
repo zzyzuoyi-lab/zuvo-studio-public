@@ -24,7 +24,7 @@ import * as ATT from './attach.js';
 import {openCoverEditor} from './cover-editor.js';
 import {openCallouts} from './callouts.js';
 import {renderMaterials,materialsSheet} from './materials-folder.js';
-import { wakeHtml, bindWake, receiveConnection, renderConnection, connectionSource, inheritConnections } from './wake.js';
+import { wakeHtml, bindWake, receiveConnection, renderConnection, connectionSource, inheritConnections, changeConnection } from './wake.js';
 import { apiSettings, renderApi, renderCli, closeProjectApi } from './review.js';
 import { bindConnectors, discoverCli, showInstallHint } from './connectors.js';
 import { cliOptions, isCli, usesReview } from './cli.js';
@@ -88,6 +88,19 @@ async function openProject(id, generation=++projectGeneration) {
   closeProjectApi();
   closeProjectImages();
   if (S.projectId && S.projectId !== id) {
+    // The URL changes before the next snapshot and handshakes arrive. Do
+    // not leave the previous project's status or commands usable meanwhile.
+    for(const button of $$('#agentChoice button')){
+      button.dataset.active='switching';
+      button.removeAttribute('data-connected');
+    }
+    $('#agentChoice').hidden=$('#codexModels').hidden=$('#imageDock').hidden=$('#wakeBar').hidden=true;
+    $('#presence').className='presence off';
+    $('#presence span').textContent=translate('正在重新连接…');
+    $('#presence').title='';
+    $('#routeNote').hidden=true;
+    $('#routeStatus').replaceChildren();
+    delete $('#routeStatus').dataset.key;
     S.store=null; S.jobs=[]; S.agents=[]; S.materials=null;
     S.animationBrief=null;
     ATT.resetForProject(); $('#composerInput').value=''; autosize();
@@ -116,10 +129,10 @@ async function resync() {
   if (S.store?.base.id === snap.deck.id) S.store.resetBase(snap.deck);
   else S.store = new DeckStore(snap.deck, { onChange: () => invalidate('canvas', 'rail', 'panel', 'top', 'live', 'composer'), onError: storeError });
   S.materials=snap.materials || null;
-  S.sessions = {codex:snap.codex, dsh:snap.dsh, api:S.sessions.api || {phase:'off'},
+  S.sessions = {codex:snap.codex, dsh:snap.dsh, agy:snap.agy, api:S.sessions.api || {phase:'off'},
     doubao:S.sessions.doubao || {phase:'off'},workbuddy:S.sessions.workbuddy || {phase:'off'}};
   const provider = safeGet('zuvo.agent.' + S.projectId) || switchingFrom?.preferred;
-  S.provider = usesReview(provider) && snap.dsh ? provider : snap.dsh && (provider ? provider === 'dsh' : snap.studio?.target_agent_id === 'deepseek-harness') ? 'dsh' : 'codex';
+  S.provider = provider==='agy' && snap.agy ? 'agy' : usesReview(provider) && snap.dsh ? provider : snap.dsh && (provider ? provider === 'dsh' : snap.studio?.target_agent_id === 'deepseek-harness') ? 'dsh' : 'codex';
   if (switchingFrom && snap.dsh) safeSet('zuvo.agent.' + project,S.provider);
   S.jobs = snap.jobs; S.agents = snap.agents; S.seq = snap.seq; S.studio = snap.studio || null; S.practice = snap.practice === true;
   receiveStage(snap.live_stage);
@@ -164,6 +177,7 @@ function connect() {
   });
   es.addEventListener('codex-session', m => { if (S.es === es) receiveConnection(JSON.parse(m.data),'codex'); });
   es.addEventListener('dsh-session', m => { if (S.es === es) receiveConnection(JSON.parse(m.data),'dsh'); });
+  es.addEventListener('agy-session', m => { if (S.es === es) receiveConnection(JSON.parse(m.data),'agy'); });
   es.addEventListener('presence', message => {
     if (S.es !== es) return;
     const pulse = JSON.parse(message.data);
@@ -276,7 +290,7 @@ onRender('top', () => {
   else if (listening) { cls = 'ready'; text = `${listening.name} 待命`; }
   else if (any) { cls = 'ready'; text = `${any.name} 在线`; }
   else { cls = 'idle'; text = '没有 Agent'; }
-  if (S.provider === 'codex' && S.connection?.phase === 'ready' && !S.connection.listening && !['responded','edited'].includes(S.connection.health?.state))
+  if (S.connected && S.provider === 'codex' && S.connection?.phase === 'ready' && !S.connection.listening && !['responded','edited'].includes(S.connection.health?.state))
     cls = S.connection.health?.state === 'failed' ? 'failed' : 'unverified';
   pres.className = `presence ${cls}`;
   pres.querySelector('span').textContent = text;
@@ -286,7 +300,11 @@ setInterval(() => invalidate('top', 'feed', 'route', 'composer'), 15000);
 
 $('#presence').onclick = () => setTab('agent', { open: true });
 import {setupReleaseCheck} from './releases.js';
-setupReleaseCheck();
+const updateReady=()=>window.zuvoClosing?.()==='ok' && !sending && !S.animationBrief &&
+  !$('#composerInput').value.trim() && !ATT.count() && !S.modelUpdate &&
+  !Object.values(S.sessions).some(s=>['working','connecting','authorizing'].includes(s?.phase));
+window.zuvoUpdateReady=updateReady;
+const startUpdateCheck=setupReleaseCheck(updateReady);
 $('#projBtn').onclick = async (e) => {
   const anchor = e.currentTarget;
   try { await S.store?.settle(); await projectList(); } catch(err){toast(err.message,{kind:'err'});return;}
@@ -425,7 +443,7 @@ function newProjectSheet() {
     <input id="npId" maxlength="120" autocomplete="off" spellcheck="false" placeholder="未命名演示文稿" value="${esc(defaultProjectId())}">
     <div class="np-assistant" ${S.studio && !['codex','deepseek-harness'].includes(S.studio.target_agent_id)?'hidden':''}>
       <label for="npAgent">项目助手</label>
-      <select id="npAgent"><option value="codex">Codex</option><option value="dsh">DeepSeek Harness</option><option value="api">API Key</option>${cliOptions}</select>
+      <select id="npAgent"><option value="codex">Codex</option><option value="dsh">DeepSeek Harness</option><option value="api">API Key</option>${cliOptions}<option value="agy">Antigravity CLI · Gemini</option></select>
     </div>
     <p class="dim" id="npCliNote" hidden>CLI 使用终端登录的账号，发送可能消耗额度。请先预览提案，再应用修改。</p>
     <label class="np-pitch"><input type="checkbox" id="npPitch"><b>国赛路演</b><span>按项目组织论点、实物和测算</span></label>
@@ -680,7 +698,7 @@ onRender('feed', () => {
     ...S.jobs.map((j) => ({ t: Date.parse(j.created_at), kind: 'job', j })),
     ...S.messages.map((m) => ({ t: Date.parse(m.ts), kind: 'msg', m })),
   ].sort((a, b) => a.t - b.t).slice(-60);
-  const sig = String(!!view()?.slides.length) + S.provider + (S.connection?.phase === 'working' ? S.connection.step : '') + JSON.stringify(items.map((i) => i.kind === 'cli' ? ['cli',i.seq] : i.kind === 'job' ? [i.j.id, i.j.status, i.j.codex_model, i.j.dsh_model, i.j.messages?.length, i.j.claimed_by, i.j.revisions?.length, i.j.stage, i.j.pending_feedback, i.j.quality_review, i.j.messages?.at(-1)?.ts, i.j.assignment?.agent_id, i.j.blocked?.message, i.j.attachments?.length] : [i.m.seq])) + (S.projectId || '') + Math.floor(Date.now() / 30000);
+  const sig = String(!!view()?.slides.length) + S.provider + (S.connection?.phase === 'working' ? S.connection.step : '') + JSON.stringify(items.map((i) => i.kind === 'cli' ? ['cli',i.seq] : i.kind === 'job' ? [i.j.id, i.j.status, i.j.codex_model, i.j.dsh_model, i.j.agy_model, i.j.messages?.length, i.j.claimed_by, i.j.revisions?.length, i.j.stage, i.j.pending_feedback, i.j.quality_review, i.j.messages?.at(-1)?.ts, i.j.assignment?.agent_id, i.j.blocked?.message, i.j.attachments?.length] : [i.m.seq])) + (S.projectId || '') + Math.floor(Date.now() / 30000);
   if (sig === feedSig) return;
   feedSig = sig;
   const atEnd = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 40;
@@ -728,7 +746,7 @@ onRender('feed', () => {
     const stepLabel = fixedJob && j.status === 'running' && j.claimed_session?.startsWith('studio-') && S.connection?.phase === 'working'
       ? A.targetStatus()?.detail : null;
     const blocked = j.status !== 'blocked' || !j.blocked ? ''
-      : fixedJob && ['codex','deepseek-harness'].includes(ft.id) && S.connection ? `<div class="job-blocked cx-queued">等待 ${esc(ft.name)} 接单<button class="btn sm ghost" data-cancel="${esc(j.id)}">取消任务</button></div>`
+      : fixedJob && ['codex','deepseek-harness','antigravity'].includes(ft.id) && S.connection ? `<div class="job-blocked cx-queued">等待 ${esc(ft.name)} 接单<button class="btn sm ghost" data-cancel="${esc(j.id)}">取消任务</button></div>`
       : fixedJob ? `<div class="job-blocked"><b>${esc(ft.name)} 未连接：${esc(j.blocked.message)}</b><span class="dim">任务会一直等 ${esc(ft.name)}，不会交给别人；它连上后自动接手。${firstBlocked === j.id ? `在 ${esc(ft.name)} 里发送下面这句话：` : '同一个项目只需唤醒一次，见上面的指令。'}</span>${firstBlocked === j.id ? wakeHtml({ compact: true }) : ''}<div class="acts"><button class="btn sm ghost" data-cancel="${esc(j.id)}">取消</button></div></div>`
       : `<div class="job-blocked"><b>${esc(j.blocked.message)}</b>${manual ? '<span class="dim">手动指定不会自动换人。</span>' : ''}<div class="acts">${manual ? `<button class="btn sm" data-auto="${esc(j.id)}">改为自动选择</button>` : ''}<button class="btn sm ghost" data-cancel="${esc(j.id)}">取消</button></div></div>`;
     const sc = j.scope || {};
@@ -843,10 +861,10 @@ onRender('route', () => {
   for (const b of $$('#agentChoice button')) {
     b.setAttribute('aria-pressed',String(b.dataset.provider === S.provider));
     const session = S.sessions[b.dataset.provider];
-    b.dataset.active = b.dataset.provider === 'codex' && session?.phase === 'ready' && !session.listening && !['responded','edited'].includes(session.health?.state)
+    b.dataset.active = !S.connected ? 'switching' : b.dataset.provider === 'codex' && session?.phase === 'ready' && !session.listening && !['responded','edited'].includes(session.health?.state)
       ? session.health?.state || 'local' : session?.phase || 'off';
     b.toggleAttribute('data-detected',!!session?.installed);
-    b.toggleAttribute('data-connected',session?.phase==='ready' && (!!session.connected||session.auth==='signed_in'));
+    b.toggleAttribute('data-connected',S.connected && session?.phase==='ready' && (!!session.connected||session.auth==='signed_in'));
     b.disabled = !!S.modelUpdate || (usesReview(S.provider) && S.connection?.phase==='working');
   }
   dock.classList.toggle('cx-dock', direct);
@@ -937,7 +955,7 @@ let sending = false;
 async function send() {
   const reference=S.animationBrief;
   const text = input.value.trim() || (reference?instructionFor(reference):'');
-  if (sending || (!text.trim() && !ATT.count())) return;
+  if (!S.store || sending || (!text.trim() && !ATT.count())) return;
   sending = true;
   const project=S.projectId, provider=S.provider, materials=S.materials?.ref;
   const scope=JSON.stringify(A.effectiveScope());
@@ -950,6 +968,10 @@ async function send() {
     if (project!==S.projectId || reference!==S.animationBrief || provider!==S.provider || materials!==S.materials?.ref ||
         images!==taskImages(reference,A.effectiveScope()) || scope!==JSON.stringify(A.effectiveScope())) {
       toast('范围、模型或素材目录已变化，附件已保留，请确认后重新发送。',{kind:'err'});return;
+    }
+    if(provider==='agy' && ['off','error'].includes(S.connection?.phase)){
+      await changeConnection('login');
+      if(project!==S.projectId||provider!==S.provider||!['ready','connecting','working'].includes(S.connection?.phase))return;
     }
     if (await A.sendInstruction(text,{steer:$('#steerChk').checked,attachments:st.ids,reference}) && project===S.projectId){
       if(S.animationBrief===reference)S.animationBrief=null;
@@ -1109,7 +1131,7 @@ function openCommands() {
   filter();
 }
 $('#commands').onclick=openCommands;
-boot().catch((e) => toast(`打不开：${e.message}`, { kind: 'err', ms: 8000 }));
+boot().then(startUpdateCheck).catch((e) => toast(`打不开：${e.message}`, { kind: 'err', ms: 8000 }));
 
 // ---------------------------------------------------------------- insert bar (APP-022c)
 // Plain manual editing: works with no Agent connected; each insert is one undoable step.

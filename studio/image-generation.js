@@ -33,7 +33,7 @@ function preference(provider,request) {
 }
 export async function restoreImages() {
   if (!vault) return;
-  const results=await Promise.allSettled(['dsh','api','codex'].map(async provider=>{
+  const results=await Promise.allSettled(['dsh','api','codex','agy'].map(async provider=>{
     const data=await preference(provider,'load');
     if (data==='empty') return;
     // A damaged record still needs a working Forget button. Never enable
@@ -78,7 +78,7 @@ function settings() {
   const external=config?.source==='api'?config:[...routes.values()].find(c=>c.source==='api');
   const codex=provider==='codex', canUseNative=codex && ready() && S.connection.nativeImageGen;
   const {host,close}=openSheet(`<form id="apiSettings" class="image-config" autocomplete="off">
-    <span class="eyebrow">${codex?'Codex':provider==='dsh'?'DeepSeek Harness':'API Key'}</span><h2>生图模型</h2>
+    <span class="eyebrow">${codex?'Codex':provider==='dsh'?'DeepSeek Harness':provider==='agy'?'Antigravity':'API Key'}</span><h2>生图模型</h2>
     <div class="image-options">
     <label>生图来源<select id="imageSource" autofocus>
       ${codex?' <option value="codex" '+(canUseNative?'':'disabled')+'>'+(canUseNative?'Codex 原生 ImageGen':ready()?'当前 Codex 服务不支持原生 ImageGen。':'连接 Codex 后可用原生 ImageGen')+'</option>':''}

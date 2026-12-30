@@ -42,17 +42,17 @@
 
 ## Download
 
-[Release notes for 1.3.7](docs/releases/v1.3.7.md) · Keep image settings when creating, opening or importing decks. On Windows, you can save your image API key under your Windows account for the next launch.
+[Release notes for 1.3.8](docs/releases/v1.3.8.md) · Connect Antigravity CLI, install signed updates inside Studio and see the correct connection status when switching decks quickly. Users of 1.3.7 and earlier need one manual upgrade.
 
-For a first installation on Windows, choose the **[Windows installer](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.7/Zuvo-Studio-1.3.7-Setup-x64.exe)**. Use the portable edition to keep your workspace with the application, or Lite to work in a browser.
+For a first installation on Windows, choose the **[Windows installer](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.8/Zuvo-Studio-1.3.8-Setup-x64.exe)**. Use the portable edition to keep your workspace with the application, or Lite to work in a browser.
 
-| [v1.3.7](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/tag/v1.3.7) | Requirements | Launch |
+| [v1.3.8](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/tag/v1.3.8) | Requirements | Launch |
 | --- | --- | --- |
-| [Windows installer · EXE](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.7/Zuvo-Studio-1.3.7-Setup-x64.exe) | Windows 10 or 11 x64. Includes Node.js. | Install and open Zuvo Studio from the Start menu. |
-| [Windows portable · ZIP](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.7/Zuvo-Studio-1.3.7-Windows-x64.zip) | Same desktop requirements. The workspace stays in the extracted folder. | Extract the full archive and run `Start Zuvo Studio.cmd`. |
-| [Lite · ZIP](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.7/Zuvo-Studio-1.3.7-Lite.zip) | Node.js 20+ and a modern browser. | Extract the full archive and run `Start Zuvo.cmd` on Windows. |
+| [Windows installer · EXE](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.8/Zuvo-Studio-1.3.8-Setup-x64.exe) | Windows 10 or 11 x64. Includes Node.js. | Install and open Zuvo Studio from the Start menu. |
+| [Windows portable · ZIP](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.8/Zuvo-Studio-1.3.8-Windows-x64.zip) | Same desktop requirements. The workspace stays in the extracted folder. | Extract the full archive and run `Start Zuvo Studio.cmd`. |
+| [Lite · ZIP](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.8/Zuvo-Studio-1.3.8-Lite.zip) | Node.js 20+ and a modern browser. | Extract the full archive and run `Start Zuvo.cmd` on Windows. |
 
-Both desktop editions require .NET Framework 4.8 and WebView2. The Windows binaries are unsigned. Verify the download against [SHA256SUMS.txt](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.7/SHA256SUMS.txt). Before upgrading, close Studio, back up `Workspace` and follow the [migration guide](desktop/windows/README.md#upgrade-checks).
+Both desktop editions require .NET Framework 4.8 and WebView2. The Windows binaries are unsigned. Verify the download against [SHA256SUMS.txt](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.8/SHA256SUMS.txt). Before upgrading, close Studio, back up `Workspace` and follow the [migration guide](desktop/windows/README.md#upgrade-checks).
 
 [All releases and release notes](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases) · [Run from source](#developers)
 
@@ -120,6 +120,7 @@ You can edit, browse the bundled examples and present locally. To work with AI, 
 | **DeepSeek Harness** | Sign in to the local Harness desktop app. | Select DeepSeek Harness and connect. If the account is unavailable, Studio asks you to sign in. Switching to API billing requires a separate choice. |
 | **WorkBuddy CLI** | Install `codebuddy` or a WorkBuddy edition that includes it. | Connect in Studio and authorize in your browser when prompted. Try a greeting before requesting an edit. |
 | **Doubao CLI** | Install the standalone `doubao` command. | Connect in Studio. Scan the QR code if the CLI needs a new sign-in. |
+| **Antigravity CLI** | Install Google's `agy` command. | Choose Antigravity and connect. You can check Gemini quota or test tool calls. A tool test uses model quota. |
 | **API key** | Choose a service and model that support Chat Completions tool calls. | Verify the endpoint before entering a key. Test the connection and review proposed changes before applying them. |
 
 **Data and costs.** Studio listens on `127.0.0.1` by default and stores projects, assets and history locally. AI tasks can send relevant content to your selected provider and may incur charges. Only link folders the assistant may read. Keep keys, `.zppt` and private decks out of issue reports. See [assistant connections](desktop/windows/README.md#assistant-connection).
