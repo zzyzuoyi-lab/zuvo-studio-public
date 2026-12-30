@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="三份用 Zuvo Studio 做的 PPT。看西湖实拍题字，拖动海运试算滑块，接听月背电台的呼叫。">
+<meta property="og:image" content="https://zzyzuoyi-lab.github.io/zuvo-studio-public/works-poster.jpg">
+<title>Zuvo Studio · 作者作品集</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 72% -20%,#302c56,transparent 56%),#0a0c15;color:#f6f6ff;font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;min-height:100svh;display:grid;place-items:center}
+main{width:min(94%,1650px,calc(177.78svh + 32px));margin:auto;padding:30px 0}
+a{color:#c9c3ff;text-underline-offset:4px;text-decoration:none}
+a:hover{text-decoration:underline;color:#93f5dc}
+:focus-visible{outline:3px solid #94fde1;outline-offset:5px}
+header,footer,header a,header nav,.meta{display:flex;align-items:center;gap:20px}
+header,footer{justify-content:space-between;flex-wrap:wrap}
+header{margin-bottom:24px}
+.brand{color:#f7f4ff;font-size:clamp(21px,2vw,30px);font-weight:770;letter-spacing:-1px;gap:11px}
+header nav{font-weight:500;font-size:15px}
+header nav a:last-child{background:#a3fbe6;color:#0a1626;padding:9px 18px;border-radius:60px;font-weight:700}
+section{display:grid;grid-template-columns:minmax(0,1fr) clamp(316px,26vw,390px);gap:clamp(24px,3vw,54px);align-items:center}
+video{width:100%;aspect-ratio:16/9;display:block;background:#090b10;border-radius:14px;box-shadow:0 24px 75px #0004}
+h1{font-size:clamp(24px,2.4vw,36px);letter-spacing:-.03em;line-height:1.25;margin:0 0 8px}
+.meta{color:#b7b6cf;font-size:14px;margin:0 0 20px}
+button{width:100%;display:flex;gap:14px;align-items:center;position:relative;background:none;font:inherit;color:inherit;text-align:left;border:none;border-top:1px solid #ffffff21;cursor:pointer;padding:16px 0}
+button img{width:36%;height:auto;border-radius:7px;opacity:.73}
+button span{line-height:1.4}
+button b{font-size:17px;display:block}
+button small{font:13px/1.6 ui-monospace,monospace;display:block;letter-spacing:.06em;color:#bdbece;margin-bottom:2px}
+button[aria-current],button:hover,button[aria-current] small{color:#9ff7e3}
+button[aria-current] img,button:hover img{opacity:1}
+button[aria-current]::after{content:"";position:absolute;bottom:-1px;width:var(--elapsed,0%);height:2px;background:#9ff7e3;z-index:1}
+#note{border-top:1px solid #ffffff21;margin:0;padding:15px 0 0;color:#c4c6d8;min-height:5.8em;font-size:15px}
+footer{font-size:14px;color:#babbd0;margin-top:26px;gap:12px 24px}
+footer nav{display:flex;flex-wrap:wrap;gap:18px}
+@media(max-width:1020px),(max-height:620px){
+ main{width:min(94%,850px);padding:16px 0}
+ section{display:block}aside{margin-top:22px}
+ aside nav{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+ button{flex-direction:column;align-items:flex-start;gap:5px;padding:12px 0}button img{width:100%}button b{font-size:15px}
+ .meta{margin:0 0 12px}#note{min-height:0}footer{margin-top:18px}
+}
+@media(max-width:660px){
+ main{width:92%}header{gap:12px;margin-bottom:16px}
+ header nav{justify-content:space-between;font-size:14px;gap:15px}
+ header nav a:last-child{padding:5px 12px}
+ .brand{width:100%}video{border-radius:9px}aside{margin-top:20px}
+ aside nav{gap:10px}button b{font-size:14px}button small{font-size:12px}
+ #note{font-size:14px}footer nav{gap:10px 16px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="brand" href="https://github.com/zzyzuoyi-lab/zuvo-studio-public">
+      <svg aria-hidden="true" width="29" height="29" viewBox="0 0 16 16"><path fill="#b8afff" d="M1 1H15V4L6 12H15V15H1V12L10 4H1Z"/><path fill="#88ffe9" d="M1 5H6L1 9Z"/></svg>
+      Zuvo Studio
+    </a>
+    <nav><a id="lang" href="?lang=en">English</a><a href="./" data-en="Watch tutorial">制作教程</a><a href="https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/latest" data-en="Download ↗">下载最新版 ↗</a></nav>
+  </header>
+  <section>
+    <video controls playsinline muted preload="metadata" poster="works-poster.jpg" aria-labelledby="title" aria-describedby="note" src="studio-reel.mp4">
+      <a href="studio-reel.mp4" data-en="Download the video">下载演示短片</a>
+    </video>
+    <aside>
+      <h1 id="title" data-en="Selected works">作者作品集</h1>
+      <p class="meta" data-en="Three decks · 30 seconds · Silent">三份 PPT　·　30 秒　·　无声短片</p>
+      <nav id="chapters" aria-label="选择作品">
+        <button type="button" data-key="lake" data-t="0" aria-current="true">
+          <img src="lake.webp" alt=""><span><small>00:00</small><b data-en="West Lake">西湖 · 水上行</b></span>
+        </button>
+        <button type="button" data-key="shipping" data-t="10">
+          <img src="shipping.webp" alt=""><span><small>00:10</small><b data-en="Freight Calculator">海运 · 运价试算</b></span>
+        </button>
+        <button type="button" data-key="lunar" data-t="20">
+          <img src="lunar.webp" alt=""><span><small>00:20</small><b data-en="Lunar Radio">月背电台 · 零号回声</b></span>
+        </button>
+      </nav>
+      <p id="note" aria-live="polite">湖上的船还在走，题字淡出，细线依次指向飞檐和远山。</p>
+    </aside>
+  </section>
+  <footer>
+    <span data-en="Join the Zuvo Studio QQ group · 1135698235">Zuvo Studio 用户交流 QQ 群　1135698235</span>
+    <nav><a href="https://github.com/zzyzuoyi-lab/zuvo-studio-public/blob/main/THIRD_PARTY_NOTICES.md#portfolio" data-en="Credits">画面署名</a><a download="Zuvo-Studio-Showreel.mp4" href="studio-reel.mp4" data-en="Download MP4 · 1080p">下载 MP4 · 1080p</a></nav>
+  </footer>
+</main>
+<script>
+const video = document.querySelector('video');
+const buttons = [...document.querySelectorAll('[data-t]')];
+const note = document.getElementById('note');
+const lang = document.getElementById('lang');
+const en = new URLSearchParams(location.search).get('lang') === 'en';
+const descriptions = en ? [
+  'As a boat crosses West Lake, the title fades. Fine lines pick out the eaves and the mountains.',
+  'The price falls from ¥128 to ¥120. Moving the volume slider to 1,178 brings profit back to ¥35,010.',
+  'A distress call opens a map. Four flashes point to compass directions. Repeat the sequence to pick up the signal.'
+] : [
+  note.textContent,
+  '每单降价 8 元，利润降到 27,000 元。拖动销量滑块到 1,178 件，利润回升至 35,010 元。',
+  '接听呼叫，打开航线图。雷达依次闪出四个方向，按顺序点击就能接收信号。'
+];
+if (en) {
+  document.documentElement.lang = 'en';
+  document.title = 'Zuvo Studio · Selected works';
+  document.querySelectorAll('[data-en]').forEach(el => el.textContent = el.dataset.en);
+  document.getElementById('chapters').setAttribute('aria-label', 'Jump to a deck');
+  lang.textContent = '简体中文';
+}
+let active = -1;
+function showChapter(time) {
+  const index = time >= 20 ? 2 : time >= 10 ? 1 : 0;
+  if (index !== active) {
+    active = index;
+    for (const btn of buttons) btn.removeAttribute('aria-current');
+    buttons[index].setAttribute('aria-current', 'true');
+    note.textContent = descriptions[index];
+    lang.href = (en ? 'works.html' : '?lang=en') + '#'+buttons[index].dataset.key;
+  }
+  buttons[index].style.setProperty('--elapsed', Math.min(100, (time - index * 10) * 10) + '%');
+}
+function seek(chapter, play) {
+  const time = Number(chapter.dataset.t);
+  video.currentTime = time;
+  showChapter(time);
+  if (play) video.play().catch(() => video.focus({preventScroll:true}));
+}
+for (const button of buttons) button.addEventListener('click', () => {
+  history.replaceState(null, '', '#' + button.dataset.key);
+  seek(button, true);
+});
+function fromLink() {
+  const chapter = buttons.find(el => el.dataset.key === location.hash.slice(1)) || buttons[0];
+  seek(chapter, !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData);
+}
+video.addEventListener('timeupdate', () => showChapter(video.currentTime));
+if (video.readyState) fromLink();
+else video.addEventListener('loadedmetadata', fromLink, {once:true});
+window.addEventListener('hashchange', fromLink);
+</script>
+</body>
+</html>
