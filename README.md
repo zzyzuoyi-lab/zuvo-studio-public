@@ -79,17 +79,17 @@
 
 ## 下载与安装
 
-[1.3.8 更新说明](docs/releases/v1.3.8.md) · 新增 Antigravity CLI 和应用内更新。1.3.7 及更早版本需先手动升级一次。DSH 插件用户请在原插件市场检查更新。
+[1.3.9 更新说明](docs/releases/v1.3.9.md) · 制作模板时默认保留可见原文，完整预览可查看下载进度并逐页审核。1.3.8 用户可在应用内升级，DSH 插件在原插件市场更新。
 
-第一次在 Windows 上使用，推荐 **[下载安装版](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.8/Zuvo-Studio-1.3.8-Setup-x64.exe)**。想把项目和软件放在同一个文件夹，选便携版。习惯在浏览器里编辑，选 Lite 版。
+第一次在 Windows 上使用，推荐 **[下载安装版](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.9/Zuvo-Studio-1.3.9-Setup-x64.exe)**。想把项目和软件放在同一个文件夹，选便携版。习惯在浏览器里编辑，选 Lite 版。
 
-| [v1.3.8](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/tag/v1.3.8) | 运行环境 | 如何启动 |
+| [v1.3.9](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/tag/v1.3.9) | 运行环境 | 如何启动 |
 | --- | --- | --- |
-| [Windows 安装版 · EXE](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.8/Zuvo-Studio-1.3.8-Setup-x64.exe) | Windows 10 / 11 x64，内置 Node.js | 安装后从开始菜单打开 Zuvo Studio |
-| [Windows 便携版 · ZIP](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.8/Zuvo-Studio-1.3.8-Windows-x64.zip) | 同安装版，工作区随目录保存 | 完整解压，双击 `Start Zuvo Studio.cmd` |
-| [Lite 浏览器版 · ZIP](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.8/Zuvo-Studio-1.3.8-Lite.zip) | Node.js 20+ 和现代浏览器 | 完整解压，在 Windows 上双击 `Start Zuvo.cmd` |
+| [Windows 安装版 · EXE](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.9/Zuvo-Studio-1.3.9-Setup-x64.exe) | Windows 10 / 11 x64，内置 Node.js | 安装后从开始菜单打开 Zuvo Studio |
+| [Windows 便携版 · ZIP](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.9/Zuvo-Studio-1.3.9-Windows-x64.zip) | 同安装版，工作区随目录保存 | 完整解压，双击 `Start Zuvo Studio.cmd` |
+| [Lite 浏览器版 · ZIP](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.9/Zuvo-Studio-1.3.9-Lite.zip) | Node.js 20+ 和现代浏览器 | 完整解压，在 Windows 上双击 `Start Zuvo.cmd` |
 
-桌面版需要 .NET Framework 4.8 和 WebView2。Windows 程序尚未签名，请用 [SHA256SUMS.txt](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.8/SHA256SUMS.txt) 核对下载文件。升级前请退出 Studio，备份 `Workspace`，再按[迁移说明](desktop/windows/README.md#upgrade-checks)操作。
+桌面版需要 .NET Framework 4.8 和 WebView2。Windows 程序尚未签名，请用 [SHA256SUMS.txt](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.9/SHA256SUMS.txt) 核对下载文件。升级前请退出 Studio，备份 `Workspace`，再按[迁移说明](desktop/windows/README.md#upgrade-checks)操作。
 
 [全部版本与更新记录](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases) · [从源码启动](#开发与集成)
 
