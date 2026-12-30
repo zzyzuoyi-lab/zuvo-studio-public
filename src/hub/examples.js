@@ -60,8 +60,17 @@ export function fitHeading(e,phrase){
 }
 
 export function sampleText(e,phrase,index,pageIndex,kind,max){
-  const raw=e.text.trim(),n=Math.min(length(raw),max);
+  const raw=e.text.trim();
   if(phrase)return phrase.char;
+  // A long source string can be a condensed Latin label padded with spaces.
+  // Its character count is not the number of full-width glyphs that will fit.
+  const latin=kind!=='number'&&/[a-z]/i.test(raw)&&/^[\x20-\x7e’·–—]+$/i.test(raw);
+  const em=Math.max(e.fontSize||18,...(e.runs||[]).map(r=>r.fontSize||0));
+  const pad=2*(e.padding??(e.type==='shape'?8:4));
+  const width=(e.vertical?e.h:e.w)-pad,height=(e.vertical?e.w:e.h)-pad;
+  const perLine=Math.max(1,Math.floor(width/(em*(latin ? 0.75 : 1.04)+Math.max(0,e.letterSpacing||0))));
+  const lines=latin?1:Math.max(1,Math.floor(height/(em*(e.lineHeight||1.25))));
+  const n=Math.min(length(raw),max,perLine*lines);
   if(kind==='number'){
     const val=String(1+index%9);
     if(n===1)return val;
@@ -69,7 +78,7 @@ export function sampleText(e,phrase,index,pageIndex,kind,max){
     const example=raw.includes('%')?'36%':raw.includes('％')?'36％':'128';
     return example.slice(0,n);
   }
-  if(/^[a-z .'’\-]+$/i.test(raw)){
+  if(latin){
     const fits=english.filter(x=>x.length<=n);
     return fits[(index+pageIndex)%Math.min(3,fits.length)];
   }

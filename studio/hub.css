@@ -521,3 +521,28 @@
 .hb-confirm-remove .hb-bar{justify-content:flex-end}
 .hub .hb-btn.hb-destructive{color:white;background:#bf493a;border-color:transparent}
 .hub .hb-btn.hb-destructive:hover{background:#a93427}
+
+/* Keep the review decision beside the proof, ahead of long credit lists. */
+.hb-fetch [hidden],.hb-review [hidden],.hb-review-nav[hidden],.hb-fetch[hidden]{display:none}
+.hb-transfer{color:var(--gold);font-size:13px;font-variant-numeric:tabular-nums}
+.hb-transfer .hb-btn{padding:4px 7px;min-height:28px}
+.hb-transfer progress{width:100%;height:6px;accent-color:var(--gold);display:block;margin:7px 0}
+.hb-read-error{color:#ffb9a8;font-size:13px;margin-top:8px;overflow-wrap:anywhere}
+.hb-review{display:grid;gap:12px;border:1px solid #e9b56744;border-radius:14px;background:linear-gradient(115deg,#edbc700d,transparent);padding:16px}
+.hb-review h4{margin:0;font-size:16px}
+.hb-review [data-review-state]{color:var(--gold)}
+.hb-review .hb-actions{display:grid;grid-template-columns:auto 1fr;gap:9px}
+.hb-review .hb-actions button{min-height:40px}
+.hb-review .hb-btn:disabled{box-shadow:none;cursor:not-allowed;opacity:.48}
+.hb-review .hb-tick{margin:1px 0;line-height:1.6}
+.hb-review .hb-tick:has(:disabled){color:var(--muted)}
+.hb-review textarea{margin-bottom:8px}
+.hb-rights{padding-top:13px;border-top:1px solid var(--edge);font-size:13px}
+.hb-rights p{margin-top:9px}
+.hb-review-nav{width:100%;min-width:0;display:grid;gap:8px;flex:none}
+.hb-review-nav .hb-filmline{min-width:0}
+.hb-review-nav .hb-page-no{font:600 13px var(--ui);color:#e4dfd6;font-variant-numeric:tabular-nums}
+.hb-work:has(.hb-review-nav){padding:18px;gap:11px}
+.hb-work:has(.hb-review-nav:not([hidden])) .hb-view{width:min(100%,max(240px,calc((93vh - 365px)*1.77778)))}
+.hb-work:has(.hb-review-nav) .hb-sidenote{font-size:12px;text-align:center}
+.hb-copy-review pre{max-height:185px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}

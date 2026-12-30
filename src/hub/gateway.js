@@ -15,29 +15,51 @@ export class CommunityClient {
   async close(){
     this.accounts.clear();this.prepared.clear();
   }
-  async request(origin,token,endpoint,{method='GET',headers={},body,download=false,cover=false,retry=method==='GET'}={}){
+  async request(origin,token,endpoint,{method='GET',headers={},body,download=false,cover=false,retry=method==='GET',signal,progress}={}){
     check(URL.canParse(origin),'社区地址无效');
     const url=new URL(origin);
     check(!url.username&&!url.password&&url.pathname==='/'&&!url.search&&!url.hash&&
       (url.protocol==='https:'||url.protocol==='http:'&&['127.0.0.1','localhost','[::1]'].includes(url.hostname)),'社区地址无效，远程服务必须使用 HTTPS');
     if(token!==null)check(/^[a-zA-Z0-9._-]{24,180}$/.test(token),'请填写有效的社区密钥');
-    const again=()=>this.request(origin,token,endpoint,{method,headers,body,download,cover,retry:false});
+    const again=()=>this.request(origin,token,endpoint,{method,headers,body,download,cover,retry:false,signal,progress});
     const max=download?MAX_BYTES:cover?65536:2*1024*1024;
-    let r,data;
+    let r,data,idle,n=0;
+    const controller=new AbortController();
+    const cancel=()=>controller.abort();
+    const deadline=setTimeout(cancel,download||headers['x-template-sha256']?360000:16000);
+    signal?.addEventListener('abort',cancel,{once:true});
+    const activity=()=>{
+      if(!download)return;
+      if(idle)idle.refresh();else idle=setTimeout(cancel,25000);
+    };
     try{
+      if(signal?.aborted)cancel();
+      activity();
       r=await fetch(url.origin+'/v1/'+endpoint,{method,headers:{...(token?{authorization:'Bearer '+token}:{}),...headers},body,
-        redirect:'error',signal:AbortSignal.timeout(download||headers['x-template-sha256']?360000:16000)});
-      if(Number(r.headers.get('content-length'))>max){await r.body?.cancel();issue('响应超过限制');}
-      let n=0;const pieces=[];
+        redirect:'error',signal:controller.signal});
+      const total=Number(r.headers.get('content-length'))||0;
+      if(total>max){await r.body?.cancel();issue('响应超过限制');}
+      const pieces=[];
+      let next=0;
       for await(const chunk of r.body){
+        activity();
         if((n+=chunk.length)>max)issue('响应超过限制');
         pieces.push(chunk);
+        if(download&&r.ok&&progress&&(Date.now()>=next||n===total)){
+          progress({phase:'receiving',received:n,total});next=Date.now()+150;
+        }
       }
       data=Buffer.concat(pieces,n);
     }catch(e){
       if(e.code==='INVALID')throw e;
-      if(retry)return again();
+      if(signal?.aborted)issue('已取消本次读取');
+      if(download&&controller.signal.aborted)issue('模板下载超时，请检查网络并重试。');
+      if(download&&n)issue('模板下载中断，已收到 '+(n/1048576).toFixed(1)+' MiB，请重试。');
+      if(retry&&!signal)return again();
       issue('社区服务不可用，请检查网络后重试。本地模板仍可使用。');
+    }finally{
+      clearTimeout(deadline);clearTimeout(idle);
+      signal?.removeEventListener('abort',cancel);
     }
     if(!r.ok){
       if(retry&&[502,503,504].includes(r.status))return again();
@@ -67,7 +89,7 @@ export class CommunityClient {
     // Full previews are workspace-local, not part of a saved template library.
     this.lib.transient.clear();
   }
-  async handle(action,b,key) {
+  async handle(action,b,key,{signal,progress}={}) {
     const now=Date.now();
     for(const [id,session] of this.accounts)if(session.expires<now)this.forget(id);
     for(const [id,r]of this.prepared)if(r.expires<now)this.prepared.delete(id);
@@ -166,28 +188,52 @@ export class CommunityClient {
         check(result.sha===expected,'封面与版本不符');
         return result;
       }
-      let bytes;
-      if(credential.pilot&&this.lib.transient.has(expected)){
-        // Reauthorize cached previews against the current account and version
-        // before importing. No second transfer of a large package.
-        const detail=await call(endpoint);
-        check(!detail.hidden&&detail.versions.some(v=>v.sha===expected&&v.version===b.version&&v.status!=='rejected'),'该版本已不可用');
-        const cached=pack(this.lib.transient.get(expected));
-        if(hash(cached)===expected)bytes=cached;
+      let bytes,t,source='remote';
+      const local=Object.hasOwn(this.lib.index,expected);
+      const cached=this.lib.transient.get(expected);
+      if(credential.pilot&&(cached||local)){
+        // Even an exact local copy must be visible to this account *now*.
+        // The detail endpoint filters pending versions by author/moderator.
+        progress?.({phase:'authorizing'});
+        const detail=await call(endpoint+'?version='+b.version,{signal});
+        const snap=detail.versions.find(v=>v.version===b.version);
+        check(detail.id===b.id&&!detail.withdrawn&&snap?.sha===expected&&
+          ['pending','published'].includes(snap.status),'该版本已不可用，请刷新后再试。');
+        // Hidden works require the server's administrator-only download check.
+        if(!detail.hidden&&action==='preview'&&local){
+          progress?.({phase:'local'});
+          try{t=this.lib.localView(expected);source='local';}
+          catch{ /* A missing or damaged local copy must not be displayed. Fetch the verified remote copy. */ }
+        }
+        if(!detail.hidden&&!t&&cached){
+          if(action==='preview'){t=cached;source='cache';}
+          else {
+            const saved=pack(cached);
+            if(hash(saved)===expected)bytes=saved;
+          }
+        }
       }
-      bytes??=await call(endpoint+'/download?version='+b.version,{download:true});
-      check(hash(bytes)===expected,'下载版本和详情页不匹配');
+      if(!t){
+        if(!bytes){
+          progress?.({phase:'receiving',received:0});
+          bytes=await call(endpoint+'/download?version='+b.version,{download:true,signal,progress});
+        }
+        progress?.({phase:'verifying'});
+        check(hash(bytes)===expected,'下载版本和详情页不匹配');
+      }
       if(action==='download')return this.lib.import(bytes,'community');
-      const t=unpack(bytes);
+      t??=unpack(bytes);
       if(action==='cover'){
         const scene=t.scene.slides[0],refs=new Set([scene.background?.image,...scene.elements.flatMap(e=>[e.src,e.poster,e.textFill?.src])]);
         const media={};
         for(const a of t.assets)if(refs.has(a.src))media[a.src]='data:'+(a.src.endsWith('.mp4')?'video/mp4':a.src.endsWith('.jpg')?'image/jpeg':'image/png')+';base64,'+a.data;
         return {slides:[scene],theme:t.scene.theme,media};
       }
-      if(this.lib.transient.size>=3)this.lib.transient.delete(this.lib.transient.keys().next().value);
-      this.lib.transient.set(expected,t);
-      return {id:expected,manifest:t.manifest,recipe:t.recipe,variables:t.variables,pages:t.scene.slides.length};
+      if(source==='remote'){
+        if(this.lib.transient.size>=3)this.lib.transient.delete(this.lib.transient.keys().next().value);
+        this.lib.transient.set(expected,t);
+      }
+      return {id:expected,manifest:t.manifest,recipe:t.recipe,variables:t.variables,pages:t.scene.slides.length,source};
     }
     issue('未知社区操作');
   }

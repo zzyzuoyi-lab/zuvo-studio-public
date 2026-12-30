@@ -14,7 +14,7 @@ using System.Security.Cryptography;
 
 [assembly: System.Reflection.AssemblyTitle("Zuvo Studio")]
 [assembly: System.Reflection.AssemblyProduct("Zuvo Studio")]
-[assembly: System.Reflection.AssemblyVersion("1.3.8.0")]
+[assembly: System.Reflection.AssemblyVersion("1.3.9.0")]
 
 class Studio : Form {
     // Portable packages put the WebView host in runtime/ and expose the
@@ -91,7 +91,7 @@ class Studio : Form {
             if(!File.Exists(uninstaller)||!File.Exists(Path.Combine(App,"desktop","windows","host.mjs")))return 24;
             using(var record=hive.CreateSubKey(InstallKey)) {
                 record.SetValue("DisplayName","Zuvo Studio");
-                record.SetValue("DisplayVersion","1.3.8");
+                record.SetValue("DisplayVersion","1.3.9");
                 record.SetValue("InstallLocation",here);
                 record.SetValue("DisplayIcon",Application.ExecutablePath);
                 record.SetValue("Publisher","Zuvo Studio");

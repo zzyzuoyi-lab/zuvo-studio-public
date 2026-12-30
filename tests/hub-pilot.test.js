@@ -36,7 +36,13 @@ async function fixture(t,limits={}){
     const login={name,password:randomUUID()};
     const signup=await call('register',{...login,invite});
     assert.ok(signup.pilot&&!signup.token);
-    return {call,c:client(s.info),login,admin:signup.admin};
+    const stream=async params=>{
+      const res=await fetch(s.info.url+'/api/templates/community/preview',{method:'POST',
+        headers:{'x-zppt-token':s.info.token,'x-hub-session':session,accept:'application/x-ndjson'},body:JSON.stringify(params)});
+      assert.match(res.headers.get('content-type'),/application\/x-ndjson/);
+      return (await res.text()).trim().split('\n').map(line=>JSON.parse(line));
+    };
+    return {call,stream,c:client(s.info),login,admin:signup.admin};
   }
   const owner=await studio('owner',pilot.ownerCode());
   const author=await studio('author',(await owner.call('invite')).code);
@@ -82,11 +88,34 @@ trial('trial account boundaries, single-use invites, concurrent redemption, disa
   assert.ok(data.members.every(m=>!('verifier' in m)&&!('salt' in m)));
 });
 
+trial('full preview reports verified download progress only for an authorized version',async t=>{
+  const {owner,reader,submit,draft}=await fixture(t);
+  const submitted=await submit();
+  const denied=await reader.stream(submitted);
+  assert.ok(denied.at(-1).error&&!denied.some(e=>e.result||e.progress?.received));
+  const events=await owner.stream(submitted);
+  const chunks=events.filter(e=>e.progress?.phase==='receiving'&&e.progress.received);
+  assert.equal(chunks.at(-1).progress.received,draft.bytes);
+  assert.equal(chunks.at(-1).progress.total,draft.bytes);
+  assert.equal(events.at(-2).progress.phase,'verifying');
+  assert.equal(events.at(-1).result.id,draft.id);
+  assert.equal(events.at(-1).result.source,'remote');
+  const cached=await owner.stream(submitted);
+  assert.equal(cached.at(-1).result.source,'cache');
+  assert.ok(!cached.some(e=>e.progress?.phase==='receiving'));
+});
+
 trial('trial publishing, independent likes and private saves, cached preview reauthorization, updates, withdrawal',async t=>{
   const {owner,reader,author,submit,id,draft,restart}=await fixture(t);
   const v1=await submit();
   const review=(v,operation,reason)=>owner.call('moderate',{...v,operation,reason});
   assert.equal(v1.status,'pending');
+  // All three workspaces have different roles. The author's local package
+  // must not make a pending preview visible to an unrelated member.
+  assert.equal((await author.call('preview',v1)).source,'local');
+  assert.equal((await owner.call('preview',v1)).source,'remote');
+  assert.equal((await owner.call('preview',v1)).source,'cache');
+  await assert.rejects(author.call('preview',{...v1,version:10}));
   assert.equal((await reader.call('list')).total,0);
   assert.equal((await owner.call('list',{tab:'pending'})).total,1);
   for(const op of ['preview','download','detail','cover'])await assert.rejects(reader.call(op,v1));
@@ -112,6 +141,7 @@ trial('trial publishing, independent likes and private saves, cached preview rea
   assert.equal((await reader.call('detail',v2)).versions.length,1);
   await assert.rejects(reader.call('download',v2));
   await review(v2,'reject','请修订素材署名');
+  await assert.rejects(author.call('preview',v2));
   assert.equal((await author.call('detail',v2)).reason,'请修订素材署名');
   assert.equal((await owner.call('admin')).used,draft.bytes);
   const v3=await submit(draft,v2);await review(v3,'approve');
@@ -124,11 +154,14 @@ trial('trial publishing, independent likes and private saves, cached preview rea
   await review(v3,'feature');
   assert.equal((await owner.call('reports')).total,1);
   await review(v3,'hide');
+  await assert.rejects(reader.call('preview',v1));
   await assert.rejects(reader.call('download',v1));
   assert.equal((await owner.call('list',{tab:'hidden'})).total,1);
   await review(v3,'restore');
   const local=await reader.call('download',v1);
   await author.call('withdraw',{...v1,confirm:v1.id});
+  await assert.rejects(author.call('preview',v1));
+  await assert.rejects(reader.call('preview',v1));
   await assert.rejects(reader.call('download',v1));
   assert.equal((await owner.call('admin')).used,0);
   const used=await reader.c.applyTemplate(local.id,{create:true,values:{ve3:'可编辑'}});

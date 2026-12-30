@@ -6,7 +6,7 @@ import { createPreset,presetsOf } from './presets.js';
 import { parseRecipe } from '../runtime/recipes.js';
 import { newDeck,applyBatch } from '../runtime/deck.js';
 import { extract,instantiate,revision,parameters,writeText } from './template.js';
-import { check,issue,clean,json,hash,digest,sourceId,pack,unpack,MAX_OPS,user,validateTemplate,blank,addImage } from './codec.js';
+import { check,issue,clean,json,hash,digest,sourceId,pack,unpack,MAX_BYTES,MAX_OPS,user,validateTemplate,replay,blank,addImage } from './codec.js';
 
 export function save(file,bytes) {
   fs.mkdirSync(path.dirname(file),{recursive:true});
@@ -71,6 +71,7 @@ export class TemplateLibrary {
     this.root=path.join(home,'.zppt','templates');
     this.store=store;
     this.transient=new Map();
+    this.localViews=new Map();
     this.styleFile=path.join(this.root,'styles.json');
     this.styles=read(this.styleFile,{chart:[],cover:[],font:[]});
     this.index=read(path.join(this.root,'index.json'),{});
@@ -88,6 +89,25 @@ export class TemplateLibrary {
     return bytes;
   }
   get(id){return unpack(this.bytes(id));}
+  // Read-only shelf, player and media requests can arrive interleaved for different
+  // templates. Keep validated views separate from mutable edit/import operations.
+  localView(id){
+    if(!Object.hasOwn(this.index,sourceId(id)))issue('模板不存在','NOT_FOUND');
+    const stat=fs.statSync(this.file(id),{bigint:true});
+    const key=[stat.ino,stat.size,stat.mtimeNs,stat.ctimeNs].join('-');
+    const hit=this.localViews.get(id);
+    this.localViews.delete(id);
+    if(hit?.key===key){this.localViews.set(id,hit);return hit.template;}
+    const template=this.get(id);
+    let bytes=Number(stat.size);
+    for(const view of this.localViews.values())bytes+=view.bytes;
+    for(const [old,view]of this.localViews){
+      if(this.localViews.size<5&&bytes<=MAX_BYTES*1.5)break;
+      this.localViews.delete(old);bytes-=view.bytes;
+    }
+    this.localViews.set(id,{key,template,bytes:Number(stat.size)});
+    return template;
+  }
   remove(id,{confirm,time}={}){
     const row=this.index[sourceId(id)];
     if(!row)issue('模板不存在，请刷新本地模板。','NOT_FOUND');
@@ -116,7 +136,7 @@ export class TemplateLibrary {
       throw error;
     }
     this.index=index;this.cache=cache;
-    if(this.mediaSlot?.key.startsWith(id+'-'))this.mediaSlot=null;
+    this.localViews.delete(id);
     const recipes=this.store.recipes.recipes;
     if(recipes.get(row.recipeId)?.template_id===id)recipes.delete(row.recipeId);
     return {removed:id};
@@ -177,7 +197,7 @@ export class TemplateLibrary {
     const p=this.store.get(project);
     revision(p,options.revision);
     const tick=performance.now();
-    const key=digest({builder:7,project,options,scene:p.deck.slides,theme:p.deck.theme,
+    const key=digest({builder:8,project,options,scene:p.deck.slides,theme:p.deck.theme,
       history:p.history.items.map(r=>[r.tx,r.kind,r.ops]),plans:p.design.plans.map(plan=>[plan.id,plan.applications.length])});
     let row=this.cache[key];
     const hit=!!(row&&this.index[row.id]&&fs.existsSync(this.file(row.id)));
@@ -196,9 +216,11 @@ export class TemplateLibrary {
     return this.detail(id);
   }
   organize(id,saveCopy=false){
-    const t=this.get(id);
+    const original=this.localView(id);
     const row=this.index[id];
-    const changed=row.origin==='local'&&restoreDraft(t);
+    const legacy=row.origin==='local'&&original.assets.some(a=>a.sha===oldBlank);
+    const t=legacy?structuredClone(original):original;
+    const changed=legacy&&restoreDraft(t);
     if(saveCopy){
       check(changed,'这份模板不需要处理旧版占位图。');
       t.manifest.name=t.recipe.title=Array.from(t.manifest.name).slice(0,70).join('')+' · 整理版';
@@ -207,19 +229,14 @@ export class TemplateLibrary {
     return {scene:t.scene,legacy:changed,transparent:changed?t.assets.find(a=>a.credit==='Zuvo 占位图')?.src:null};
   }
   preview(id,mode='replay'){
-    const t=this.transient.get(id)||this.get(id);
-    return mode==='scene'?{...newDeck({id:'scene'}),...t.scene}:validateTemplate(t).deck;
+    const t=this.transient.get(id)||this.localView(id);
+    // Both sources have already passed unpack() including all media checks.
+    return mode==='scene'?{...newDeck({id:'scene'}),...t.scene}:replay(t.scene,t.workflow.steps,t.workflow.phases).deck;
   }
   media(id,filename){
     // One immutable package can back dozens of simultaneous image requests.
     // Avoid unpacking and replaying the whole deck for each URL.
-    let t=this.transient.get(id);
-    if(!t){
-      const stat=fs.statSync(this.file(id));
-      const key=id+'-'+stat.size+'-'+stat.mtimeMs+'-'+stat.ctimeMs;
-      if(this.mediaSlot?.key!==key)this.mediaSlot={key,template:this.get(id)};
-      t=this.mediaSlot.template;
-    }
+    const t=this.transient.get(id)||this.localView(id);
     const a=t.assets.find(a=>a.src==='assets/'+filename);
     if(!a)issue('素材不存在','NOT_FOUND');
     return {data:Buffer.from(a.data,'base64'),type:a.src.endsWith('.mp4')?'video/mp4':a.src.endsWith('.jpg')?'image/jpeg':'image/png'};

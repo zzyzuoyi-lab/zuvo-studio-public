@@ -10,6 +10,7 @@ import { kitLabels,kitLibraries } from './kit-links.js';
 import { compose } from './hub-compose.js';
 import { libraryView,makeStrip } from './hub-library.js';
 import { renderMembers } from './hub-members.js';
+import { readPreview,readyForReview } from './hub-preview.js';
 import { gallery,quickActions,icon } from './hub-gallery.js';
 
 let login, activeTask;
@@ -31,7 +32,7 @@ const button=(act,name,style='')=>`<button type="button" class="hb-btn ${style}"
 const area=(k,name,value='',max=450)=>`<label>${name}<textarea data-k="${k}" rows="2" maxlength="${max}">${esc(value)}</textarea></label>`;
 const field=(k,label,value='',more='')=>`<label>${label}<input data-k="${k}" value="${esc(value)}" ${more}></label>`;
 const tick=(key,name,on=false,disabled=false)=>`<label class="hb-tick"><input type="checkbox" data-k="${key}" ${on?'checked':''} ${disabled?'disabled':''}><span>${name}</span></label>`;
-const art=(id,n)=>`<iframe class="hb-film" title="模板放映" src="/present?template=${encodeURIComponent(id)}&amp;preview=1&amp;to=${Number(n)}"></iframe>`;
+const art=(id,n,start=1)=>`<iframe class="hb-film" title="模板放映" src="/present?template=${encodeURIComponent(id)}&amp;preview=1&amp;slide=${Number(start)}&amp;to=${Number(n)}"></iframe>`;
 const stats=r=>`<div class="hb-metrics"><span><b>${r.calls??'未知'}</b>模型调用</span><span><b>${r.hit?1:r.cache_hits||0}</b>缓存命中</span><span><b>${r.ms} ms</b>耗时</span></div>`;
 const bars=(h)=>`<div class="hb-bar">${h}</div>`;
 const studioAsset=(id,src)=>'/api/templates/local/'+id+'/'+src+'?token='+encodeURIComponent(TOKEN);
@@ -245,7 +246,11 @@ export function openHub({onUse,library,initial={}}){
       if(!val('name'))throw Error('请填写模板名称。');
       const elements=doc.slides.filter(s=>selected.has(s.id)).flatMap(s=>s.elements).filter(e=>objects.has(e.id)).map(e=>e.id);
       const scope=val('scope'),signature=JSON.stringify([scope,config.slides,elements]);
-      if(config.signature!==signature){config.fields={};config.licenses={};config.keepText=false;}
+      if(config.signature!==signature){
+        config.fields={};config.licenses={};
+        // Only the interactive builder defaults to visible copy. Explicit sample mode survives a range change.
+        config.keepText??=true;
+      }
       Object.assign(config,{name:val('name'),category:val('category')||'通用',scope,signature,elements,fitDisplay:on('fitDisplay')});
       const stamp=screen,status=$('#hbSaveState',body);
       status.textContent='正在检查页面和素材…';panel.inert=true;
@@ -302,7 +307,8 @@ export function openHub({onUse,library,initial={}}){
       <p>${d.inventory.fields.filter(v=>!v.fixed).length} 个可编辑字段　·　${d.inventory.media.filter(m=>m.credit!=='Zuvo 占位图').length} 份素材</p>
       ${button('use','使用模板　→','gold wide')}
       ${fromBuilder&&config?.lastSaved===d.id?button('fields','调整文字与素材','wide'):''}
-      ${d.scan?.unlicensed?`<div class="hb-warn">有 ${Number(d.scan.unlicensed)} 项素材未保留，旧模板须由原稿重新提取。</div>${button('rebuild','从当前文稿重新提取','wide')}`:''}
+      ${d.scan?.unlicensed?`<div class="hb-warn">有 ${Number(d.scan.unlicensed)} 项素材未保留，旧模板须由原稿重新提取。</div>`:''}
+      ${d.scan?.unlicensed||d.origin==='local'&&!Object.values(kitLabels).includes(d.category)?button('rebuild','从当前文稿重新提取','wide'):''}
       ${styleImport(d)}
       <details class="hb-group"><summary>制作逻辑与设计说明</summary>${workflow(d)}${bars(button('edit','编辑设计说明')+button('semantic','用 Agent 提炼'))}</details>
       <details class="hb-group"><summary>Agent 配方 · 可选</summary><p>安装后，Agent 可读取结构步骤与参数。</p>
@@ -582,32 +588,52 @@ export function openHub({onUse,library,initial={}}){
         (d.owner?button('withdraw','撤回作品','danger'):'')+(live?button('report','举报','plain'):'');
     };
     const heading={...d,...snap};
+    const rights=[...new Set(snap.media.map(m=>m.credit+' · '+m.license))];
     dual(snap.name,cloud,fallback(heading),controls(),
       `<div class="hb-pair"><small>${esc(snap.category)}　/　${Number(snap.pages)} 页　/　${kb(snap.bytes)}</small>
       <span class="hb-state">${esc(statusOf(heading))}</span></div>
-      <h3>${esc(snap.name)}</h3><p>作者　${esc(d.author)}　·　<span data-like-count>${Number(d.likes)}</span> 人赞过${snap.ai?'　·　含 AI 生成内容':''}</p>
+      <p>作者　${esc(d.author)}${pending?'':'　·　<span data-like-count>'+Number(d.likes)+'</span> 人赞过'}${snap.ai?'　·　含 AI 生成内容':''}</p>
       <label>版本<select data-k="version">${options(d.versions.map(v=>[v.version,'v'+v.version+'　'+v.at.slice(0,10)+'　'+stateName[v.status]]),snap.version)}</select></label>
       ${snap.reason?'<div class="hb-warn">退回原因　'+esc(snap.reason)+'</div>':''}
-      ${pending?'<p class="hb-warn">此版本仅作者与管理员可见，审核通过后才能套用。</p>':''}
+      ${pending&&!manage?'<p class="hb-warn">此版本仅作者与管理员可见，审核通过后才能套用。</p>':''}
       ${live&&kit?button('collectOnline','导入到'+kitLibraries[kit]+'　→','gold wide'):''}
       ${live?button('useOnline','套用此版本　→','gold wide')+button('download','保存到本地模板','wide'):''}
-      ${readable?button('play','完整预览　·　'+kb(snap.bytes),'wide'):''}
+      ${readable?`<div class="hb-fetch">
+        ${button('play','打开完整预览','wide'+(manage?' gold':''))}
+        <div class="hb-transfer" hidden><div class="hb-pair"><span role="status"></span>${button('cancelPreview','取消','plain')}</div>
+          <progress max="1" aria-label="模板读取进度"></progress></div>
+        <div class="hb-read-error" role="alert" hidden></div>
+      </div>`:''}
       <div class="hb-loading" role="status"></div>
       ${d.owner&&!d.hidden&&d.status!=='pending'?button('update',d.status==='rejected'?'修改后重新提交':'从本地模板更新版本','wide'):''}
-      <h4>设计说明</h4><p>${esc(snap.principle)} ${esc(snap.variation)}</p><p>${esc(snap.authorNote)}</p>
-      <p>${Number(snap.fields)} 个可替换字段　·　${esc(titleOf[snap.scope])}</p>
-      <h4>来源与授权</h4><p>${esc(snap.source)}</p><p>可用于文稿及编辑，不含模板再分发授权。下载不会自动安装配方。</p>
-      <details ${manage?'open':''}><summary>字体与素材许可</summary><p>${esc(snap.fonts.join('、'))}</p>
-      ${snap.media.map(m=>'<p>'+esc(m.credit)+' · '+esc(m.license)+'</p>').join('')||'<p>无外部媒体</p>'}</details>
-      ${manage?`<hr><h4>审核本次投稿</h4>${tick('inspected','已查看完整内容、封面、素材授权和 AI 声明')}
-        ${button('approve','通过并上架','gold wide')}${area('reason','退回原因','',240)}${button('reject','退回给作者','danger wide')}`:''}
+      ${manage?`<section class="hb-review">
+        <div class="hb-pair"><h4>审核投稿</h4><small data-review-state>待预览</small></div>
+        <p>${esc(snap.source)} · ${snap.ai?'含 AI 生成内容':'作者声明未使用 AI'}</p>
+        ${tick('inspected','已检查完整预览、封面、授权与 AI 声明',false,true)}
+        <div class="hb-actions">${button('returnDraft','退回修改')}${button('approve','通过并上架','gold')}</div>
+        <div class="hb-rejection" hidden>${area('reason','退回原因','',240)}${button('reject','确认退回','danger wide')}</div>
+      </section>`:''}
+      <details class="hb-rights"><summary>字体与素材许可 · ${snap.fonts.length} 种字体 / ${snap.media.length} 份素材</summary>
+        <p>${esc(snap.source)}。可用于文稿及编辑，不含模板再分发授权。下载不会自动安装配方。</p>
+        <p>${esc(snap.fonts.join('、'))}</p>
+        ${rights.map(r=>'<p>'+esc(r)+'</p>').join('')||'<p>无外部媒体</p>'}</details>
+      <details class="hb-rights" ${manage?'':'open'}><summary>设计说明 · ${Number(snap.fields)} 个可替换字段</summary>
+        <p>${esc(titleOf[snap.scope])} · ${esc(snap.principle)} ${esc(snap.variation)}</p><p>${esc(snap.authorNote)}</p></details>
       ${login.admin?bars(button('hide',d.hidden?'恢复展示':'暂停展示')+(live?button('feature',d.featured?'取消精选':'设为精选'):'')):''}`,
-      '<p class="hb-sidenote">当前展示轻量封面。完整预览和套用会在本机校验指定版本。</p>');
+      '<div class="hb-review-nav" hidden></div><p class="hb-sidenote">当前为封面缩略图。打开完整预览后可逐页检查或播放动画。</p>');
     const viewBox=$('.hb-view',body);
     if(snap.cover&&readable)community('cover',params).then(data=>{
-      if(viewBox.isConnected&&!$('.hb-film',viewBox))viewBox.innerHTML=coverImage(data.image,snap.name);
+      if(viewBox.isConnected&&!viewBox.dataset.ready)viewBox.innerHTML=coverImage(data.image,snap.name);
     }).catch(()=>{});
-    el('version').onchange=()=>run(()=>showOnline(d,Number(val('version'))));
+    el('version').onchange=()=>run(async()=>{
+      const panel=$('.hb-controls',body);
+      panel.inert=true;
+      request?.abort();
+      try{await showOnline(d,Number(val('version')));}
+      finally{
+        if(panel.isConnected){el('version').value=String(snap.version);panel.inert=false;}
+      }
+    });
     const reaction=(action,prop)=>act(action,async()=>{
       const result=await community(action,{id:d.id,on:!d[prop]});
       if(!viewBox.isConnected)return;
@@ -619,21 +645,103 @@ export function openHub({onUse,library,initial={}}){
       }else{btn.textContent=d.starred?'★ 已收藏':'☆ 收藏';btn.classList.toggle('current',d.starred);}
     });
     reaction('like','liked');reaction('star','starred');
-    let played=false,loading=false;
+    let played=false,loading=false,request,strip;
+    const byAction=name=>$('[data-hb="'+name+'"]',body);
+    const play=byAction('play'),approve=byAction('approve'),inspected=el('inspected');
+    const state=$('[data-review-state]',body),nav=$('.hb-review-nav',body);
+    const note=$('.hb-sidenote',body);
+    const checkReview=()=>{
+      if(!manage)return;
+      inspected.disabled=!played;
+      approve.disabled=!played||!inspected.checked;
+      state.textContent=played?(inspected.checked?'已确认':'待确认'):(loading?'读取中':'待预览');
+    };
+    if(manage){
+      inspected.onchange=checkReview;checkReview();
+      act('returnDraft',()=>{
+        const panel=$('.hb-rejection',body);
+        panel.hidden=!panel.hidden;
+        byAction('returnDraft').textContent=panel.hidden?'退回修改':'取消退回';
+        if(!panel.hidden)el('reason').focus();
+      });
+    }
+    dispose=()=>{request?.abort();strip?.close();};
+    act('cancelPreview',()=>request?.abort());
+    act('play',async()=>{
+      if(loading)return;
+      loading=true;
+      request=new AbortController();
+      const {signal}=request;
+      const progress=$('.hb-transfer',body),info=$('[role=status]',progress);
+      const meter=$('progress',progress),failure=$('.hb-read-error',body);
+      const paint=({phase,received=0,total=snap.bytes})=>{
+        const labels={authorizing:'正在核对版本与访问权限…',local:'正在校验本机同一版本…',
+          verifying:'正在校验文件和素材…',rendering:'正在绘制页面…'};
+        meter.removeAttribute('value');
+        if(phase==='receiving'&&total>0){
+          meter.value=Math.min(1,received/total);
+          info.textContent='下载 '+kb(received)+' / '+kb(total)+' · '+Math.floor(meter.value*100)+'%';
+        }else info.textContent=labels[phase]||'已下载 '+kb(received);
+      };
+      play.hidden=true;failure.hidden=true;progress.hidden=false;
+      paint({phase:'authorizing'});checkReview();
+      const cover=viewBox.innerHTML;
+      try{
+        const sample=await readPreview(params,login.session,signal,paint);
+        if(signal.aborted||!viewBox.isConnected)return;
+        if(sample.id!==snap.sha||sample.pages!==snap.pages)throw Error('预览与所选版本不匹配，请刷新后重试。');
+        paint({phase:'rendering'});
+        const doc=await hub(localRoute(sample.id)+'/preview',{signal});
+        if(signal.aborted||!viewBox.isConnected)return;
+        if(doc.slides.length!==sample.pages)throw Error('预览页数不完整，请重试。');
+        const resolve=s=>studioAsset(sample.id,s);
+        viewBox.dataset.ready='true';
+        draw(viewBox,doc,resolve);
+        await readyForReview(viewBox,signal);
+        if(signal.aborted||!viewBox.isConnected)return;
+        const origin={local:'本地同版',cache:'已缓存',remote:'已下载'}[sample.source]||'已读取';
+        nav.innerHTML=`<div class="hb-pair"><span class="hb-page-no"></span>${button('motionPreview','播放动画')}</div>
+          <div class="hb-filmline"></div>`;
+        nav.hidden=false;
+        let page=0;
+        const motion=byAction('motionPreview');
+        const showPage=i=>{
+          if(page!==i||$('.hb-film',viewBox))draw(viewBox,doc,resolve,i);
+          page=i;motion.textContent='播放动画';
+          $('.hb-page-no',nav).textContent='第 '+(i+1)+' / '+sample.pages+' 页';
+        };
+        strip=makeStrip($('.hb-filmline',nav),doc,resolve,draw,showPage);
+        act('motionPreview',()=>{
+          if($('.hb-film',viewBox))return showPage(page);
+          viewBox.innerHTML=art(sample.id,sample.pages,page+1);
+          motion.textContent='返回逐页预览';
+        });
+        note.textContent=origin+' · 已校验 v'+snap.version+' · '+sample.pages+' 页';
+        note.title='SHA-256　'+snap.sha;
+        played=true;
+      }catch(error){
+        if(!viewBox.isConnected)return;
+        if(viewBox.dataset.ready){delete viewBox.dataset.ready;viewBox.innerHTML=cover;}
+        if(error.info?.code==='HUB_AUTH')throw error;
+        if(!signal.aborted){
+          failure.textContent=error.message||'模板读取失败，请重试。';failure.hidden=false;
+        }
+      }finally{
+        request=null;loading=false;progress.hidden=true;play.hidden=played;
+        play.closest('.hb-fetch').hidden=played;
+        if(!played)play.textContent=signal.aborted?'重新打开预览':'重试完整预览';
+        checkReview();
+      }
+    });
     const transfer=(action,callback)=>act(action,async()=>{
       if(loading)return;
       loading=true;
       const msg=$('.hb-loading',body);
       msg.textContent='正在取回并校验模板，较大文件可能需要一些时间…';
       try{
-        const result=await community(action==='play'?'preview':'download',params);
+        const result=await community('download',params);
         if(viewBox.isConnected)await callback(result);
       }finally{loading=false;msg.textContent='';}
-    });
-    transfer('play',sample=>{
-      viewBox.innerHTML=art(sample.id,sample.pages);
-      $('.hb-sidenote',body).textContent='已校验 v'+snap.version+'　·　'+snap.sha.slice(0,16)+'…';
-      played=true;
     });
     if(kit)transfer('collectOnline',async item=>{
       const r=await post(localRoute(item.id)+'/styles',{kind:kit});
@@ -656,7 +764,7 @@ export function openHub({onUse,library,initial={}}){
       toast('已处理 v'+snap.version,{kind:'ok'});await cloud();
     };
     act('approve',async()=>{
-      if(!played||!on('inspected'))throw Error('请先打开完整预览，确认已完成核查。');
+      if(!played||!inspected.checked||!viewBox.isConnected)return;
       await moderate('approve');
     });
     act('reject',async()=>{
@@ -743,7 +851,7 @@ export function openHub({onUse,library,initial={}}){
     const changes=d.scan?.unlicensed||0;
     const consent=pilot?
       `<label>是否含 AI 生成内容<select data-k="ai"><option value="">请选择</option><option value="yes">包含 AI 生成内容</option><option value="no">不包含</option></select></label>
-      ${tick('grant','我已核对隐私和素材权利，允许成员下载、编辑并在文稿中使用，不含模板再分发权。')}`:
+      ${tick('grant','我已核对包内文字、隐私和素材权利，允许成员下载、编辑并在文稿中使用，不含模板再分发权。')}`:
       tick('privacy','已确认内容和隐私范围')+tick('rights','我有权发布这些素材和设计');
     dual(listing?'更新模板':'发布模板',back,art(d.id,d.pages),'<div class="hb-steps"><span>01 选择范围</span><i></i><span>02 模板内容</span><i></i><strong>03 发布</strong></div>',`
       <div class="hb-publish-main">
@@ -753,12 +861,14 @@ export function openHub({onUse,library,initial={}}){
         ${pilot?`<div class="hb-poster"><div id="hbPoster">封面生成中…</div>
           <label>社区封面<select data-k="poster">${options(source.slides.map((s,i)=>[i,'第 '+(i+1)+' 页']),0)}</select></label></div>`:''}
         ${changes?`<div class="hb-warn">${changes} 项素材未保留。请检查放映效果。${fromBuilder&&config?.lastSaved===d.id?button('adjust','调整素材','plain'):button('rebuild','从当前文稿重新提取','plain')}</div>`:''}
+        ${texts.length?`<details class="hb-group hb-copy-review"><summary>核对将要公开的文字 · ${texts.length} 项</summary>
+          <p>下方文字随模板一同分享。如需隐去原文，请在制作模板时选择「示例文案」。</p>
+          <pre>${esc(texts.join('\n'))}</pre></details>`:''}
         <details class="hb-group">
           <summary>上传清单 · ${selected.length} 份素材 · ${inv.fields.length} 个字段</summary>
           <p>模板来源　${esc(d.manifest.source)}。上传的是当前预览的模板包和封面，不含原工程目录。</p>
           <p>${esc(inv.fonts.join('、'))}</p>
           ${selected.map(a=>`<p>${esc(a.credit)} · ${esc(a.license)} · ${kb(a.bytes)}</p>`).join('')}
-          <details><summary>查看文字与示例</summary><pre>${esc(texts.join('\n'))}</pre></details>
           <details><summary>结构、设计说明与指纹</summary>${workflow(d)}<pre>SHA-256　${esc(d.id)}</pre></details>
         </details>
         ${consent}
