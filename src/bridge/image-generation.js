@@ -124,7 +124,7 @@ export function prepareJobImages(project, request, config) {
   if (!config || !allowImages(request.instruction,request.animation_brief,
     {kind:request.element_ids?.length?'selection':request.scope_kind,region:request.region})) return;
   const target = request.routing?.target_agent_id;
-  const session = target === 'codex' ? project.codex : target === 'deepseek-harness' ? project.dsh : null;
+  const session = target === 'codex' ? project.codex : target === 'deepseek-harness' ? project.dsh : target==='antigravity'?project.agy:null;
   if (request.routing?.mode !== 'manual' || request.routing.target_session_id || session?.closed ||
       !['ready','working'].includes(session?.phase)) fail('请先在 Studio 内连接所选 Agent，或关闭任务生图。');
   const controller = new AbortController();
@@ -138,7 +138,7 @@ export function prepareJobImages(project, request, config) {
       project.off('trashed',revoke);
       project.off(event,disconnected);
     };
-    const event = target === 'codex' ? 'codex-session' : 'dsh-session';
+    const event = target === 'codex' ? 'codex-session' : target==='antigravity'?'agy-session':'dsh-session';
     const disconnected = () => { if (session.closed) revoke(); };
     const changed = e => {
       if (e.op !== 'job' || e.job.id !== job.id) return;

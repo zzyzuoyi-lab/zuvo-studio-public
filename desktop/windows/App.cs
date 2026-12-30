@@ -14,7 +14,7 @@ using System.Security.Cryptography;
 
 [assembly: System.Reflection.AssemblyTitle("Zuvo Studio")]
 [assembly: System.Reflection.AssemblyProduct("Zuvo Studio")]
-[assembly: System.Reflection.AssemblyVersion("1.3.7.0")]
+[assembly: System.Reflection.AssemblyVersion("1.3.8.0")]
 
 class Studio : Form {
     // Portable packages put the WebView host in runtime/ and expose the
@@ -74,6 +74,12 @@ class Studio : Form {
         try {
             string here=Path.GetDirectoryName(Application.ExecutablePath);
             var hive=Microsoft.Win32.Registry.CurrentUser;
+            if(action=="--refresh-install"){
+                using(var prior=hive.OpenSubKey(InstallKey)){
+                    if(prior==null || !String.Equals(prior.GetValue("InstallLocation") as string,here,StringComparison.OrdinalIgnoreCase))return 0;
+                    language=Convert.ToString(prior.GetValue("Language"));
+                }
+            }
             if(action=="--unregister") {
                 using(var prior=hive.OpenSubKey(InstallKey)) {
                     if(prior==null||!String.Equals(prior.GetValue("InstallLocation") as string,here,StringComparison.OrdinalIgnoreCase))return 0;
@@ -85,7 +91,7 @@ class Studio : Form {
             if(!File.Exists(uninstaller)||!File.Exists(Path.Combine(App,"desktop","windows","host.mjs")))return 24;
             using(var record=hive.CreateSubKey(InstallKey)) {
                 record.SetValue("DisplayName","Zuvo Studio");
-                record.SetValue("DisplayVersion","1.3.7");
+                record.SetValue("DisplayVersion","1.3.8");
                 record.SetValue("InstallLocation",here);
                 record.SetValue("DisplayIcon",Application.ExecutablePath);
                 record.SetValue("Publisher","Zuvo Studio");
@@ -100,7 +106,7 @@ class Studio : Form {
         }catch{return 23;}
     }
     [STAThread] static void Main(string[] args) {
-        if(args.Length>0&&(args[0]=="--register"||args[0]=="--unregister")){
+        if(args.Length>0&&(args[0]=="--register"||args[0]=="--unregister"||args[0]=="--refresh-install")){
             Environment.ExitCode=Registration(args[0],args.Length>1?args[1]:"");
             return;
         }
@@ -244,6 +250,13 @@ class Studio : Form {
         while(!IsDisposed && !quitting) {
             string line=await Task.Run(()=>Console.ReadLine());
             if(line==null || IsDisposed || quitting)return;
+            if(line=="install-update" || line=="stop-unready"){
+                if(choosing || checking)continue;
+                try{
+                    if(line=="stop-unready" || await view.CoreWebView2.ExecuteScriptAsync("window.zuvoUpdateReady?.() === true")=="true")Close();
+                } catch { /* Leave the editor open if its state is uncertain. */ }
+                continue;
+            }
             string[] request=line.Split('\t');
             Guid id;
             if(request.Length!=3 || request[0]!="save" || !Guid.TryParseExact(request[1],"D",out id))continue;
@@ -300,7 +313,7 @@ class Studio : Form {
     // Only the main Studio editor can use this channel. Scope Windows DPAPI
     // to the current user, workspace and assistant, outside any deck/export.
     static string ImagePreference(string provider,string request) {
-        if(provider!="dsh"&&provider!="codex"&&provider!="api")return "error";
+        if(provider!="dsh"&&provider!="codex"&&provider!="api"&&provider!="agy")return "error";
         string file=Path.Combine(Home,".zppt","image-"+provider+".bin");
         var context=Encoding.UTF8.GetBytes("Zuvo Studio/images/v1/"+Path.GetFullPath(file).ToUpperInvariant());
         const DataProtectionScope scope=DataProtectionScope.CurrentUser;
@@ -398,7 +411,7 @@ class Studio : Form {
                         } else {
                             using(var picker=new OpenFileDialog()){
                                 picker.Title=Tr("选择已安装的官方程序","Choose the installed app");
-                                picker.Filter="WorkBuddy / Doubao|WorkBuddy.exe;WorkBuddyAI.exe;codebuddy.exe;codebuddy.cmd;doubao.exe;doubao.cmd|All files|*.*";
+                                picker.Filter="WorkBuddy / Doubao / Antigravity|WorkBuddy.exe;WorkBuddyAI.exe;codebuddy.exe;codebuddy.cmd;doubao.exe;doubao.cmd;agy.exe;antigravity.cmd|All files|*.*";
                                 picker.CheckFileExists=true;picker.RestoreDirectory=true;
                                 if(picker.ShowDialog(this)==DialogResult.OK)selected=picker.FileName;
                             }
@@ -411,10 +424,6 @@ class Studio : Form {
                     }
                 });
                 return;
-            }
-            if(!presentation&&Local(e.Source)&&e.WebMessageAsJson=="\"open-latest-release\""){
-                try{Process.Start(new ProcessStartInfo("https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/latest"){UseShellExecute=true});}
-                catch(Exception ex){MessageBox.Show(ex.Message,"Zuvo Studio");}
             }
             if(Local(e.Source)&&e.WebMessageAsJson=="\"close-presentation\""&&presentation)Close();
         };

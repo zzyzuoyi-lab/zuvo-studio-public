@@ -97,7 +97,7 @@ foreach($leaf in 'ZuvoInstall.ini','Uninstall.exe','Start Zuvo Studio.lnk'){
   $checks+='Call CheckExistingFile'
 }
 [IO.File]::WriteAllLines("$assets\check-files.nsh",[string[]]$checks,[Text.UTF8Encoding]::new($true))
-$exe=Join-Path $OutputDir 'Zuvo-Studio-1.3.7-Setup-x64.exe'
+$exe=Join-Path $OutputDir 'Zuvo-Studio-1.3.8-Setup-x64.exe'
 & $nsis /INPUTCHARSET UTF8 /V2 "/DPAYLOAD=$dest" "/DASSETS=$assets" "/DOUTPUT=$exe" "$PSScriptRoot\installer.nsi"
 if($LASTEXITCODE){throw 'NSIS build failed'}
 Get-FileHash -LiteralPath $exe

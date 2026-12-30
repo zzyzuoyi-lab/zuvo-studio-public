@@ -16,4 +16,6 @@ Workspace/
 .env.*
 *.pem
 *.key
+*.dpapi
+.zuvo-update-*/
 auth.json

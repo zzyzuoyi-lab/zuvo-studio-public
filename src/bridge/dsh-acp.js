@@ -137,6 +137,15 @@ export function harnessOptions(dir, executable, env=process.env) {
   return {file:executable.file,args,env:childEnv,cwd:workspace};
 }
 
+// Antigravity exposes a generic tool dispatcher. Its display title alone
+// cannot grant permission. Match both ACP events to the injected MCP server.
+function googleCall(call) {
+  const data=call?.rawInput;
+  if(call?.name!=='call_mcp_tool' || data?.ServerName!=='zuvo' || !/^zppt_[a-z0-9_]+$/.test(data?.ToolName))return;
+  if(call.args && (call.args.ServerName!==data.ServerName || call.args.ToolName!==data.ToolName))return;
+  return 'mcp__zuvo__'+data.ToolName;
+}
+
 export class Acp extends EventEmitter {
   constructor(options) {
     super();
@@ -162,13 +171,19 @@ export class Acp extends EventEmitter {
             // Authorize only a tool call already identified as a scoped Studio tool.
             const tool=this.calls?.get(msg.params?.toolCall?.toolCallId);
             const allow=msg.params?.options?.find(o=>o.kind==='allow_once');
-            const yes=msg.params?.sessionId===this.sessionId&&allow&&this.allowed?.has(tool);
-            const outcome=yes?{outcome:'selected',optionId:allow.optionId}:{outcome:'cancelled'};
+            const yes=msg.params?.sessionId===this.sessionId&&allow&&this.allowed?.has(tool)&&
+              (!options.google || (googleCall(msg.params.toolCall)===tool && this.authorize?.(msg.params.toolCall.rawInput.ToolName)));
+            if(options.google)this.calls?.delete(msg.params?.toolCall?.toolCallId);
+            // For unrelated tools reject just that request. Cancelling the
+            // permission RPC ends the entire turn on Antigravity.
+            const choice=yes?allow:options.google && msg.params?.options?.find(o=>o.kind==='reject_once');
+            if(options.google && !yes)this.emit('denied');
+            const outcome=choice?{outcome:'selected',optionId:choice.optionId}:{outcome:'cancelled'};
             this.send({id:msg.id,result:{outcome}});
           }else this.send({id:msg.id,error:{code:-32601,message:'Unsupported client method'}});
         } else if(msg.method==='session/update'&&msg.params?.sessionId===this.sessionId){
           const u=msg.params.update;
-          if(u?.sessionUpdate==='tool_call')this.calls.set(u.toolCallId,u.title);
+          if(u?.sessionUpdate==='tool_call'&&this.calls&&u.toolCallId)this.calls.set(u.toolCallId,options.google?googleCall(u):u.title);
           if(u)this.emit('update',u);
         }
         return;
@@ -199,15 +214,15 @@ export class Acp extends EventEmitter {
     this.sessionId=result.sessionId;
     this.allowed=new Set(tools.map(t=>'mcp__zuvo__'+t.name));this.calls=new Map();
     if(!this.sessionId)throw Error('unsupported session');
-    return catalog(result.configOptions);
+    return this.catalog ? this.catalog(result) : catalog(result.configOptions);
   }
   async select(configId,value){
     const res=await this.request('session/set_config_option',{sessionId:this.sessionId,configId,value});
-    return catalog(res.configOptions);
+    return this.catalog ? this.catalog(res) : catalog(res.configOptions);
   }
-  prompt(text){
+  prompt(text,timeout=15*60*1000){
     this.calls.clear();
-    return this.request('session/prompt',{sessionId:this.sessionId,prompt:[{type:'text',text}]},15*60*1000);
+    return this.request('session/prompt',{sessionId:this.sessionId,prompt:[{type:'text',text}]},timeout);
   }
   cancel(){this.send({method:'session/cancel',params:{sessionId:this.sessionId}})}
   async release(){

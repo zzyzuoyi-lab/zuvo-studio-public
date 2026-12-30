@@ -509,6 +509,12 @@ export class Project extends EventEmitter {
       if(studio || session && !session.closed)job.dsh_account_only=true;
       job.dsh_model = { requested: !session?.closed && session?.selection || { mode:'default', model:null, effort:null } };
     }
+    if (job.routing.mode==='manual' && job.routing.target_agent_id==='antigravity' && !job.routing.target_session_id) {
+      const s=this.agy;
+      if(s?.changing)throw new RuntimeError('BUSY','请等待 Antigravity 测试或切换完成。');
+      if(studio || s && !s.closed)job.agy_account_only=true;
+      job.agy_model={requested:!s?.closed&&s?.selection||{mode:'default',model:null,effort:null}};
+    }
     for (const a of atts) this.attachments.link(a.id, job.id);
     this.jobs.push(job);
     if (this.jobs.length > 500) this.jobs.splice(0, this.jobs.length - 500);
@@ -528,10 +534,10 @@ export class Project extends EventEmitter {
     return {...rest,messages:(messages||[]).slice(-20)};
   }
 
-  recordDshModel(jobId, session, trace) {
+  recordAcpModel(jobId, session, key, trace) {
     const job = this.jobs.find(j => j.id === jobId);
-    if (!job || job.claimed_by !== 'deepseek-harness' || job.claimed_session !== session) return;
-    job.dsh_model = trace;
+    if (!job || job.claimed_by !== (key==='agy'?'antigravity':'deepseek-harness') || job.claimed_session !== session) return;
+    job[key+'_model'] = trace;
     this._persistJobs();
     this._meta('job', { job: this.publicJob(job) });
   }
@@ -602,6 +608,7 @@ export class Project extends EventEmitter {
     const keep = ['task_type', 'required_capabilities', 'required_skills', 'priority', 'lease_sec'];
     const merged = { ...Object.fromEntries(keep.filter((k) => from[k] !== undefined && from.mode !== 'any').map((k) => [k, from[k]])), ...(routing || {}) };
     job.routing = normalizeRouting(merged);
+    if(studio && job.routing.target_agent_id==='antigravity' && !job.routing.target_session_id)job.agy_account_only=true;
     if(studio && job.routing.target_agent_id==='deepseek-harness' && !job.routing.target_session_id)
       job.dsh_account_only=true;
     job.reroutes = [...(job.reroutes || []), { at: new Date(this.registry.now()).toISOString(), by: actor.id || 'human', from: { mode: from.mode, target_agent_id: from.target_agent_id || null }, to: { mode: job.routing.mode, target_agent_id: job.routing.target_agent_id || null } }];
@@ -615,6 +622,8 @@ export class Project extends EventEmitter {
 
   _canClaim(job, agent_id, session_id) {
     // A desktop listener cannot apply Studio's explicit per-turn overrides.
+    if ((job.agy_account_only || job.agy_model?.requested.mode==='manual') && job.routing?.target_agent_id==='antigravity' && !job.routing.target_session_id &&
+        (!this.agy || this.agy.closed || this.agy.session!==session_id))return false;
     if ((job.dsh_account_only || job.dsh_model?.requested.mode === 'manual') && job.routing?.target_agent_id === 'deepseek-harness' && !job.routing.target_session_id &&
         (!this.dsh || this.dsh.closed || this.dsh.session !== session_id)) return false;
     if (job.codex_model?.requested.mode === 'manual' && job.routing?.target_agent_id === 'codex' &&

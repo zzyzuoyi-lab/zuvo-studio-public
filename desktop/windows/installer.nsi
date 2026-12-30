@@ -8,11 +8,11 @@ RequestExecutionLevel user
 Name "Zuvo Studio"
 OutFile "${OUTPUT}"
 InstallDir "$LOCALAPPDATA\Programs\Zuvo Studio"
-BrandingText "Zuvo Studio   /   1.3.7"
-VIProductVersion 1.3.7.0
+BrandingText "Zuvo Studio   /   1.3.8"
+VIProductVersion 1.3.8.0
 VIAddVersionKey "ProductName" "Zuvo Studio"
 VIAddVersionKey "FileDescription" "Zuvo Studio Setup"
-VIAddVersionKey "FileVersion" "1.3.7"
+VIAddVersionKey "FileVersion" "1.3.8"
 VIAddVersionKey "LegalCopyright" "Zuvo Studio"
 SetCompressor /SOLID lzma
 SetCompressorDictSize 32
@@ -65,6 +65,7 @@ FunctionEnd
     System::Call 'kernel32::CloseHandle(p r1)'
   ${EndIf}
 !macroend
+Var ExtractOnly
 Function .onInit
   SetRegView 64
   SetShellVarContext current
@@ -72,6 +73,20 @@ Function .onInit
     MessageBox MB_OK "Windows x64 required." /SD IDOK
     Abort
   ${EndIf}
+  ; The updater extracts to a fresh staging directory. It owns the switch
+  ; and registration after verification. Ordinary Setup still uses its wizard.
+  StrCpy $ExtractOnly 0
+  IfSilent 0 installNormally
+  ${GetParameters} $R8
+  ClearErrors
+  ${GetOptions} $R8 "/ZUVO-STAGE=" $R9
+  IfErrors installNormally
+  StrCmp $R9 "1" 0 installNormally
+  IfFileExists "$INSTDIR\*.*" 0 +3
+  SetErrorLevel 22
+  Abort
+  StrCpy $ExtractOnly 1
+  installNormally:
   IfSilent done
   !insertmacro MUI_LANGDLL_DISPLAY
   ; Preserve /D and an existing installation. No hard-coded drive.
@@ -170,6 +185,8 @@ Section
   File /r "${PAYLOAD}\*"
   IfErrors install_failed
   WriteUninstaller "$INSTDIR\Uninstall.exe"
+  IfErrors install_failed
+  StrCmp $ExtractOnly 1 skipLinks
   !insertmacro StudioLink "$INSTDIR\Start Zuvo Studio.lnk"
   WriteINIStr "$INSTDIR\ZuvoInstall.ini" "Setup" "Language" "$LANGUAGE"
   IfErrors install_failed

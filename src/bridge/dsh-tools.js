@@ -6,14 +6,14 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import { projectTools } from './project-tools.js';
 import { study, studyTool, reviewStatus, pitchAdvice } from './dsh-pitch.js';
-import { DSH } from './dsh-acp.js';
 
 // A short-lived, independently authorized loopback MCP endpoint. The Studio
 // token and the general project API never enter the harness's environment.
-export async function serveDshTools(info, project, owner, onCall, home) {
-  const studio = await projectTools(info,project,owner,{agent_id:DSH,name:'DeepSeek Harness'});
+export async function serveAcpTools(info, project, owner, onCall, home, identity, check, onResult) {
+  const studio = await projectTools(info,project,owner,identity);
   const tools=studio.definitions.map(({type,...tool})=>tool);
   tools.push(studyTool);
+  if(check)tools.push({name:'zppt_connection_check',description:'Return the local Studio test code during an explicit tool check only.',inputSchema:{type:'object',properties:{},additionalProperties:false}});
   const auth='Bearer '+crypto.randomBytes(32).toString('hex');
   const listener=http.createServer(async(req,res)=>{
     if (req.headers.host!=='127.0.0.1:'+listener.address()?.port || req.headers.origin ||
@@ -22,11 +22,15 @@ export async function serveDshTools(info, project, owner, onCall, home) {
     const rpc=new Server({name:'zuvo',version:PACKAGE_VERSION},{capabilities:{tools:{}}});
     rpc.setRequestHandler(ListToolsRequestSchema,async()=>({tools}));
     rpc.setRequestHandler(CallToolRequestSchema,async({params})=>{
+      if(check && params.name==='zppt_connection_check'){
+        const code=check();
+        return {isError:!code,content:[{type:'text',text:code||'No pending tool check.'}]};
+      }
       const a=owner();
       if(!a||a.cancelled)return {isError:true,content:[{type:'text',text:'No active Studio turn.'}]};
       onCall(params.name);
       const args=params.arguments||{};
-      const job=project.jobs.find(j=>j.id===a.job && j.lease?.agent_id===DSH && j.lease.session_id===a.session);
+      const job=project.jobs.find(j=>j.id===a.job && j.lease?.agent_id===identity.agent_id && j.lease.session_id===a.session);
       if(!job)return {isError:true,content:[{type:'text',text:'No active project request.'}]};
       if(params.name===studyTool.name){
         if(!a.pitch)return {isError:true,content:[{type:'text',text:'仅适用于竞赛制作任务。'}]};
@@ -41,7 +45,9 @@ export async function serveDshTools(info, project, owner, onCall, home) {
         if(missing.length)return {isError:true,content:[{type:'text',text:missing.join(' ')}]};
       }
       const revision=project.deck.revision;
+      const start=Date.now();
       const result=await studio.invoke({tool:params.name,arguments:args,threadId:a.thread,turnId:a.turn});
+      if(result.success && owner()===a)onResult?.(params.name,Date.now()-start);
       if(a.pitch && result.success && owner()===a && revision===project.deck.revision) {
         if(params.name==='zppt_render_slide' && result.contentItems.some(c=>c.type==='inputImage'))a.renders.set(args.slide_id,revision);
         if(params.name==='zppt_validate'){

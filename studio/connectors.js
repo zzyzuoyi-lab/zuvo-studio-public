@@ -4,6 +4,7 @@ import {bindPathPicker} from './picker.js';
 import {translate} from './locale.js';
 
 const glyphs={
+  agy:'<path d="M2 19C8 19 7 5 12 5s4 14 10 14M8 17c3-1 5-1 8 0"/><path d="m18 2 .8 2.2L21 5l-2.2.8L18 8l-.8-2.2L15 5l2.2-.8Z" fill="currentColor" stroke="none"/>',
   codex:'<path d="m6 7 5 5-5 5m7 0h5"/><rect x="2" y="3.5" width="20" height="17" rx="5"/>',
   dsh:'<path d="M3 9c3-4 6-2 9 1 1 1 3 3 5 2 0-3 2-5 5-5l-2 4 1 2-3 1c-1 4-4 5-7 5-5 0-8-4-9-8m4 0h.5"/><path d="M8 13c2 3 4 3 6 2"/>',
   api:'<path d="M15 10a5.5 5.5 0 1 0-2 3l-4 4H6v3H3v-4l7-7"/><circle cx="17" cy="7" r="1"/>',
@@ -87,13 +88,13 @@ export function showInstallHint(select){
   let revision=0;
   const update=async()=>{
     const id=select.value,n=++revision;
-    hint.hidden=!isCli(id);
+    hint.hidden=!isCli(id)&&id!=='agy';
     if(hint.hidden)return;
     hint.textContent='正在检测命令';
     let state;
     try{state=stateFrom(await cliPost(id,null,{action:'status'}));}catch{state={phase:'error'};}
     if(revision!==n||!select.isConnected)return;
-    hint.textContent=cliLabel(state);
+    hint.textContent=id==='agy'?(state.installed?'已找到 Antigravity CLI':'未找到 agy，请安装 Google Antigravity CLI 或指定路径。'):cliLabel(state);
     hint.dataset.found=String(!!state.installed);
   };
   select.addEventListener('change',update);

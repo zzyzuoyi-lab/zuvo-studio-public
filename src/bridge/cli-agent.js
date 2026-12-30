@@ -21,9 +21,9 @@ const safeEnv = env => Object.fromEntries(Object.entries(env).filter(([k])=>
 
 // Reuse the user's configured HTTP(S) proxy in CLI subprocesses only. Never
 // forward credentials embedded in a proxy URL or proxy local OAuth callbacks.
-function cliEnv(id,env,extra){
+export function cliEnv(id,env,extra){
   const result={...safeEnv(env),...extra};
-  if(id!=='workbuddy')return result;
+  if(!['workbuddy','agy'].includes(id))return result;
   const configured=env.HTTPS_PROXY||env.https_proxy||env.HTTP_PROXY||env.http_proxy||
     (env===process.env && process.platform==='win32' ? systemHttpsProxy() : '');
   if(configured)try{

@@ -42,17 +42,17 @@
 
 ## 下载与安装
 
-[1.3.7 更新说明](docs/releases/v1.3.7.md) · 新建、切换或导入文稿时保留生图配置。Windows 桌面版可加密记住第三方生图密钥。
+[1.3.8 更新说明](docs/releases/v1.3.8.md) · 接入 Antigravity CLI，新增应用内更新，修复快速切换作品时的连接状态显示。使用 1.3.7 及更早版本的用户请先手动升级一次。
 
-第一次在 Windows 上使用，推荐 **[下载安装版](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.7/Zuvo-Studio-1.3.7-Setup-x64.exe)**。想把项目和软件放在同一个文件夹，选便携版。习惯在浏览器里编辑，选 Lite 版。
+第一次在 Windows 上使用，推荐 **[下载安装版](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.8/Zuvo-Studio-1.3.8-Setup-x64.exe)**。想把项目和软件放在同一个文件夹，选便携版。习惯在浏览器里编辑，选 Lite 版。
 
-| [v1.3.7](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/tag/v1.3.7) | 运行环境 | 如何启动 |
+| [v1.3.8](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/tag/v1.3.8) | 运行环境 | 如何启动 |
 | --- | --- | --- |
-| [Windows 安装版 · EXE](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.7/Zuvo-Studio-1.3.7-Setup-x64.exe) | Windows 10 / 11 x64，内置 Node.js | 安装后从开始菜单打开 Zuvo Studio |
-| [Windows 便携版 · ZIP](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.7/Zuvo-Studio-1.3.7-Windows-x64.zip) | 同安装版，工作区随目录保存 | 完整解压，双击 `Start Zuvo Studio.cmd` |
-| [Lite 浏览器版 · ZIP](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.7/Zuvo-Studio-1.3.7-Lite.zip) | Node.js 20+ 和现代浏览器 | 完整解压，在 Windows 上双击 `Start Zuvo.cmd` |
+| [Windows 安装版 · EXE](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.8/Zuvo-Studio-1.3.8-Setup-x64.exe) | Windows 10 / 11 x64，内置 Node.js | 安装后从开始菜单打开 Zuvo Studio |
+| [Windows 便携版 · ZIP](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.8/Zuvo-Studio-1.3.8-Windows-x64.zip) | 同安装版，工作区随目录保存 | 完整解压，双击 `Start Zuvo Studio.cmd` |
+| [Lite 浏览器版 · ZIP](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.8/Zuvo-Studio-1.3.8-Lite.zip) | Node.js 20+ 和现代浏览器 | 完整解压，在 Windows 上双击 `Start Zuvo.cmd` |
 
-桌面版需要 .NET Framework 4.8 和 WebView2。Windows 程序尚未签名，请用 [SHA256SUMS.txt](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.7/SHA256SUMS.txt) 核对下载文件。升级前请退出 Studio，备份 `Workspace`，再按[迁移说明](desktop/windows/README.md#upgrade-checks)操作。
+桌面版需要 .NET Framework 4.8 和 WebView2。Windows 程序尚未签名，请用 [SHA256SUMS.txt](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases/download/v1.3.8/SHA256SUMS.txt) 核对下载文件。升级前请退出 Studio，备份 `Workspace`，再按[迁移说明](desktop/windows/README.md#upgrade-checks)操作。
 
 [全部版本与更新记录](https://github.com/zzyzuoyi-lab/zuvo-studio-public/releases) · [从源码启动](#开发与集成)
 
@@ -120,6 +120,7 @@
 | **DeepSeek Harness** | 登录本机 Harness 桌面账号 | 选择 DeepSeek Harness 并连接。账号不可用时会提示登录，不会自动切到密钥计费。 |
 | **WorkBuddy CLI** | 安装 `codebuddy` 或含该命令的 WorkBuddy | 点「连接」，按需在官方页面授权。可以先发「你好」验证回复，再提交改稿要求。 |
 | **豆包 CLI** | 安装独立的 `doubao` 命令 | 点「连接」，未登录时在 Studio 扫码。已有登录可直接核验。 |
+| **Antigravity CLI** | 安装 Google 的 `agy` 命令 | 选择 Antigravity 并连接。可查询 Gemini 额度和测试工具调用，工具测试会消耗模型额度。 |
 | **API Key** | 提供兼容 Chat Completions 工具调用的服务地址、密钥和模型 | 先核对服务地址，再测试连接。查看模型给出的修改预览，确认后应用。 |
 
 **数据与费用。** Studio 服务默认只监听 `127.0.0.1`。文稿、素材和历史记录保存在本机。交给 AI 的任务会按需向所选服务发送内容，模型请求可能计费。请只关联允许模型读取的文件夹，提交问题时不要附上密钥、`.zppt` 或私人文稿。[连接与数据说明](docs/guide.md#模型与数据)

@@ -11,6 +11,8 @@ Direct runtime dependencies distributed under their respective licenses
 | jszip | 3.10.2 | MIT or GPL-3.0-or-later, used under MIT |
 | unpdf | 3.0.0 | MIT |
 | zod | 3.25.76 | MIT |
+| [tuf-js](https://github.com/theupdateframework/tuf-js) | 5.0.1 | MIT |
+| @tufjs/canonical-json | 2.0.0 | MIT |
 
 
 ## Bundled typefaces

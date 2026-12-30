@@ -42,7 +42,15 @@ if(action==='start'){
   }
   const {startServer}=await import('../../src/server.js');
   if(ui)tracker=browserWindows(()=>service.shutdown('last-window'));
-  const service=await startServer({home,pinned:!!pinned,port:0,windowTracker:tracker,onShutdown:()=>process.exit(0)});
+  const updateHost=ui?await (await import('../../src/app/studio-updates.js')).hostUpdates({
+    root:base,home,lite:true,
+    onInstall:()=>setTimeout(()=>service.shutdown('update'),400),
+    stopUnready:()=>service.shutdown('startup-failed')
+  }):{};
+  const service=await startServer({home,pinned:!!pinned,port:0,windowTracker:tracker,...updateHost,onShutdown:async why=>{
+    await updateHost.updates?.finish(why==='update');
+    process.exit(0);
+  }});
   if(ui)openBrowser(service.info.url+'/');
   for (const signal of ['SIGINT','SIGTERM']) process.on(signal,()=>service.shutdown(signal));
 } else if(action==='stop'){

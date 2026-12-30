@@ -50,14 +50,20 @@ if(port&&previous.pid){
     process.exit(0);
   }
 }
-let chooseSave;
+let chooseSave,win;
+const updateHost=managed?await (await import('../../src/app/studio-updates.js')).hostUpdates({
+  root:path.dirname(app),home,
+  onInstall:()=>setTimeout(()=>win?.stdin.write('install-update\n'),250),
+  stopUnready:()=>win?.stdin.write('stop-unready\n')
+}):{};
 const service=await startServer({
+  ...updateHost,
   // Use Harness for unconfigured desktop projects. Preserve explicit targets.
   studio:studioConfig({ZPPT_STUDIO_TARGET:'deepseek-harness',...process.env}),
   chooseSave: managed ? (...args)=>chooseSave ? chooseSave(...args) : null : undefined,
   home,pinned:!!pinned,port,host:'127.0.0.1',fallbackToFreePort:true,onShutdown:()=>process.exit(0)
 });
-async function exit(){
+async function exit(forUpdate=false){
   if(stopping)return;
   stopping=true;
   // A stalled connection must never leave a detached HTTP service behind.
@@ -65,6 +71,7 @@ async function exit(){
   try{
     await service.close();
     await owner?.close();
+    await updateHost.updates?.finish(forUpdate===true);
   }finally{
     clearTimeout(deadline);
     process.exit(0);
@@ -73,10 +80,10 @@ async function exit(){
 process.on('SIGTERM',exit);
 if(managed){
   const {windowSavePicker}=await import('../../src/app/save-copy.js');
-  const win=spawn(desktop,['--workspace-service'],{cwd:app,stdio:['pipe','pipe','ignore']});
+  win=spawn(desktop,['--workspace-service'],{cwd:app,stdio:['pipe','pipe','ignore']});
   chooseSave=windowSavePicker(win);
   win.once('spawn',()=>{active=true});
-  win.once('exit',exit);
+  win.once('exit',code=>exit(code===0 && updateHost.updates?.locked));
   win.once('error',exit);
   win.stdin.on('error',exit);
   win.stdin.write(service.info.url+'\n');

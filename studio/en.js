@@ -16,7 +16,7 @@ export default {
   "仅看收藏":"Favorites only", "收藏文稿":"Favorite project", "没有符合条件的文稿":"No matching projects",
   "清空最近删除？":"Empty recently deleted?", "永久删除全部":"Permanently delete all", "已清空最近删除":"Recently deleted emptied",
   "以下文稿及项目内素材和历史记录将永久删除，无法还原。":"These projects, including their assets and history, will be permanently deleted.",
-  "外部关联文件将保留。":"Linked external files will be kept.", "检查更新":"Check for updates", "当前版本":"Current version", "发现新版本":"New release", "没有更高的正式版本。":"No newer stable release.", "打开 GitHub 下载页 ↗":"GitHub releases ↗", "正在检查 GitHub 最新版本…":"Checking GitHub releases…", "暂时无法连接 GitHub，可以手动查看下载页。":"Could not reach GitHub. Open the releases page manually.", "GitHub 暂时限制了检查次数，请稍后再试。":"GitHub rate limit reached. Please try again later.", "已请求打开下载页，不会自动安装。":"Opening the download page. Nothing will be installed automatically.", "清空最近删除":"Empty recently deleted", "放映快捷键":"Playback shortcut", "这一页已使用该按键。":"This key is already in use on this slide.",
+  "外部关联文件将保留。":"Linked external files will be kept.", "检查更新":"Check for updates", "当前版本":"Current version", "发现新版本":"New release", "没有更高的正式版本。":"No newer stable release.", "打开 GitHub 下载页 ↗":"GitHub releases ↗", "正在检查 GitHub 最新版本…":"Checking GitHub releases…", "暂时无法连接 GitHub，可以手动查看下载页。":"Could not reach GitHub. Open the releases page manually.", "GitHub 暂时限制了检查次数，请稍后再试。":"GitHub rate limit reached. Please try again later.", "清空最近删除":"Empty recently deleted", "放映快捷键":"Playback shortcut", "这一页已使用该按键。":"This key is already in use on this slide.",
   "Studio 和离线网页可按键跳转，PowerPoint 请点击画面按钮。":"Keys work in Studio and offline HTML. Click the buttons in PowerPoint.",
   "已固定工作区":"Pinned workspace",
   '实拍片源与选片指引…':'Footage sources and guide…','交互设计指引…':'Interaction design guide…',
